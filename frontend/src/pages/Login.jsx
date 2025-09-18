@@ -17,11 +17,11 @@ function Login() {
       <h1 className="text-white text-4xl font-bold">Hello Tailwind v4 🚀</h1>
        </div>  */}
       <div className="flex h-screen">
-        <div className="w-1/2 border-2 border-solid border-black">
+        <div className="w-1/2 ">
             <Container maxWidth="sm" className='m-8 w-[80%] h-[80%] border-2 border-solid border-black'> 
                 <h2>Welcome Back!</h2>
                  <TextField required id="outlined-required" label="Email"/>
-                  <FormControl fullWidth variant="standard" margin="normal">
+            <FormControl fullWidth variant="standard" margin="normal">
               <InputLabel htmlFor="standard-adornment-password">Password</InputLabel>
               <Input
                 id="standard-adornment-password"
@@ -45,7 +45,7 @@ function Login() {
               </Button>
             </Container>   
         </div>
-        <div className="w-1/2 border-2 border-dashed border-red-500">
+        <div className="w-1/2 ">
         <img src={loginimg} alt="LoginPageImg" className='w-full h-full object-cover' />
         </div>
       </div>
