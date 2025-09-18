@@ -10,7 +10,9 @@ import {
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 
-function TextInput({ label, type = "text", required = false, ...props }) {
+function TextInput({ label, type = "text", required = false, className="", ...props }) {
+
+
   const [showPassword, setShowPassword] = useState(false);
 
   const handleShowPassword = () => setShowPassword(!showPassword);
@@ -18,7 +20,7 @@ function TextInput({ label, type = "text", required = false, ...props }) {
 
   if (type === "password") {
     return (
-      <FormControl fullWidth variant="standard" margin="normal">
+      <FormControl fullWidth variant="standard" margin="normal" sx={{width:"70%"}}  className={` ${className}`} >
         <InputLabel>{label}</InputLabel>
         <Input
           type={showPassword ? "text" : "password"}
@@ -40,14 +42,27 @@ function TextInput({ label, type = "text", required = false, ...props }) {
   }
 
   return (
-    <TextField
-      label={label}
+    // <TextField
+    //   label={label}
+    //   type={type}
+    //   required={required}
+    //   fullWidth
+    //   sx={{width:"70%"}}
+    //   className={className}
+    //   margin="normal"
+    //   {...props}
+    // />
+    <TextField id="standard-basic" 
+      label="Email"
       type={type}
       required={required}
       fullWidth
+      sx={{width:"70%"}}
+      className={className}
       margin="normal"
       {...props}
-    />
+      variant="standard"
+     />
   );
 }
 
