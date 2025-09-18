@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import loginimg from "../Images/login.png"
+import { Container } from "@mui/material"
 function Login() {
 
   return (
@@ -8,9 +10,11 @@ function Login() {
        </div>  */}
       <div className="flex h-screen">
         <div className="w-1/2 border-2 border-solid border-black">
+            <Container fixed> 
+              </Container>   
         </div>
         <div className="w-1/2 border-2 border-dashed border-red">
-        <img src="" alt="" />
+        <img src={loginimg} alt="LoginPageImg" className='w-full h-full object-cover' />
         </div>
       </div>
 
