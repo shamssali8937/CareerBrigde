@@ -53,7 +53,7 @@ function TextInput({ label, type = "text", required = false, className="", ...pr
     //   {...props}
     // />
     <TextField id="standard-basic" 
-      label="Email"
+      label={label}
       type={type}
       required={required}
       fullWidth
