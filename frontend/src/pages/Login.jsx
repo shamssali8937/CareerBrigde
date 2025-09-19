@@ -5,7 +5,7 @@ function Login() {
   return (
     <div className="flex flex-col md:flex-row h-screen">
 
-      <div className="w-full md:w-1/2 flex flex-col">
+      <div className="w-full md:w-1/2 flex flex-col bg-[#faf4ff]">
 
         <div className="flex items-center mt-4 ml-4">
       
@@ -18,7 +18,7 @@ function Login() {
         
         <Container
           maxWidth="sm"
-          className="m-6 md:w-[70%] lg:w-[50%] h-auto p-4 bg-white rounded-lg flex flex-col items-center justify-center"
+          className="m-6 md:w-[70%] lg:w-[50%] h-auto p-4 bg-[#faf4ff] rounded-lg flex flex-col items-center justify-center"
         >
           <h2 className="text-center font-bold text-2xl mt-2 mb-2">Welcome Back!</h2>
 
