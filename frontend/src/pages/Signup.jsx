@@ -7,31 +7,15 @@ import Layout from "../Layouts/Layout";
 function Signup() {
   return (
     <Layout rightImage="/login.svg">
-      <div className="flex items-start justify-center w-full gap-1">
-        <div className="flex flex-col gap-2 w-2/3">
-          <TextInput label="Name" type="text" required />
-          <TextInput label="Email" type="email" required />
-        </div>
-        <div className="flex flex-col items-center mt-4">
-          <ProfileAvatar onChange={(file) => console.log(file)} />
-        </div>
-      </div>
-
-      <div className="w-full mt-2 ml-15">
-        <TextInput label="Password" type="password" required />
-      </div>
-
-      <div className="w-full mt-3 ml-15">
-        <Typography variant="subtitle1" className="mb-2 font-bold">
-          Select Role
-        </Typography>
-
+    <div className="flex flex-col items-center w-full gap-4">
+       <TextInput label="Email" type="email" required />   
+      <div className="w-full flex justify-center mt-3">
         <RadioGroup row defaultValue="jobSeeker">
           <FormControlLabel value="jobSeeker" control={<Radio color="primary" />} label="Job Seeker" />
           <FormControlLabel value="jobProvider" control={<Radio color="primary" />} label="Job Provider" />
         </RadioGroup>
       </div>
-
+    </div>
       <Button
         variant="contained"
         color="primary"
@@ -41,7 +25,7 @@ function Signup() {
         Sign Up
       </Button>
 
-      <p className="text-center mt-9 font-bold text-[#A8A8A8]">
+      <p className="text-center mt-9  text-[#A8A8A8]">
         Already have an Account?{" "}
         <Link to="/login" className="underline text-[#956fe2]">
           signin
@@ -52,3 +36,15 @@ function Signup() {
 }
 
 export default Signup;
+{/*  <div className="flex flex-col gap-2 w-2/3">
+          <TextInput label="Name" type="text" required />
+          <TextInput label="Email" type="email" required />
+        </div>
+        <div className="flex flex-col items-center mt-4">
+          <ProfileAvatar onChange={(file) => console.log(file)} />
+        </div>
+      </div>
+
+      <div className="w-full mt-2 ml-15">
+        <TextInput label="Password" type="password" required />
+      </div> */}
