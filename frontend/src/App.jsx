@@ -9,7 +9,7 @@ function App() {
       
      <Routes>
       {/* <Route path="/" element={<Navigate to="/login" />} /> */}
-      <Route path="/" element={<Navigate to="/login" />} />
+      <Route path="/" element={<Navigate to="/landpage" />} />
 
       <Route path='/login' element={<Login />}/>
       <Route path='/landpage' element={<LandPage />}/>
