@@ -1,6 +1,7 @@
 import { Container, Button,Typography,Radio,RadioGroup,FormControlLabel } from "@mui/material";
 import TextInput from "../components/TextInput";
 import ProfileAvatar from "../components/ProfileAvatar";
+import { Link } from "react-router-dom";
 function Signup() {
   return (
     <div className="flex flex-col md:flex-row h-screen">
@@ -54,7 +55,7 @@ function Signup() {
             Sign Up
           </Button>
           
-         <p className="text-center mt-9 font-bold text-[#A8A8A8]">Already have an Account? <a href="" className="underline text-[#956fe2]">SignIn</a></p>
+         <p className="text-center mt-9 font-bold text-[#A8A8A8]">Already have an Account? <Link to="/login" className="underline text-[#956fe2]">signin</Link></p>
 
         </Container>
       </div>

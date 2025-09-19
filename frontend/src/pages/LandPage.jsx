@@ -1,7 +1,7 @@
 import { Container, Button,Typography } from "@mui/material";
-import {  useNavigate } from "react-router-dom";
+import {  Link } from "react-router-dom";
 function LandPage() {
-    const navigate=useNavigate();
+    
   return (
     <div className="flex flex-col md:flex-row h-screen">
 
@@ -33,17 +33,22 @@ function LandPage() {
            Get started on your path to ensure success. To get your dream job on our platform, this is where dreams come true.
          </span>
         </Typography> 
-          <Button
-            variant="contained"
-            color="primary"
-            // fullWidth
-            maxWidth
-            sx={{background: "#956fe2",borderRadius:"40px" ,mt: 3, py: 1.5, fontSize: "14px", width:"40%" }}
-            onClick={()=>navigate("/login")}
-            className="animate-bounce"
-          >
-            Get Started
-          </Button>
+         <Link to="/login" className="mt-3 w-40">
+            <Button
+              variant="contained"
+              color="primary"
+              sx={{
+                background: "#956fe2",
+                borderRadius: "40px",
+                py: 1.5,
+                fontSize: "14px",
+                width: "100%",
+              }}
+              className="animate-bounce"
+            >
+              Get Started
+            </Button>
+          </Link>
           
         </Container>
         

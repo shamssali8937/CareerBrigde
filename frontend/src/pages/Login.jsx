@@ -1,6 +1,6 @@
 import { Container, Button,Typography } from "@mui/material";
 import TextInput from "../components/TextInput";
-
+import { Link } from "react-router-dom";
 function Login() {
   return (
     <div className="flex flex-col md:flex-row h-screen">
@@ -20,7 +20,7 @@ function Login() {
           maxWidth="sm"
           className="m-6 md:w-[70%] lg:w-[50%] h-auto p-4 bg-[#faf4ff] rounded-lg flex flex-col items-center justify-center"
         >
-          <h2 className="text-center font-bold text-2xl mt-2 mb-2">Welcome Back!</h2>
+          <h2 className="font-[Open_Sans] text-center font-bold text-2xl mt-2 mb-2">Welcome Back!</h2>
 
     
           <TextInput label="Email" type="email" required/>
@@ -41,7 +41,7 @@ function Login() {
               Forgot password
             </a>
           </div>
-         <p className="text-center mt-9 font-bold text-[#A8A8A8]">Dont have an Account? <a href="" className="underline text-[#956fe2]">signup</a></p>
+         <p className="text-center mt-9 font-bold text-[#A8A8A8]">Dont have an Account? <Link to="/signup" className="underline text-[#956fe2]">signup</Link></p>
 
         </Container>
       </div>
