@@ -24,7 +24,7 @@ function LandPage() {
         <Typography variant="h3" fontWeight="bold" className="text-[#666568] text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl">
         <span className="text-[#020202]">Discover Your </span></Typography>
         {/* <br /> */}
-        <Typography variant="h3" fontWeight="bold" className="text-[#666568] text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl">
+        <Typography variant="h3" fontWeight="bold" className="text-[#666568] animate-bounce  text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl">
         <span className="text-[#956fe2]">Dream Career.</span></Typography>
          <br />
         <Typography variant="h5" fontWeight="" className="text-[#666568] text-sm sm:text-base md:text-lg lg:text-xl">
@@ -40,6 +40,7 @@ function LandPage() {
             maxWidth
             sx={{background: "#956fe2",borderRadius:"40px" ,mt: 3, py: 1.5, fontSize: "14px", width:"40%" }}
             onClick={()=>navigate("/login")}
+            className="animate-bounce"
           >
             Get Started
           </Button>
