@@ -46,7 +46,8 @@ function Login() {
         </Container>
       </div>
 
-      <div className="hidden md:block md:w-1/2">
+      {/* <div className="hidden md:block md:w-1/2"> */}
+      <div className="w-full md:w-1/2 h-full md:h-full">
         <img
           src="/login.svg"
           alt="LoginPageImg"
