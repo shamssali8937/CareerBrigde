@@ -1,6 +1,6 @@
-import { Container, Button,Typography } from "@mui/material";
+import { Container, Button,Typography,Radio,RadioGroup,FormControlLabel } from "@mui/material";
 import TextInput from "../components/TextInput";
-
+import ProfileAvatar from "../components/ProfileAvatar";
 function Signup() {
   return (
     <div className="flex flex-col md:flex-row h-screen">
@@ -20,15 +20,31 @@ function Signup() {
           maxWidth="sm"
           className="m-6 md:w-[70%] lg:w-[50%] h-auto p-4 bg-[#faf4ff] rounded-lg flex flex-col items-center justify-center"
         >
-          <h2 className="text-center font-bold text-2xl mt-2 mb-2">Welcome To CarrerBridge</h2>
+          
            
-          <TextInput label="Name" type="text" required/> 
-    
-          <TextInput label="Email" type="email" required/>
+          <div className="flex items-start justify-center w-full gap-1">
 
+          <div className="flex flex-col gap-2 w-2/3">
+              <TextInput label="Name" type="text" required />
+              <TextInput label="Email" type="email" required />
+          </div>
+            <div className="flex flex-col items-center mt-4">
+              <ProfileAvatar onChange={(file) => console.log(file)} />
+            </div>
+         </div>
+           <div className="w-full mt-2 ml-15">
+                <TextInput label="Password" type="password" required />
+           </div>
+            
+            <div className="w-full mt-3 ml-15">
+              <Typography variant="subtitle1" className="mb-2 font-bold">Select Role</Typography>
 
-          <TextInput label="Password" type="password" required  />
+              <RadioGroup row defaultValue="jobSeeker">
+               <FormControlLabel value="jobSeeker" control={<Radio color="primary" />} label="Job Seeker"/>
+               <FormControlLabel value="jobProvider" control={<Radio color="primary" />} label="Job Provider"/>
+              </RadioGroup>
 
+             </div>
           <Button
             variant="contained"
             color="primary"
