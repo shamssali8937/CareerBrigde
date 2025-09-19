@@ -9,7 +9,7 @@ function Login() {
 
         <div className="flex items-center mt-4 ml-4">
       
-          <img src="/icon.svg" alt="CareerBridge Logo" className="w-15 h-15 mr-2" />
+          <img src="/iconpeople.svg" alt="CareerBridge Logo" className="w-10 h-10 mr-2 background-white" />
           <Typography variant="h5" fontWeight="bold" className="text-[#666568] text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
             The<span className="text-[#020202]">Career</span>Bridge
           </Typography>
@@ -22,11 +22,10 @@ function Login() {
         >
           <h2 className="text-center font-bold text-2xl mt-2 mb-2">Welcome Back!</h2>
 
-          {/* Email Input */}
+    
           <TextInput label="Email" type="email" required/>
 
-          {/* <TextInput label="Name" type="text" required /> */}
-          {/* Password Input */}
+
           <TextInput label="Password" type="password" required  />
 
           <Button
