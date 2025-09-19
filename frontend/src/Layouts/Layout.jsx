@@ -23,7 +23,7 @@ function Layout({ children, rightImage }) {
         <Container
           maxWidth="sm"
         //   className="m-6 md:w-[70%] lg:w-[50%] h-auto p-4 bg-[#faf4ff] rounded-lg flex flex-col items-center justify-center"
-        className="flex-grow m-4 p-6 bg-[#faf4ff] rounded-lg flex flex-col justify-center items-center"
+        className="flex-grow m-4 p-6 bg-[#faf4ff] rounded-lg flex flex-col justify-center items-center overflow-y-auto"
         >
           {children}
         </Container>
