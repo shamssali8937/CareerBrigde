@@ -7,8 +7,9 @@ import Layout from "../Layouts/Layout";
 function Signup() {
   return (
     <Layout rightImage="/login.svg">
-    <div className="flex flex-col items-center w-full gap-4">
-       <TextInput label="Email" type="email" required />   
+    <form action="" className="w-full flex flex-col items-center">
+    <div className="flex flex-col items-center w-full gap-4">   
+         <TextInput label="Email" type="email" required />   
       <div className="w-full flex justify-center mt-3">
         <RadioGroup row defaultValue="jobSeeker">
           <FormControlLabel value="jobSeeker" control={<Radio color="primary" />} label="Job Seeker" />
@@ -19,12 +20,14 @@ function Signup() {
       <Button
         variant="contained"
         color="primary"
+        component={Link}
+        to="/signupseeker"
         fullWidth
         sx={{ background: "#956fe2", mt: 3, py: 1.5, fontSize: "16px", width: "70%" }}
       >
         Sign Up
       </Button>
-
+     </form>
       <p className="text-center mt-9  text-[#A8A8A8]">
         Already have an Account?{" "}
         <Link to="/login" className="underline text-[#956fe2]">
@@ -36,15 +39,3 @@ function Signup() {
 }
 
 export default Signup;
-{/*  <div className="flex flex-col gap-2 w-2/3">
-          <TextInput label="Name" type="text" required />
-          <TextInput label="Email" type="email" required />
-        </div>
-        <div className="flex flex-col items-center mt-4">
-          <ProfileAvatar onChange={(file) => console.log(file)} />
-        </div>
-      </div>
-
-      <div className="w-full mt-2 ml-15">
-        <TextInput label="Password" type="password" required />
-      </div> */}

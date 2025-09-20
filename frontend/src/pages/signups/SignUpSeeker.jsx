@@ -3,35 +3,54 @@ import TextInput from "../../components/TextInput";
 import ProfileAvatar from "../../components/ProfileAvatar";
 import { Link } from "react-router-dom";
 import Layout from "../../Layouts/Layout";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
 function SignUpSeeker() {
   return (
-    <Layout rightImage="/login.svg">
-    <div className="flex flex-col items-center w-full gap-4">
-       <TextInput label="Email" type="email" required />   
-      <div className="w-full flex justify-center mt-3">
-        <RadioGroup row defaultValue="jobSeeker">
-          <FormControlLabel value="jobSeeker" control={<Radio color="primary" />} label="Job Seeker" />
-          <FormControlLabel value="jobProvider" control={<Radio color="primary" />} label="Job Provider" />
-        </RadioGroup>
-      </div>
-    </div>
-      <Button
-        variant="contained"
-        color="primary"
-        fullWidth
-        sx={{ background: "#956fe2", mt: 3, py: 1.5, fontSize: "16px", width: "70%" }}
-      >
-        Sign Up
-      </Button>
+     <Layout rightImage="/login.svg">
+       <div className="flex flex-col items-center w-full">
+          
+           <div className="flex flex-col items-center">
+            <ProfileAvatar onChange={(file)=>console.log()} />
+           </div>
+            <TextInput label="Name" type="text" required />
+            <TextInput label="Password" type="password" required /> 
+            <TextInput label="Confirm Password" type="password" required />     
+         
+          <div className="flex justify-between w-full mt-6">
+            <Button
+                 variant="contained"
+                 color="primary"
+                 component={Link}
+                 to="/signup"
+                 startIcon={<ArrowBackIcon />}
+                 sx={{
+                   background: "#956fe2",
+                   py: 1.5,
+                   fontSize: "16px",
+                   width: "30%",
+                 }}>
+                 Back
+             </Button>    
 
-      <p className="text-center mt-9  text-[#A8A8A8]">
-        Already have an Account?{" "}
-        <Link to="/login" className="underline text-[#956fe2]">
-          signin
-        </Link>
-      </p>
-    </Layout>
+            <Button
+                 variant="contained"
+                 color="primary"
+                 endIcon={<ArrowForwardIcon/>}
+                 sx={{
+                   background: "#956fe2",
+                   py: 1.5,
+                   fontSize: "16px",
+                   width: "30%",
+                   }}>
+                 Next
+             </Button>
+          </div>
+                 
+       </div>
+     </Layout>
+
   );
 }
 
