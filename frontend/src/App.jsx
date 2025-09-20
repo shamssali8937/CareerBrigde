@@ -3,6 +3,7 @@ import './App.css'
 import Login from './pages/Login'
 import LandPage from "./pages/LandPage";
 import Signup from "./pages/Signup";
+import SignUpDetail from "./pages/signups/SignUpDetail";
 import SignUpSeeker from "./pages/signups/SignUpSeeker";
 function App() {
 
@@ -15,6 +16,7 @@ function App() {
       <Route path='/login' element={<Login />}/>
       <Route path='/landpage' element={<LandPage />}/>
       <Route path='/signup' element={<Signup />}/>
+      <Route path='/signupdetail' element={<SignUpDetail />}/>
       <Route path='/signupseeker' element={<SignUpSeeker />}/>
     </Routes>
     </>

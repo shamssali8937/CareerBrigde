@@ -21,7 +21,7 @@ function Signup() {
         variant="contained"
         color="primary"
         component={Link}
-        to="/signupseeker"
+        to="/signupdetail"
         fullWidth
         sx={{ background: "#956fe2", mt: 3, py: 1.5, fontSize: "16px", width: "70%" }}
       >
