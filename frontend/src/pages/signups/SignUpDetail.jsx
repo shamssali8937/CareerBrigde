@@ -1,12 +1,16 @@
 import { Button, Typography, Radio, RadioGroup, FormControlLabel } from "@mui/material";
 import TextInput from "../../components/TextInput";
 import ProfileAvatar from "../../components/ProfileAvatar";
-import { Link } from "react-router-dom";
+import { Link,useLocation } from "react-router-dom";
 import Layout from "../../Layouts/Layout";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
 function SignUpDetail() {
+  
+  const location = useLocation();
+  const role = location.state?.role || "jobseeker";
+
   return (
      <Layout rightImage="/login.svg">
        <div className="flex flex-col items-center w-full mt-6">
@@ -40,7 +44,7 @@ function SignUpDetail() {
                  color="primary"
                  endIcon={<ArrowForwardIcon/>}
                  component={Link}
-                 to="/signupseeker"
+                 to={role==="jobseeker"?"/signupseeker":"/signupprovider"}
                  sx={{
                    background: "#956fe2",
                    py: 1.5,

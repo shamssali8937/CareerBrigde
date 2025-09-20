@@ -15,9 +15,9 @@ function SignUpProvider() {
      <div className="w-full min-h-screen flex flex-col bg-[#faf4ff] p-4 md:p-8">
      
          <div className="mt-4 mb-4">
-         <Typography variant="h5" sx={{fontFamily: "Helvetica, Arial, sans-serif",fontWeight: "bold", color: "#4a4b4b"}} fontWeight="bold" className="  text-center text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
+         {/* <Typography variant="h5" sx={{fontFamily: "Helvetica, Arial, sans-serif",fontWeight: "bold", color: "#4a4b4b"}} fontWeight="bold" className="  text-center text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
              Complete You profile last step to dashboard
-           </Typography>
+           </Typography> */}
          </div>
                
            <form action="" className="flex flex-col flex-grow">
