@@ -4,6 +4,7 @@ import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { Link } from "react-router-dom";
 import { useState } from "react";
+import Layout from "../../Layouts/Layout";
 
 function SignUpSeeker() {
       
@@ -89,36 +90,40 @@ function SignUpSeeker() {
 
   return (
     <>
-     <div className="w-full min-h-screen flex flex-col bg-[#faf4ff] p-6 md:p-6">
-        <div className="flex items-center mt-4 ml-4">
+    <Layout rightImage="/login.svg">
+     <div className="w-full min-h-screen flex flex-col bg-[#faf4ff] p-4 md:p-8">
+        {/* <div className="flex items-center mt-4 ml-4 mb-4 ">
           <img
             src="/iconpeople.svg"
             alt="CareerBridge Logo"
-            className="w-10 h-10 mr-2 background-white"
+            className="w-10 h-10 mr-2 bg-white "
           />
           <Typography variant="h5" fontWeight="bold" className="text-[#666568] text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
              The<span className="text-[#020202]">Career</span>Bridge
            </Typography>
-        </div>
-         <Typography variant="h5" fontWeight="bold" className="text-black text-center text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
-             Complete You profile
+        </div> */}
+         <div className="mt-4">
+         <Typography variant="h5" sx={{fontFamily: "Helvetica, Arial, sans-serif",fontWeight: "bold", color: "#4a4b4b"}} fontWeight="bold" className="  text-center text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
+             Complete You profile last step to dashboard
            </Typography>
+         </div>
                
            <form action="" className="flex flex-col flex-grow">
 
-            <div className="grid grid-cols-1 md:grid-cols-2">
-             <TextInput name="name" label="Name" type="text" />
-             <TextInput name="headline" label="Headline" type="text" />
-             <TextInput name="city" label="City" type="text" />
-             <TextInput name="address" label="Address" type="text" />
+                
+            <div className="grid grid-cols-1 bg-white p-6 rounded-4xl shadow-lg md:grid-cols-2 ">
+             <TextInput name="name" label="Name" type="text" className="!w-[80%]"/>
+             <TextInput name="headline" label="Headline" type="text" className="!w-[80%]"/>
+             <TextInput name="city" label="City" type="text" className="!w-[80%]"/>
+             <TextInput name="address" label="Address" type="text" className="!w-[80%]"/>
               <div className="mt-4 md:col-span-2">
                <Typography className="mb-2 font-medium">About</Typography>
-               <TextField name="about" multiline rows={5} placeholder="Write a details about yourself" fullwidth />
+               <TextField name="about" multiline rows={5} placeholder="Write a details about yourself"   fullWidth />
               </div>
             </div>
             {/* skill */}
-            <div className="mt-8">
-                <div className="flex items-center gap-2 mb-3">
+            <div className="mt-8 bg-white p-6 rounded-4xl shadow-lg">
+                <div className="flex items-center gap-2 mb-3 ">
                     <Typography variant="h6">Skills</Typography>
                     <TextField name="skills" placeholder="React, SQL" size="small" value={skillinput} onChange={(e)=>setskillinput(e.target.value)}/>
                     <IconButton onClick={addskill} aria-label="adds skill" disabled={!skillinput.trim()||skills.length>=4}><AddIcon/></IconButton>
@@ -131,12 +136,12 @@ function SignUpSeeker() {
               </div>
 
             </div>
-            <div className="mt-8">
+            <div className="mt-8 bg-white p-6 rounded-4xl shadow-lg">
                  <div className="flex items-center justify-between mb-3">
                   <Typography className="font-medium">Experience</Typography> 
                     {
                         !newexperience&&(
-                            <Button size="small" onClick={addnewexperience}>+ Add Experince</Button>
+                            <Button size="small" onClick={addnewexperience} className="!border-2 border-dashed">+ Add Experince</Button>
                         )}
                  </div>
                  {
@@ -147,13 +152,13 @@ function SignUpSeeker() {
                                 {...newexperience,title:e.target.value}
                                )}
                                fullWidth
-                               className="mb-4"
+                               className="!mb-4"
                                />
                                 <TextField label="Company" value={newexperience.company} onChange={(e)=>setnewexperience(
                                 {...newexperience,company:e.target.value}
                                )}
                                fullWidth
-                               className="mb-3"
+                               className="!mb-3"
                                />
                                <TextField label="Description" value={newexperience.description} onChange={(e)=>setnewexperience(
                                 {...newexperience,description:e.target.value}
@@ -187,11 +192,11 @@ function SignUpSeeker() {
                         ))}
                 </div>
                
-                <div className="mt-8">
+                <div className="mt-8 bg-white p-6 rounded-4xl shadow-lg">
                     <div className="flex items-center justify-between mb-3">
                        <Typography className="font-medium">Education</Typography>
                        {!neweducation && (
-                           <Button size="small" onClick={addeducation}>+ Add Education</Button>
+                           <Button size="small" onClick={addeducation} className="!border-2 border-dashed rounded-4xl">+ Add Education</Button>
                           )}
                     </div>
                     {
@@ -199,11 +204,11 @@ function SignUpSeeker() {
                             <div className="border p-3 rounded bg-white shadow-sm mb-4">
                             <TextField label="Degree" value={neweducation.degree} onChange={(e)=>setneweducation({...neweducation,degree:e.target.value})}
                                fullWidth
-                               className="mb-3" 
+                               className="!mb-3" 
                                />
                                <TextField label="Institution" value={neweducation.institution} onChange={(e)=>setneweducation({...neweducation,institution:e.target.value})}
                                fullWidth
-                               className="mb-3" 
+                               className="!mb-3" 
                                />
                                <TextField label="Year" value={neweducation.year} onChange={(e)=>setneweducation({...neweducation,year:e.target.value})}
                                fullWidth
@@ -221,33 +226,39 @@ function SignUpSeeker() {
                             </div>
                         )}
                         {educations.map((ed) => (
-            <div key={ed.id} className="border p-3 rounded bg-white shadow-sm mb-3">
-              <div className="flex justify-between items-center">
-                <div>
-                  <Typography className="font-medium">{ed.degree}</Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {ed.institution} — {ed.year}
-                  </Typography>
-                  <Typography variant="body2">{ed.description}</Typography>
-                   </div>
-                    <IconButton onClick={() => removeeducation(ed.id)}>
-                    <DeleteIcon fontSize="small" />
-                    </IconButton>
-                     </div>
-                </div>
-                    ))}
-                     <div className="mt-8">
+                         <div key={ed.id} className="border p-3 rounded bg-white shadow-sm mb-3">
+                              <div className="flex justify-between items-center">
+                                <div>
+                                 <Typography className="font-medium">{ed.degree}</Typography>
+                                 <Typography variant="body2" color="text.secondary">
+                                   {ed.institution} — {ed.year}
+                                 </Typography>
+                                 <Typography variant="body2">{ed.description}</Typography>
+                                  </div>
+                                   <IconButton onClick={() => removeeducation(ed.id)}>
+                                   <DeleteIcon fontSize="small" />
+                                   </IconButton>
+                                    </div>
+                                  </div>
+                              ))}
+
+                        
+                </div>                
+                     <div className="mt-8 bg-white p-6 rounded-4xl shadow-lg">
                      <Typography className="mb-1 font-medium">Upload CV</Typography>
                      <input type="file" accept=".pdf,.doc,.docx" className="cursor-pointer" />
                
                     </div>
-                        
-                </div>                
+                    <div className="mt-8 mb-8 flex justify-end ">
+                         {/* <Button type="submit" variant="contained" sx={{ backgroundColor: "#956fe2", textTransform: "none" }}>Finish  </Button> */}
+                         <Button type="submit" variant="contained" className="!bg-[#956fe2] normal-case text-white]">Finish  </Button>
+                    </div>
 
            </form>
 
     
     </div>
+    </Layout>
     </>
   );
 }

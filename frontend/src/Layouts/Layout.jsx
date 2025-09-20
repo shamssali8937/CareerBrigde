@@ -4,7 +4,7 @@ function Layout({ children, rightImage }) {
   return (
     <div className="flex flex-col md:flex-row h-screen">
       
-      <div className="w-full md:w-1/2 flex flex-col bg-[#faf4ff]">
+      <div className="w-full md:w-1/2 flex flex-col bg-[#faf4ff] ">
         <div className="flex items-center mt-4 ml-4">
           <img
             src="/iconpeople.svg"
@@ -21,7 +21,7 @@ function Layout({ children, rightImage }) {
         </div>
 
         <Container
-          maxWidth="sm"
+          maxWidth="lg"
         //   className="m-6 md:w-[70%] lg:w-[50%] h-auto p-4 bg-[#faf4ff] rounded-lg flex flex-col items-center justify-center"
         className="flex-grow m-4 p-6 bg-[#faf4ff] rounded-lg flex flex-col justify-center items-center overflow-y-auto"
         >
