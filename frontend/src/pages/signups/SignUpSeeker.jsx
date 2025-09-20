@@ -141,7 +141,7 @@ function SignUpSeeker() {
                   <Typography className="font-medium">Experience</Typography> 
                     {
                         !newexperience&&(
-                            <Button size="small" onClick={addnewexperience} className="!border-2 border-dashed">+ Add Experince</Button>
+                            <Button size="small" onClick={addnewexperience} className="!border-2 border-dashed !rounded-4xl">+ Add Experince</Button>
                         )}
                  </div>
                  {
@@ -196,7 +196,7 @@ function SignUpSeeker() {
                     <div className="flex items-center justify-between mb-3">
                        <Typography className="font-medium">Education</Typography>
                        {!neweducation && (
-                           <Button size="small" onClick={addeducation} className="!border-2 border-dashed rounded-4xl">+ Add Education</Button>
+                           <Button size="small" onClick={addeducation} className="!border-2 border-dashed !rounded-4xl">+ Add Education</Button>
                           )}
                     </div>
                     {
