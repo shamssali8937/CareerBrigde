@@ -92,18 +92,8 @@ function SignUpSeeker() {
     <>
     <Layout rightImage="/login.svg">
      <div className="w-full min-h-screen flex flex-col bg-[#faf4ff] p-4 md:p-8">
-        {/* <div className="flex items-center mt-4 ml-4 mb-4 ">
-          <img
-            src="/iconpeople.svg"
-            alt="CareerBridge Logo"
-            className="w-10 h-10 mr-2 bg-white "
-          />
-          <Typography variant="h5" fontWeight="bold" className="text-[#666568] text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
-             The<span className="text-[#020202]">Career</span>Bridge
-           </Typography>
-        </div> */}
-         <div className="mt-4">
-         <Typography variant="h5" sx={{fontFamily: "Helvetica, Arial, sans-serif",fontWeight: "bold", color: "#4a4b4b"}} fontWeight="bold" className="  text-center text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
+         <div className="mt-4 mb-6">
+         <Typography variant="h6" sx={{fontFamily: "Helvetica, Arial, sans-serif",fontWeight: "bold", color: "#4a4b4b"}} fontWeight="bold" className="  text-center text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
              Complete You profile last step to dashboard
            </Typography>
          </div>
@@ -121,12 +111,15 @@ function SignUpSeeker() {
                <TextField name="about" multiline rows={5} placeholder="Write a details about yourself"   fullWidth />
               </div>
             </div>
-            {/* skill */}
+        
             <div className="mt-8 bg-white p-6 rounded-4xl shadow-lg">
-                <div className="flex items-center gap-2 mb-3 ">
-                    <Typography variant="h6">Skills</Typography>
-                    <TextField name="skills" placeholder="React, SQL" size="small" value={skillinput} onChange={(e)=>setskillinput(e.target.value)}/>
+                <div className="flex items-center justify-between gap-2 mb-3 ">
+                    <Typography variant="h6">Skills (upto 4)</Typography>
+                    {/* <div className="border-2 border-dashed border-indigo-500 rounded-4xl"> */}
+                    <div>
+                    <TextField name="skills" placeholder="React, SQL" size="small" value={skillinput} onChange={(e)=>setskillinput(e.target.value)} />
                     <IconButton onClick={addskill} aria-label="adds skill" disabled={!skillinput.trim()||skills.length>=4}><AddIcon/></IconButton>
+                    </div>
                 </div>
               <div className="flex flex-wrap gap-2">
                 {

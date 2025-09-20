@@ -9,16 +9,17 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 function SignUpDetail() {
   return (
      <Layout rightImage="/login.svg">
-       <div className="flex flex-col items-center w-full">
+       <div className="flex flex-col items-center w-full mt-6">
           
            <div className="flex flex-col items-center">
             <ProfileAvatar onChange={(file)=>console.log()} />
            </div>
             <TextInput label="Name" type="text" required />
+            <TextInput name="Phone" label="Contact Info" type="text"/>
             <TextInput label="Password" type="password" required /> 
             <TextInput label="Confirm Password" type="password" required />     
          
-          <div className="flex justify-between w-full mt-6">
+          <div className="flex justify-between w-full mt-6 mb-6">
             <Button
                  variant="contained"
                  color="primary"
@@ -38,6 +39,8 @@ function SignUpDetail() {
                  variant="contained"
                  color="primary"
                  endIcon={<ArrowForwardIcon/>}
+                 component={Link}
+                 to="/signupseeker"
                  sx={{
                    background: "#956fe2",
                    py: 1.5,
