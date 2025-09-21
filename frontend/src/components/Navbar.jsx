@@ -6,13 +6,26 @@ function Navbar() {
 
     return(
        <>
-       <div className="bg-white shadow-lg">
+       <div className="bg-white shadow-lg flex  justify-between items -center">
           <div className="m-2 p-2">
                {/* <img src="/iconpeople.svg" alt="CareerBridge Logo" className="w-10 h-10 mr-2"/> */}
                <Typography variant="h5" fontWeight="bold" className="text-[#666568] text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
                   The<span className="text-[#020202]">Career</span>Bridge
                 </Typography>
-
+          </div>
+          <div className="flex items-center mr-10">
+            <a className="mr-10 flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
+                <FaHome className="text-xl" />
+                <span className="text-xs">Home</span>
+            </a>
+            <a className="mr-10 flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
+                <FaBriefcase className="text-xl" />
+                <span className="text-xs">Jobs</span>
+            </a>
+            <a className="flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
+                <FaUserCircle className="text-xl" />
+                <span className="text-xs">Profile</span>
+            </a>
           </div>
        </div>
        </>
