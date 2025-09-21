@@ -19,7 +19,7 @@ function Signup() {
     <div className="flex flex-col items-center w-full gap-4">   
          <TextInput label="Email" type="email" required />   
       <div className="w-full flex justify-center mt-3">
-        <RadioGroup row defaultValue="jobseeker"  value={role} onChange={(e) => setrole(e.target.value)}>
+        <RadioGroup row defaultValue="jobseeker"  value={role} onChange={(e) => setrole(e.target.value)} className="!flex justify-between w-[60%]">
           <FormControlLabel value="jobseeker" control={<Radio color="primary" />} label="Job Seeker" />
           <FormControlLabel value="jobprovider" control={<Radio color="primary" />} label="Job Provider" />
         </RadioGroup>

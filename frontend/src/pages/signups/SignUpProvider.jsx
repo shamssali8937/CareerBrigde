@@ -36,7 +36,7 @@ function SignUpProvider() {
             </div>
                    <div className="mt-8 mb-8 flex justify-end ">
                          {/* <Button type="submit" variant="contained" sx={{ backgroundColor: "#956fe2", textTransform: "none" }}>Finish  </Button> */}
-                         <Button type="submit" variant="contained" className="!bg-[#956fe2] normal-case text-white]">Finish  </Button>
+                         <Button type="submit" variant="contained" className="!bg-[#956fe2] !rounded-xl normal-case text-white]">Finish  </Button>
                     </div>
 
            </form>

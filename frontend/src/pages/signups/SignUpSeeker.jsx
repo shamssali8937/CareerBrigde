@@ -9,11 +9,11 @@ import Layout from "../../Layouts/Layout";
 function SignUpSeeker() {
       
        const [skillinput,setskillinput]=useState("");
+       const [newexperience, setnewexperience] = useState(null);
+       const [neweducation, setneweducation] = useState(null);
        const [skills,setskills]=useState([]);
        const [experiences, setexperiences] = useState([]);
-        const [educations, seteducations] = useState([]);
-        const [newexperience, setnewexperience] = useState(null);
-         const [neweducation, setneweducation] = useState(null);
+       const [educations, seteducations] = useState([]);
        
 
         //add skill,education and experience 
@@ -25,8 +25,7 @@ function SignUpSeeker() {
         }
         else if(skills.includes(skill))
         {
-                 setskillinput("");
-                 return;
+                  return;
         }
         else
         {
@@ -114,10 +113,10 @@ function SignUpSeeker() {
         
             <div className="mt-8 bg-white p-6 rounded-4xl shadow-lg">
                 <div className="flex items-center justify-between gap-2 mb-3 ">
-                    <Typography variant="h6">Skills (upto 4)</Typography>
+                    <Typography variant="h6">Skills</Typography>
                     {/* <div className="border-2 border-dashed border-indigo-500 rounded-4xl"> */}
                     <div>
-                    <TextField name="skills" placeholder="React, SQL" size="small" value={skillinput} onChange={(e)=>setskillinput(e.target.value)} />
+                    <TextField name="skills" placeholder="React, SQL" size="small" value={skillinput} onChange={(e)=>setskillinput(e.target.value)}  className="!w-[80%]" />
                     <IconButton onClick={addskill} aria-label="adds skill" disabled={!skillinput.trim()||skills.length>=4}><AddIcon/></IconButton>
                     </div>
                 </div>
