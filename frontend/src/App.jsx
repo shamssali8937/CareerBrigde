@@ -21,7 +21,7 @@ function App() {
       <Route path='/signupdetail' element={<SignUpDetail />}/>
       <Route path='/signupseeker' element={<SignUpSeeker />}/>
       <Route path='/signupprovider' element={<SignUpProvider />}/>
-      <Route path='/homepage' element={<HomePage />}/>
+      <Route path='/Homepage' element={<HomePage />}/>
     </Routes>
     </>
   )
