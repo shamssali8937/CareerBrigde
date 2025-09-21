@@ -14,7 +14,7 @@ function SignUpSeeker() {
        const [skills,setskills]=useState([]);
        const [experiences, setexperiences] = useState([]);
        const [educations, seteducations] = useState([]);
-       
+       const [fileName, setFileName] = useState("");
 
         //add skill,education and experience 
        const addskill=()=>{
@@ -80,7 +80,14 @@ function SignUpSeeker() {
                 setneweducation(null);
             }
         }
-
+        
+        const handleFileChange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+              setFileName(file.name);
+            }
+          };
+         
        const removeexperience = (id) =>setexperiences((ex) => ex.filter((e) => e.id !== id)); 
        const removeskill=(skill)=>setskills((s)=>s.filter((x)=>x!==skill))
        const removeeducation = (id) =>seteducations((ed) => ed.filter((e) => e.id !== id));
@@ -139,7 +146,7 @@ function SignUpSeeker() {
                  {
                     newexperience&&(
                         <>
-                        <div className="border p-3 bg-white shadow-sm mb-4">
+                        <div className="bg-white  mb-4">
                                <TextField label="Title" value={newexperience.title} onChange={(e)=>setnewexperience(
                                 {...newexperience,title:e.target.value}
                                )}
@@ -193,7 +200,7 @@ function SignUpSeeker() {
                     </div>
                     {
                         neweducation&&(
-                            <div className="border p-3 rounded bg-white shadow-sm mb-4">
+                            <div className="rounded bg-white  mb-4">
                             <TextField label="Degree" value={neweducation.degree} onChange={(e)=>setneweducation({...neweducation,degree:e.target.value})}
                                fullWidth
                                className="!mb-3" 
@@ -204,7 +211,7 @@ function SignUpSeeker() {
                                />
                                <TextField label="Year" value={neweducation.year} onChange={(e)=>setneweducation({...neweducation,year:e.target.value})}
                                fullWidth
-                               className="mb-3" 
+                               className="!mb-3" 
                                />
                                <TextField label="Description" value={neweducation.description} onChange={(e)=>setneweducation({...neweducation,description:e.target.value})}
                                fullWidth
@@ -237,9 +244,19 @@ function SignUpSeeker() {
                         
                 </div>                
                      <div className="mt-8 bg-white p-6 rounded-4xl shadow-lg">
-                     <Typography className="mb-1 font-medium">Upload CV</Typography>
+                         <div className="flex items-center justify-between mb-3">
+                       <Typography className="font-medium">Upload CV</Typography>
+                          <Button size="small" component="label" className="!border-2 border-dashed !rounded-4xl">+ Add CV
+                          <input type="file" accept=".pdf,.doc,.docx" hidden onChange={handleFileChange} /></Button>
+                        </div>
+                        {fileName && (
+                           <Typography variant="body2" color="text.secondary" className="mt-2">
+                             Selected file: {fileName}
+                           </Typography>
+                         )}
+                     {/* <Typography className="mb-1 font-medium">Upload CV</Typography>
                      <input type="file" accept=".pdf,.doc,.docx" className="cursor-pointer" />
-               
+                */}
                     </div>
                     <div className="mt-8 mb-8 flex justify-end ">
                          {/* <Button type="submit" variant="contained" sx={{ backgroundColor: "#956fe2", textTransform: "none" }}>Finish  </Button> */}
