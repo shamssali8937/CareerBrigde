@@ -23,18 +23,19 @@ function SignUpDetail() {
             <TextInput label="Password" type="password" required /> 
             <TextInput label="Confirm Password" type="password" required />     
          
-          <div className="flex justify-between w-full mt-6 mb-6">
+          <div className="flex justify-evenly w-full mt-10 mb-6">
             <Button
                  variant="contained"
                  color="primary"
                  component={Link}
                  to="/signup"
                  startIcon={<ArrowBackIcon />}
+                 className="!mr-6"
                  sx={{
                    background: "#956fe2",
                    py: 1.5,
                    fontSize: "16px",
-                   width: "30%",
+                   width: "25%",
                  }}>
                  Back
              </Button>    
@@ -49,7 +50,7 @@ function SignUpDetail() {
                    background: "#956fe2",
                    py: 1.5,
                    fontSize: "16px",
-                   width: "30%",
+                   width: "25%",
                    }}>
                  Next
              </Button>
