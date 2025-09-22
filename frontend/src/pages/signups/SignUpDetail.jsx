@@ -7,7 +7,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setDetails } from "../../Redux/signupSlice";
+import { setDetails } from "../../Redux/Slice/signupSlice";
 
 function SignUpDetail() {
   
@@ -89,7 +89,7 @@ function SignUpDetail() {
              </Button>    
 
             <Button
-                 type="submit"
+                
                  variant="contained"
                  color="primary"
                  endIcon={<ArrowForwardIcon/>}

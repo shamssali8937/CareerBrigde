@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import Layout from "../Layouts/Layout";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setEmail, setRole } from "../Redux/signupSlice";
+import { setEmail, setRole } from "../Redux/Slice/signupSlice";
 
 function Signup() {
 
@@ -57,7 +57,7 @@ function Signup() {
       <Button
         variant="contained"
         color="primary"
-        type="submit"
+        
         component={Link}
         to={isValid?"/signupdetail":"/signup"}
         onClick={handlesubmit}

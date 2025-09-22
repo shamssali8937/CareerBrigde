@@ -3,12 +3,12 @@ import TextInput from "../components/TextInput";
 import { Link } from "react-router-dom";
 import Layout from "../Layouts/Layout";
 import { useDispatch,useSelector } from "react-redux";
-import { setEmail } from "../Redux/signupSlice";
+import { setEmail } from "../Redux/Slice/signupSlice";
 import { useState } from "react";
 
 function Login() {
 
-  
+
   const statedata=useSelector((state)=>state.signup);
    const dispatch=useDispatch();
    const [data,setdata]=useState({
@@ -25,7 +25,8 @@ function Login() {
    };  
 
    const handlesignin=()=>{
-     dispatch(setEmail(data.email))
+     dispatch(setEmail(data.email));
+     console.log(statedata);
    }
    
   return (
@@ -41,8 +42,8 @@ function Login() {
         variant="contained"
         color="primary"
         fullWidth
-        component={Link}
-        to="/landpage"
+        // component={Link}
+        // to="/landpage"
         onClick={handlesignin}
         sx={{ background: "#956fe2", mt: 3, py: 1.5, fontSize: "16px", width: "70%" }}
       >
