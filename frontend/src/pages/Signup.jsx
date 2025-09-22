@@ -4,22 +4,51 @@ import ProfileAvatar from "../components/ProfileAvatar";
 import { Link } from "react-router-dom";
 import Layout from "../Layouts/Layout";
 import { useState } from "react";
-
+import { useDispatch, useSelector } from "react-redux";
+import { setEmail, setRole } from "../Redux/signupSlice";
 
 function Signup() {
 
-   const [role, setrole] = useState("jobseeker");
+  const [isValid, setIsValid] = useState(false);
+   const statedata=useSelector((state)=>state.signup);
+   const dispatch=useDispatch();
+   const [data,setdata]=useState({
+          email:statedata.email,
+          role:statedata.role
+      }) 
+
+   const handlechange=(e)=>{
+     const {name,value}=e.target;
+     setdata((previous)=>({
+       ...previous,
+      [name]:value
+     }))
+   };  
+
+   const handlesubmit=()=>{
+         if(!data.email||!data.role){
+          alert("please enter email")
+          return;
+         }
+         else
+         {
+             dispatch(setEmail(data.email));
+             dispatch(setRole(data.role));
+             setIsValid(true);
+         }
+   }
+
 
   return (
     <Layout rightImage="/login.svg">
       <h2 className="font-[Open_Sans] text-center font-bold text-2xl mt-2 mb-2">
         Welcome To CarreerBridge!
       </h2>
-    <form action="" className="w-full flex flex-col items-center">
+    <form  action="" className="w-full flex flex-col items-center">
     <div className="flex flex-col items-center w-full gap-4">   
-         <TextInput label="Email" type="email" required />   
+         <TextInput label="Email" name="email" type="email" value={data.email} required onChange={handlechange}/>   
       <div className="w-full flex justify-center mt-3">
-        <RadioGroup row defaultValue="jobseeker"  value={role} onChange={(e) => setrole(e.target.value)} className="!flex justify-between w-[60%]">
+        <RadioGroup row defaultValue="jobseeker" name="role"  value={data.role} onChange={handlechange} className="!flex justify-between w-[60%]">
           <FormControlLabel value="jobseeker" control={<Radio color="primary" />} label="Job Seeker" />
           <FormControlLabel value="jobprovider" control={<Radio color="primary" />} label="Job Provider" />
         </RadioGroup>
@@ -28,9 +57,10 @@ function Signup() {
       <Button
         variant="contained"
         color="primary"
+        type="submit"
         component={Link}
-        to="/signupdetail"
-        state={{role}}
+        to={isValid?"/signupdetail":"/signup"}
+        onClick={handlesubmit}
         fullWidth
         sx={{ background: "#956fe2", mt: 3, py: 1.5, fontSize: "16px", width: "70%" }}
       >
@@ -48,3 +78,20 @@ function Signup() {
 }
 
 export default Signup;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

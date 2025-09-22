@@ -5,9 +5,16 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import Layout from "../../Layouts/Layout";
+import { useDispatch } from "react-redux";
+import { resetSignup } from "../../Redux/signupSlice";
 
 function SignUpProvider() {
-      
+  
+  //  const dispatch=useDispatch();
+
+  //  const handlefinish=()=>{
+  //   dispatch(resetSignup)
+  //  }
      
   return (
     <>

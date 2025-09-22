@@ -5,23 +5,71 @@ import { Link,useLocation } from "react-router-dom";
 import Layout from "../../Layouts/Layout";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { setDetails } from "../../Redux/signupSlice";
 
 function SignUpDetail() {
   
   const location = useLocation();
-  const role = location.state?.role || "jobseeker";
+  // const role = location.state?.role || "jobseeker";
+
+  const [isValid, setIsValid] = useState(false);
+  const dispatch=useDispatch();
+  const statedata=useSelector((state)=>state.signup);
+  const role=statedata.role;
+  const [data,setdata]=useState({
+    name:statedata.details.name,
+    phone:"",
+    password:"",
+    password2:""
+  })
+
+  const handlechange=(e)=>{
+     const {name,value}=e.target;
+     setdata((previous)=>({
+       ...previous,
+      [name]:value
+     }))
+   };  
+
+   const handlesubmit=()=>{
+    if(!data.name||!data.password||!data.phone||!data.password2)
+    {
+      alert("please enter credentials");
+      setIsValid(false);
+      return
+    }
+    else
+    {
+         if(data.password!==data.password2)
+         {
+           alert("password doesnt match");
+             setIsValid(false);
+               return
+         }
+         else
+         {
+               dispatch(setDetails({
+                name:data.name,
+                phone:data.phone,
+               }))
+              setIsValid(true);
+         }
+    }
+   }
 
   return (
      <Layout rightImage="/login.svg">
-       <div className="flex flex-col items-center w-full mt-6">
+       <form className="flex flex-col items-center w-full mt-6">
           
            <div className="flex flex-col items-center">
             <ProfileAvatar onChange={(file)=>console.log()} />
            </div>
-            <TextInput label="Name" type="text" required />
-            <TextInput name="Phone" label="Contact Info" type="text"/>
-            <TextInput label="Password" type="password" required /> 
-            <TextInput label="Confirm Password" type="password" required />     
+            <TextInput label="Name" name="name" type="text" value={data.name} required onChange={handlechange} />
+            <TextInput name="phone" label="Contact Info" type="text" value={data.phone} onChange={handlechange}/>
+            <TextInput label="Password" name="password" type="password" value={data.password} required onChange={handlechange}/> 
+            <TextInput label="Confirm Password" name="password2" type="password" value={data.password2} required onChange={handlechange}/>     
          
           <div className="flex justify-evenly w-full mt-10 mb-6">
             <Button
@@ -41,11 +89,13 @@ function SignUpDetail() {
              </Button>    
 
             <Button
+                 type="submit"
                  variant="contained"
                  color="primary"
                  endIcon={<ArrowForwardIcon/>}
                  component={Link}
-                 to={role==="jobseeker"?"/signupseeker":"/signupprovider"}
+                 to={isValid?(role==="jobseeker"?"/signupseeker":"/signupprovider"):""}
+                 onClick={handlesubmit}
                  sx={{
                    background: "#956fe2",
                    py: 1.5,
@@ -56,12 +106,19 @@ function SignUpDetail() {
              </Button>
           </div>
                  
-       </div>
+       </form>
      </Layout>
 
   );
 }
 
 export default SignUpDetail;
+
+
+
+
+
+
+
 
 
