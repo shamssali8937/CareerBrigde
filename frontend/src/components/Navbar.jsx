@@ -6,10 +6,10 @@ function Navbar() {
 
     return(
        <>
-       <div className="bg-white shadow-lg flex  justify-between items -center">
+       <div className="fixed top-0 left-0 right-0  bg-white shadow-lg flex  justify-between items -center z-100">
           <div className="m-2 p-2">
                {/* <img src="/iconpeople.svg" alt="CareerBridge Logo" className="w-10 h-10 mr-2"/> */}
-               <Typography variant="h5" fontWeight="bold" className="text-[#666568] text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
+               <Typography variant="h5" fontWeight="bold" className="!font-[Open_Sans] text-[#666568] text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
                   The<span className="text-[#020202]">Career</span>Bridge
                 </Typography>
           </div>
