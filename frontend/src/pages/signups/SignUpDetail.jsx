@@ -40,7 +40,13 @@ function SignUpDetail() {
        
      };
      
-     
+     const handleback=()=>{
+      dispatch(setDetails({
+       name:data.name,
+       phone:data.phone,
+       img:data.img
+      }));
+     }
      
      const handlesubmit=()=>{
       setclicked({
@@ -94,6 +100,7 @@ function SignUpDetail() {
                  component={Link}
                  to="/signup"
                  startIcon={<ArrowBackIcon />}
+                 onClick={handleback}
                  className="!mr-6"
                  sx={{
                    background: "#956fe2",
