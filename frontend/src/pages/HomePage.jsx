@@ -19,82 +19,178 @@ function HomePage() {
 
      const [expanded, setExpanded] = useState(false);
 
-      const handleChange = (event, isExpanded) => {
-        setExpanded(isExpanded ? "panel1" : false);
-      };
+      const handleChange = (panel) => (event, isExpanded) => {
+           setExpanded(isExpanded ? panel : false);
+            };
+      const jobs = [
+             {
+               id: "panel1",
+               title: "Frontend Developer",
+               location: "Karachi · Full-time",
+               description: "Build modern UIs with React, Tailwind, and MUI.",
+             },
+             {
+               id: "panel2",
+               title: "Backend Developer",
+               location: "Lahore · Full-time",
+               description: "Work on APIs, authentication, and database integration.",
+             },
+             {
+               id: "panel3",
+               title: "UI/UX Designer",
+               location: "Islamabad · Remote",
+               description: "Design clean and intuitive user interfaces and experiences.",
+             },
+             {
+               id: "panel4",
+               title: "Mobile App Developer",
+               location: "Karachi · Full-time",
+               description: "Build cross-platform mobile apps using React Native or Flutter.",
+             },
+             {
+               id: "panel5",
+               title: "Data Scientist",
+               location: "Lahore · Full-time",
+               description: "Analyze data, build models, and deliver AI-driven insights.",
+             },
+             {
+               id: "panel6",
+               title: "DevOps Engineer",
+               location: "Karachi · On-site",
+               description: "Automate deployments, CI/CD pipelines, and cloud infrastructure.",
+             },
+             {
+               id: "panel7",
+               title: "Digital Marketing Specialist",
+               location: "Islamabad · Full-time",
+               description: "Plan and execute digital campaigns on social media & search engines.",
+             },
+             {
+               id: "panel8",
+               title: "QA Engineer",
+               location: "Lahore · Full-time",
+               description: "Write and run automated/manual tests to ensure product quality.",
+             },
+             {
+               id: "panel9",
+               title: "Product Manager",
+               location: "Karachi · Hybrid",
+               description: "Lead product strategy, roadmap, and coordination with teams.",
+             },
+             {
+               id: "panel10",
+               title: "Cloud Engineer",
+               location: "Islamabad · Remote",
+               description: "Design, deploy, and maintain scalable cloud infrastructure on AWS/Azure.",
+             }
+      ];
 
     return(
            <>
-           {/* <Navbar/> */}
-            <div className="p-4 min-h-dvh bg-[#faf4ff]">
-             <div className="m-6 p-4 flex">
-               <div className="p-3 box-border shadow-lg rounded-2xl w-[20%] bg-white">
-               <Typography variant="h5" className="text-center !mb-4" >Profile</Typography>
-                <div>
-               <Card sx={{ maxWidth: 345 }}>
+           <Navbar/>
+            <div className="flex justify-center bg-gray-100 font-sans antialiased min-h-screen pt-14">
+             <div className="w-full mt-6 md:w-[85%] lg:w-[90%] flex gap-4 md:gap-6 px-2 md:px-6 py-4">
+               <div className="hidden md:block w-[25%] sticky top-20 self-start">
+               {/* <Typography variant="h5" className="text-center !mb-4" >Profile</Typography> */}
+               <Card className="rounded-xl shadow-sm border border-gray-200">
                  <CardActionArea>
                    <CardMedia
                      component="img"
-                     height="140"
                      image="/iconbridge.jpg"
-                     alt="green iguana"
+                     alt="profile"
+                     sx={{height:80}}
                    />
                    <CardContent>
-                     <Typography gutterBottom variant="h5" component="div">
-                       Experience
+                     <Typography variant="h5" className="font-sans text-gray-900 text-sm font-semibold">
+                       Shams Ali
                      </Typography>
-                     <Typography gutterBottom variant="h6" component="div">
-                       Manager
-                     </Typography>
-                     <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                     <Typography variant="body2" className="text-gray-600">
                        2022-2025
+                       <br />
                        Manager at shamspvtltd.
                     </Typography>
                    </CardContent>
                  </CardActionArea>
                  <CardActions>
-                   <Button size="small" color="primary">
+                   <Button size="small" className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg">
                      Edit
                    </Button>
                  </CardActions>
-               </Card>
-                </div>
+                 </Card>
+                    <Card className="mt-4 rounded-xl shadow-sm border border-gray-200">
+                  <CardActionArea>
+                    
+                    <CardContent>
+                      <Typography variant="h6" className="text-gray-900 text-sm font-semibold">
+                        Shams Ali
+                      </Typography>
+                      <Typography className="text-gray-600 text-xs">
+                        Manager at shamspvtltd
+                      </Typography>
+                    </CardContent>
+                  </CardActionArea>
+                  <CardActions>
+                    <Button
+                      size="small"
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg"
+                    >
+                      Edit Profile
+                    </Button>
+                  </CardActions>
+                </Card>
                </div>
            
-               <div className="mx-4 p-2 rounded-2xl shadow-lg w-[60%] bg-white">
-                 <Typography variant="h5" className="text-center">Available jobs</Typography>
-                 <div className="mt-4">
-                     <Accordion
-                       expanded={expanded === "panel1"}
-                       onChange={handleChange}
-                       sx={{ borderRadius: "12px", boxShadow: 3 }}
-                     >
-                       <AccordionSummary
-                         expandIcon={<ExpandMoreIcon />}
-                         aria-controls="panel1-content"
-                         id="panel1-header"
-                       >
-                         <Typography sx={{ flexShrink: 0, fontWeight: "bold" }}>
-                           Frontend Developer
-                         </Typography>
-                         <Typography sx={{ color: "text.secondary", ml: 2 }}>
-                           Karachi · Full-time
-                         </Typography>
-                       </AccordionSummary>
-                       <AccordionDetails>
-                         <Typography sx={{ mb: 2 }}>
-                         Lorem ipsum dolor sit amet consectetur adipisicing elit. Labore quisquam, recusandae totam iure at quas ipsam. Cumque facilis maxime adipisci.                           
-                         </Typography>
-                         <Button variant="contained" color="primary">
-                           Easy Apply
-                         </Button>
-                       </AccordionDetails>
-                     </Accordion>
+               <div className="flex-1">
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
+                 <Typography variant="h5" className="text-center text-gray-900 font-semibold text-base">Available jobs</Typography>
+                </div>
+                 <div className="space-y-3">
+                        {jobs.map((job) => (
+                               <Accordion
+                                 key={job.id}
+                                 expanded={expanded === job.id}
+                                 onChange={handleChange(job.id)}
+                                 sx={{
+                                   borderRadius: "12px",
+                                   boxShadow: "none",
+                                   border: "1px solid #e5e7eb",
+                                   "&:before": { display: "none" },
+                                 }}
+                               >
+                                 <AccordionSummary
+                                   expandIcon={<ExpandMoreIcon className="text-blue-600" />}
+                                   className="hover:bg-gray-50 px-3"
+                                 >
+                                   <Typography className="flex-1 text-sm font-semibold text-gray-800">
+                                     {job.title}
+                                   </Typography>
+                                   <Typography className="hidden sm:block text-xs text-gray-500">
+                                     {job.location}
+                                   </Typography>
+                                 </AccordionSummary>
+                                 <AccordionDetails className="px-3 pb-3">
+                                   <Typography className="text-sm text-gray-700 mb-2">
+                                     {job.description}
+                                   </Typography>
+                                   <Button
+                                     variant="contained"
+                                     className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
+                                   >
+                                     Easy Apply
+                                   </Button>
+                                 </AccordionDetails>
+                               </Accordion>
+                             ))}
+
                  </div>
                </div>
            
-               <div className="p-2 rounded-2xl shadow-lg w-[20%] bg-white">
-                 <Typography variant="h5" className="text-center">Nothin Now</Typography>
+               <div className="hidden md:block w-[25%] sticky top-20 self-start">
+                 <Card className="rounded-xl shadow-sm border border-gray-200 p-4">
+                   <Typography className="text-gray-600 text-sm text-center">
+                     Suggestions will appear here
+                   </Typography>
+                 </Card>
                </div>
              </div>
            </div>
