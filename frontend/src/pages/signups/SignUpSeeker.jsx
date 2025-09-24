@@ -97,7 +97,7 @@ function SignUpSeeker() {
   return (
     <>
     <Layout rightImage="/login.svg">
-     <div className="w-full min-h-screen flex flex-col bg-[#faf4ff] p-4 md:p-8">
+     <div className="w-full min-h-screen flex flex-col bg-[#faf4ff] p-4 md:p-8 overflow-y-auto">
          <div className="mt-4 mb-6">
          {/* <Typography variant="h6" sx={{fontFamily: "Helvetica, Arial, sans-serif",fontWeight: "bold", color: "#4a4b4b"}} fontWeight="bold" className="  text-center text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
              Complete You profile last step to dashboard

@@ -89,9 +89,8 @@ function HomePage() {
            <>
            <Navbar/>
             <div className="flex justify-center bg-gray-100 font-sans antialiased min-h-screen pt-14">
-             <div className="w-full mt-6 md:w-[85%] lg:w-[90%] flex gap-4 md:gap-6 px-2 md:px-6 py-4">
-               <div className="hidden md:block w-[25%] sticky top-20 self-start">
-               {/* <Typography variant="h5" className="text-center !mb-4" >Profile</Typography> */}
+             <div className="flex flex-col md:flex-row w-full mt-6 md:w-[85%] lg:w-[90%] gap-4 md:gap-6 px-2 md:px-6 py-4">
+               <div className="w-full md:w-[25%] md:sticky md:top-20 self-start">
                <Card className="rounded-xl shadow-sm border border-gray-200">
                  <CardActionArea>
                    <CardMedia
@@ -141,8 +140,8 @@ function HomePage() {
                </div>
            
                <div className="flex-1">
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
-                 <Typography variant="h5" className="text-center text-gray-900 font-semibold text-base">Available jobs</Typography>
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4 sm:sticky">
+                 <Typography variant="h5" className="text-center text-gray-900 !font-sans text-base">Jobs Feed</Typography>
                 </div>
                  <div className="space-y-3">
                         {jobs.map((job) => (
@@ -185,11 +184,17 @@ function HomePage() {
                  </div>
                </div>
            
-               <div className="hidden md:block w-[25%] sticky top-20 self-start">
+               <div className="hidden p-2 md:block w-[25%]  top-20 self-start">
                  <Card className="rounded-xl shadow-sm border border-gray-200 p-4">
                    <Typography className="text-gray-600 text-sm text-center">
-                     Suggestions will appear here
+                    Available company's
                    </Typography>
+
+                   <div className="mt-2 p-1 w-full cursor-pointer shadow-lg hover:bg-blue-50">
+                    <Typography className="text-gray-600 text-sm text-center">
+                    Evergreen PvtLtd.
+                   </Typography>
+                   </div>
                  </Card>
                </div>
              </div>
