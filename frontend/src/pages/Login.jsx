@@ -8,7 +8,7 @@ import { useState } from "react";
 
 function Login() {
 
-
+  const [clicked,setclicked]=useState({});
   const statedata=useSelector((state)=>state.signup);
    const dispatch=useDispatch();
    const [data,setdata]=useState({
@@ -25,8 +25,19 @@ function Login() {
    };  
 
    const handlesignin=()=>{
-     dispatch(setEmail(data.email));
-     console.log(statedata);
+    setclicked({
+      email:true,
+      password:true,
+    })
+    if(!data.password&&!data.email)
+    {
+      return;
+    }
+    else
+    {
+      dispatch(setEmail(data.email));
+      console.log(statedata);
+    }
    }
    
   return (
@@ -35,16 +46,16 @@ function Login() {
         Welcome Back!
       </h2>
 
-      <TextInput label="Email" type="email" name="email" value={data.email} onChange={handlechange} required />
-      <TextInput label="Password" type="password" name="password" required />
+      <TextInput label="Email" type="email" name="email" value={data.email} onChange={handlechange} required error={clicked.email&&!data.email} helperText={clicked.email&&!data.email?"Please Eneter email":""} />
+      <TextInput label="Password" type="password" name="password" value={data.password} required onChange={handlechange} error={clicked.password&&!data.password} helperText={clicked.password&&!data.password?"Password is required":""}/>
 
       <Button
         variant="contained"
         color="primary"
         fullWidth
-        // component={Link}
-        // to="/landpage"
         onClick={handlesignin}
+        // component={Link}
+        // to="/Homepage"
         sx={{ background: "#956fe2", mt: 3, py: 1.5, fontSize: "16px", width: "70%" }}
       >
         Sign In

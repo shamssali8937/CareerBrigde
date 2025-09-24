@@ -9,6 +9,7 @@ import { setEmail, setRole } from "../Redux/Slice/signupSlice";
 
 function Signup() {
 
+  const [clicked,setclicked]=useState({});
   const [isValid, setIsValid] = useState(false);
    const statedata=useSelector((state)=>state.signup);
    const dispatch=useDispatch();
@@ -26,9 +27,12 @@ function Signup() {
    };  
 
    const handlesubmit=()=>{
-         if(!data.email||!data.role){
-          alert("please enter email")
-          return;
+        setclicked({ email: true, role: true });
+         const emailValid = /\S+@\S+\.com/.test(data.email);
+     
+         if (!data.email || !emailValid || !data.role) {
+           setIsValid(false);
+           return;
          }
          else
          {
@@ -46,7 +50,7 @@ function Signup() {
       </h2>
     <form  action="" className="w-full flex flex-col items-center">
     <div className="flex flex-col items-center w-full gap-4">   
-         <TextInput label="Email" name="email" type="email" value={data.email} required onChange={handlechange}/>   
+         <TextInput label="Email" name="email" type="email" value={data.email} required onChange={handlechange} error={clicked.email&&!data.email} helperText={clicked.email&&!data.email?"Please Eneter email":""}/>   
       <div className="w-full flex justify-center mt-3">
         <RadioGroup row defaultValue="jobseeker" name="role"  value={data.role} onChange={handlechange} className="!flex justify-between w-[60%]">
           <FormControlLabel value="jobseeker" control={<Radio color="primary" />} label="Job Seeker" />

@@ -5,7 +5,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import Layout from "../../Layouts/Layout";
-
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 function SignUpSeeker() {
       
        const [skillinput,setskillinput]=useState("");
@@ -254,12 +254,10 @@ function SignUpSeeker() {
                              Selected file: {fileName}
                            </Typography>
                          )}
-                     {/* <Typography className="mb-1 font-medium">Upload CV</Typography>
-                     <input type="file" accept=".pdf,.doc,.docx" className="cursor-pointer" />
-                */}
+                    
                     </div>
                     <div className="mt-8 mb-8 flex justify-end ">
-                         {/* <Button type="submit" variant="contained" sx={{ backgroundColor: "#956fe2", textTransform: "none" }}>Finish  </Button> */}
+                        <Button variant="contained" component={Link} to="/signupdetail" className="!mr-6 !bg-[#956fe2] normal-case text-white]">Back  </Button>   
                          <Button  variant="contained" className="!bg-[#956fe2] normal-case text-white]">Finish  </Button>
                     </div>
 
