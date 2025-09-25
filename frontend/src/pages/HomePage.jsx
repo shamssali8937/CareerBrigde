@@ -42,8 +42,8 @@ function HomePage() {
        }
         
        const handletoselectjob=(job)=>{
-             
-             setselectedjob(selectedjob);
+             const fullJob = jobs.find((j) => j.id === job.id);
+             setselectedjob(fullJob);
              setopendrawer(true);
              setselectedcompany(null);
        }
