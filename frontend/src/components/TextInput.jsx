@@ -37,6 +37,11 @@ function TextInput({ label, type = "text", required = false, className="", ...pr
             </InputAdornment>
           }
         />
+        {props.helperText && (
+        <p style={{ color: "red", fontSize: "0.75rem", marginTop: 4 }}>
+          {props.helperText}
+        </p>
+      )}
       </FormControl>
     );
   }

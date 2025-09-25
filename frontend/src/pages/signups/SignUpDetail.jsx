@@ -5,23 +5,93 @@ import { Link,useLocation } from "react-router-dom";
 import Layout from "../../Layouts/Layout";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { setDetails } from "../../Redux/Slice/signupSlice";
 
 function SignUpDetail() {
   
   const location = useLocation();
-  const role = location.state?.role || "jobseeker";
+  const [clicked,setclicked]=useState({});
+  const [isValid, setIsValid] = useState(false);
+  const dispatch=useDispatch();
+  const statedata=useSelector((state)=>state.signup);
+  const role=statedata.role;
+  const [data,setdata]=useState({
+    name:statedata.details.name,
+    phone:statedata.details.phone,
+    password:"",
+    password2:"",
+    img:statedata.details.img
+  })
+
+  
+  const handlechange=(e)=>{
+    const {name,value}=e.target;
+    setdata((previous)=>({
+      ...previous,
+      [name]:value
+    }))
+  };  
+  
+  const handleImageChange = (file) => {
+    const url = URL.createObjectURL(file);
+       setdata((prev) => ({ ...prev, img: url }));
+       
+     };
+     
+     const handleback=()=>{
+      dispatch(setDetails({
+       name:data.name,
+       phone:data.phone,
+       img:data.img
+      }));
+     }
+     
+     const handlesubmit=()=>{
+      setclicked({
+          name:true,
+          phone:true,
+          password:true,
+          password2:true,
+          img:true
+        })
+       if(data.name&&data.password&&data.phone&&data.password2&&data.img&&data.password===data.password2)
+    {
+      dispatch(setDetails({
+       name:data.name,
+       phone:data.phone,
+       img:data.img
+      }));
+      console.log(statedata.details);
+     setIsValid(true);
+      
+    }
+    else
+    {
+       setIsValid(false);
+      return
+    }
+   }
 
   return (
      <Layout rightImage="/login.svg">
-       <div className="flex flex-col items-center w-full mt-6">
+       <form className="flex flex-col items-center w-full mt-6">
           
            <div className="flex flex-col items-center">
-            <ProfileAvatar onChange={(file)=>console.log()} />
+            <ProfileAvatar file={data.img} onChange={handleImageChange} />
+            {
+              clicked.img&&!data.img&&(
+                <p className="text-red-500 text-sm mt-1">
+                  Please upload a profile picture
+                </p>
+              )
+            }
            </div>
-            <TextInput label="Name" type="text" required />
-            <TextInput name="Phone" label="Contact Info" type="text"/>
-            <TextInput label="Password" type="password" required /> 
-            <TextInput label="Confirm Password" type="password" required />     
+            <TextInput label="Name" name="name" type="text" value={data.name} required onChange={handlechange} error={clicked.name&&!data.name} helperText={clicked.name&&!data.name?"Name is required":""} />
+            <TextInput name="phone" label="Contact Info" type="text" value={data.phone} onChange={handlechange} error={clicked.phone&&!data.phone} helperText={clicked.phone&&!data.phone?"Phone is required":""}/>
+            <TextInput label="Password" name="password" type="password" value={data.password} required onChange={handlechange} error={clicked.password&&!data.password} helperText={clicked.password&&!data.password?"Password is required":""}/> 
+            <TextInput label="Confirm Password" name="password2" type="password" value={data.password2} required onChange={handlechange} error={clicked.password2&&!data.password2} helperText={clicked.password2&&!data.password2?"Password is required":clicked.password2&&data.password2!==data.password?"Password do not match":""}/>     
          
           <div className="flex justify-evenly w-full mt-10 mb-6">
             <Button
@@ -30,6 +100,7 @@ function SignUpDetail() {
                  component={Link}
                  to="/signup"
                  startIcon={<ArrowBackIcon />}
+                 onClick={handleback}
                  className="!mr-6"
                  sx={{
                    background: "#956fe2",
@@ -41,11 +112,13 @@ function SignUpDetail() {
              </Button>    
 
             <Button
+                
                  variant="contained"
                  color="primary"
                  endIcon={<ArrowForwardIcon/>}
                  component={Link}
-                 to={role==="jobseeker"?"/signupseeker":"/signupprovider"}
+                 to={isValid?(role==="jobseeker"?"/signupseeker":"/signupprovider"):""}
+                 onClick={handlesubmit}
                  sx={{
                    background: "#956fe2",
                    py: 1.5,
@@ -56,12 +129,13 @@ function SignUpDetail() {
              </Button>
           </div>
                  
-       </div>
+       </form>
      </Layout>
 
   );
 }
 
 export default SignUpDetail;
+
 
 

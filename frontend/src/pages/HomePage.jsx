@@ -1,0 +1,527 @@
+import { useState } from "react";
+import Navbar from "../components/Navbar";
+import { Drawer, Typography ,Modal,Box, TextField} from "@mui/material";
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import CardMedia from '@mui/material/CardMedia';
+import Button from '@mui/material/Button';
+import CardActionArea from '@mui/material/CardActionArea';
+import CardActions from '@mui/material/CardActions';
+import { Accordion, AccordionSummary,AccordionDetails,} from "@mui/material";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { FaMapMarkerAlt, FaClock, FaMoneyBillWave, FaCalendarAlt, FaListUl,  FaUserTie, FaBuilding, FaFileUpload } from "react-icons/fa"
+
+
+function HomePage() {
+
+     const [expanded, setExpanded] = useState(false);
+     const [selectedjob,setselectedjob]=useState(null);
+     const [opendrawer,setopendrawer]=useState(false);
+     const [apply,setapply]=useState(false);
+     const [filename,setfilename]=useState("");
+     const [selectedcompany,setselectedcompany]=useState(null);
+     const [opendrawerleft,setopendrawerleft]=useState(false);
+      const handleChange = (panel) => (event, isExpanded) => {
+           setExpanded(isExpanded ? panel : false);
+        };
+       
+        const handlefile = (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            setfilename(file.name);
+          }
+        };
+      const  handledetailbtn=(job)=>{
+        setselectedjob(job);
+        setopendrawer(true);
+      }
+
+      const handleeditbtn=()=>{
+        setopendrawerleft(true);
+      }
+
+       const handleapply=()=>{
+             setapply(true);  
+       }
+        
+       const handletoselectjob=(job)=>{
+             const fullJob = jobs.find((j) => j.id === job.id);
+             setselectedjob(fullJob);
+             setopendrawer(true);
+             setselectedcompany(null);
+       }
+
+       const handlecompany=(company)=>{
+        setselectedcompany(company);
+       }
+
+       const companies = [
+         {
+           id: "c1",
+           name: "Evergreen PvtLtd.",
+           logo: "/login.svg",
+           representative: "Ali Khan",
+           position: "HR Manager",
+           jobs: [
+             { id: "panel1", title: "Frontend Developer", location: "Karachi" },
+             { id: "panel5", title: "Data Scientist", location: "Karachi" },
+           ],
+         },
+         {
+           id: "c2",
+           name: "TechBridge Solutions",
+           logo: "/icon.svg",
+           representative: "Sara Ahmed",
+           position: "CTO",
+           jobs: [
+             { id: "panel2", title: "Backend Engineer", location: "Lahore" },
+             { id: "panel3", title: "UI/UX Designer", location: "Islamabad" },
+           ],
+         },
+         {
+           id: "c3",
+           name: "CloudNova Technologies",
+           logo: "/vite.svg",
+           representative: "Bilal Hussain",
+           position: "Engineering Manager",
+           jobs: [
+             { id: "panel6", title: "DevOps Engineer", location: "Karachi" },
+             { id: "panel7", title: "Mobile App Developer", location: "Lahore" },
+           ],
+         },
+         {
+           id: "c4",
+           name: "NextGen Innovations",
+           logo: "/cube.svg",
+           representative: "Hina Raza",
+           position: "Head of Product",
+           jobs: [
+             { id: "panel8", title: "AI Research Engineer", location: "Islamabad" },
+             { id: "panel9", title: "Product Manager", location: "Karachi" },
+           ],
+         },
+       ];
+
+        const jobs = [
+          {
+            id: "panel1",
+            title: "Frontend Developer",
+            location: "Karachi · Full-time",
+            jobtype: "Remote",
+            salary: "$2500",
+            companyId: "c1",
+            description:
+              "We are looking for a passionate Frontend Developer who can create modern, responsive, and user-friendly interfaces using React, Tailwind CSS, and Material-UI. You will collaborate with designers and backend engineers to deliver scalable applications.",
+            requirements: [
+              "Proficiency in React.js and modern JavaScript (ES6+)",
+              "Experience with Tailwind CSS and Material-UI",
+              "Understanding of Git workflows and CI/CD pipelines",
+              "Ability to write clean, reusable, and testable code",
+              "Good communication and teamwork skills",
+            ],
+            postedDate: "2025-09-20",
+            lastDate: "2025-10-05",
+          },
+          {
+            id: "panel2",
+            title: "Backend Engineer",
+            location: "Lahore · Full-time",
+            jobtype: "On-site",
+            salary: "$3200",
+            companyId: "c2",
+            description:
+              "Join our backend team to design and build scalable APIs and microservices. You’ll work closely with the frontend and DevOps teams to ensure seamless integration, performance, and reliability of our core applications.",
+            requirements: [
+              "Strong knowledge of Node.js and Express.js",
+              "Experience with databases (PostgreSQL, MongoDB, or MySQL)",
+              "Familiarity with RESTful APIs and GraphQL",
+              "Knowledge of Docker, Kubernetes, or cloud platforms (AWS/Azure)",
+              "Problem-solving and debugging skills",
+            ],
+            postedDate: "2025-09-18",
+            lastDate: "2025-10-10",
+          },
+          {
+            id: "panel3",
+            title: "UI/UX Designer",
+            location: "Islamabad · Contract",
+            jobtype: "Hybrid",
+            salary: "$2000",
+            companyId: "c2",
+            description:
+              "We are seeking a creative UI/UX Designer to design beautiful, intuitive, and user-centered digital experiences. You will collaborate with product managers and developers to bring concepts to life.",
+            requirements: [
+              "Proficiency in Figma, Adobe XD, or Sketch",
+              "Strong understanding of user-centered design principles",
+              "Experience conducting user research and usability testing",
+              "Ability to create wireframes, prototypes, and design systems",
+              "Portfolio showcasing design projects",
+            ],
+            postedDate: "2025-09-22",
+            lastDate: "2025-10-07",
+          },
+          {
+            id: "panel5",
+            title: "Data Scientist",
+            location: "Karachi · Full-time",
+            jobtype: "On-site",
+            salary: "$4000",
+            companyId: "c1",
+            description:
+              "We are looking for a Data Scientist to analyze large datasets, build predictive models, and provide actionable insights. You will collaborate with engineers and stakeholders to shape product and business decisions.",
+            requirements: [
+              "Strong skills in Python, R, or Julia",
+              "Experience with data visualization tools (Tableau, PowerBI, matplotlib)",
+              "Knowledge of machine learning libraries (scikit-learn, TensorFlow, PyTorch)",
+              "Familiarity with SQL and big data tools (Hadoop, Spark)",
+              "Excellent analytical and problem-solving abilities",
+            ],
+            postedDate: "2025-09-25",
+            lastDate: "2025-10-15",
+          },
+          {
+            id: "panel6",
+            title: "DevOps Engineer",
+            location: "Karachi · Full-time",
+            jobtype: "Hybrid",
+            salary: "$3500",
+            companyId: "c3",
+            description:
+              "We are looking for a DevOps Engineer to automate deployments, manage CI/CD pipelines, and optimize cloud infrastructure for performance and reliability.",
+            requirements: [
+              "Proficiency with Docker, Kubernetes, and Jenkins",
+              "Hands-on experience with AWS, GCP, or Azure",
+              "Strong scripting skills in Bash, Python, or Go",
+              "Experience in monitoring tools like Prometheus or Grafana",
+              "Knowledge of networking and security best practices",
+            ],
+            postedDate: "2025-09-21",
+            lastDate: "2025-10-12",
+          },
+          {
+            id: "panel7",
+            title: "Mobile App Developer",
+            location: "Lahore · Full-time",
+            jobtype: "Remote",
+            salary: "$2800",
+            companyId: "c3",
+            description:
+              "We are seeking a Mobile App Developer with expertise in React Native or Flutter to build cross-platform mobile applications.",
+            requirements: [
+              "Strong knowledge of React Native or Flutter",
+              "Experience with mobile app deployment (App Store/Google Play)",
+              "Knowledge of REST APIs and GraphQL integration",
+              "Familiarity with Firebase or AWS Amplify",
+              "UI/UX awareness for mobile platforms",
+            ],
+            postedDate: "2025-09-24",
+            lastDate: "2025-10-14",
+          },
+          {
+            id: "panel8",
+            title: "AI Research Engineer",
+            location: "Islamabad · Full-time",
+            jobtype: "On-site",
+            salary: "$5000",
+            companyId: "c4",
+            description:
+              "We are looking for an AI Research Engineer to develop and optimize machine learning models for NLP and computer vision projects.",
+            requirements: [
+              "Strong foundation in ML/DL frameworks (TensorFlow, PyTorch)",
+              "Experience with large language models and transformers",
+              "Background in NLP and computer vision",
+              "Proficiency in Python and related libraries",
+              "Strong mathematical/statistical understanding",
+            ],
+            postedDate: "2025-09-23",
+            lastDate: "2025-10-20",
+          },
+          {
+            id: "panel9",
+            title: "Product Manager",
+            location: "Karachi · Contract",
+            jobtype: "Hybrid",
+            salary: "$4200",
+            companyId: "c4",
+            description:
+              "We are hiring a Product Manager to oversee product development, coordinate with teams, and ensure timely delivery of product roadmaps.",
+            requirements: [
+              "Strong understanding of Agile/Scrum methodologies",
+              "Experience in stakeholder management",
+              "Ability to create and manage product roadmaps",
+              "Excellent communication and leadership skills",
+              "Prior experience in tech product management",
+            ],
+            postedDate: "2025-09-26",
+            lastDate: "2025-10-18",
+          },
+        ];
+
+
+    return(
+           <>
+           <Navbar/>
+            <div className="flex justify-center bg-gray-100 font-sans antialiased min-h-screen pt-14">
+             <div className="flex flex-col md:flex-row w-full mt-6 md:w-[85%] lg:w-[90%] gap-4 md:gap-6 px-2 md:px-6 py-4">
+               <div className="w-full md:w-[25%] md:sticky md:top-20 self-start">
+               <Card className="rounded-xl shadow-sm border border-gray-200">
+                 <CardActionArea>
+                   <CardMedia
+                     component="img"
+                     image="/iconbridge.jpg"
+                     alt="profile"
+                     sx={{height:80}}
+                   />
+                   <CardContent>
+                     <Typography variant="h5" className="font-sans text-gray-900 text-sm font-semibold">
+                       Shams Ali
+                     </Typography>
+                     <Typography variant="body2" className="text-gray-600">
+                       2022-2025
+                       <br />
+                       Manager at shamspvtltd.
+                    </Typography>
+                   </CardContent>
+                 </CardActionArea>
+                 <CardActions>
+                   <Button size="small" onClick={handleeditbtn} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg">
+                     Edit
+                   </Button>
+                 </CardActions>
+                 </Card>
+                    <Card className="mt-4 rounded-xl shadow-sm border border-gray-200">
+                  <CardActionArea>
+                    
+                    <CardContent>
+                      <Typography variant="h6" className="text-gray-900 text-sm font-semibold">
+                        Headline
+                      </Typography>
+                      <Typography className="text-gray-600 text-xs">
+                        Bachelors in InformationTechnology
+                      </Typography>
+                    </CardContent>
+                  </CardActionArea>
+                  <CardActions>
+                    <Button
+                      size="small"
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg"
+                    >
+                      Edit Profile
+                    </Button>
+                  </CardActions>
+                </Card>
+               </div>
+           
+               <div className="flex-1">
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4 sm:sticky">
+                 <Typography variant="h5" className="text-center text-gray-900 !font-sans text-base">Jobs Feed</Typography>
+                </div>
+                 <div className="space-y-3">
+                        {jobs.map((job) => (
+                               <Accordion
+                                 key={job.id}
+                                 expanded={expanded === job.id}
+                                 onChange={handleChange(job.id)}
+                                 sx={{
+                                   borderRadius: "12px",
+                                   boxShadow: "none",
+                                   border: "1px solid #e5e7eb",
+                                   "&:before": { display: "none" },
+                                 }}
+                               >
+                                 <AccordionSummary
+                                   expandIcon={<ExpandMoreIcon className="text-blue-600" />}
+                                   className="hover:bg-gray-50 px-3"
+                                 >
+                                  <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between">
+                                   <Typography className="flex-1 text-sm font-semibold text-gray-800">
+                                     {job.title}
+                                   </Typography>
+                                   <div className="flex flex-col mr-2 sm:flex-row sm:space-x-4 text-xs text-gray-500" >
+                                    <span>{job.salary}/-</span>
+                                    <span>{job.location}</span>
+                                    <span>Apply by:{job.lastDate}</span>
+                                   </div>
+                                  </div>
+                                 </AccordionSummary>
+                                 <AccordionDetails className="px-3 pb-3">
+                                   <Typography className="text-sm text-gray-700 mb-2">
+                                     {job.description}
+                                   </Typography>
+                                   <Button
+                                     variant="contained"
+                                     onClick={()=>handledetailbtn(job)}
+                                     className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
+                                   >
+                                     Details
+                                   </Button>
+                                 </AccordionDetails>
+                               </Accordion>
+                             ))}
+
+                 </div>
+               </div>
+           
+               <div className="hidden p-2 md:block w-[25%]  top-20 self-start">
+                 <Card className="rounded-xl shadow-sm border border-gray-200 p-4">
+                   <Typography className="text-gray-600 text-sm text-center">
+                    Available company's
+                   </Typography>
+                   {
+                    companies.map((company)=>(
+                      <>
+                      <div key={company.id} onClick={()=>handlecompany(company)} className="mt-2 p-2 w-full cursor-pointer shadow-lg rounded-lg hover:bg-blue-50 flex items-center gap-2">
+                       <img src={company.logo} alt="pic" className="w-10 h-10 rounded-full object-cover"/>
+                       <div>
+                        <Typography className="text-gray-900 text-sm !font-sans">{company.name}</Typography>
+                        <Typography className="text-gray-500 text-xs !font-sans flex items-center gap-1">
+                        <FaUserTie className="mr-2"/> {company.representative}</Typography>
+                       </div>
+                      </div>
+                      </>
+                    ))
+                   }
+                 </Card>
+               </div>
+             </div>
+           </div>
+
+            <Drawer anchor="right" open={opendrawer} onClose={()=>setopendrawer(false)}>
+              {
+                selectedjob&&(
+                  <div className="w-[400px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
+                    <div className="p-6 border-b border-gray-200">
+                   <Typography variant="h6" className="!font-sans !mb-3">{selectedjob.title}</Typography>
+                   {
+                    (()=>{
+                          const company=companies.find((company)=>company.id===selectedjob.companyId)
+                     return(
+                      company&&(
+                        <>
+                        <div className="flex items-center gap-3 mb-3">
+                           <img src={company.logo} alt="pic" className="w-12 h-12 rounded-full" /> 
+                             <div>
+                             <Typography className="text-gray-900 text-sm !font-sans">{company.name}</Typography>
+                             <Typography className="text-gray-500 text-xs !font-sans flex items-center gap-1">
+                             <FaUserTie className="mr-2"/> {company.representative}</Typography>
+                            </div>  
+                        </div>
+                        </>
+                      )
+                     )     
+                    })()
+                   }
+                    <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
+                      <FaMapMarkerAlt className="text-blue-600"/>
+                       <span>{selectedjob.location}</span> 
+                      <FaClock className="text-green-600"/>
+                       <span>{selectedjob.jobtype}</span> 
+                    </div>
+                    </div>
+                    <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-700">
+                        <div className="flex items-center gap-2">
+                        <FaMoneyBillWave className="text-green-500" /> 
+                        <span className="font-medium">Salary: {selectedjob.salary}</span>
+                        </div>
+                         <div className="flex items-center gap-2">
+                        <FaCalendarAlt className="text-orange-500" /> 
+                        <span className="font-medium">Posted: {selectedjob.postedDate}</span>
+                        </div>
+                         <div className="flex items-center gap-2">
+                        <FaCalendarAlt className="text-red-500" /> 
+                        <span className="font-medium">Last Date: {selectedjob.lastDate}</span>
+                        </div> 
+                    </div>
+                    <div>
+                        <div className="flex items-center gap-2 mb-2">
+                          <FaListUl className="text-purple-600"/>
+                         <Typography className="mt-4 font-semibold text-gray-800">Requirements: </Typography>
+                        </div>
+                        <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
+                         {
+                          selectedjob.requirements.map((req,i)=>(
+                            <li key={i}>{req}</li>
+                          ))
+                         }
+                        </ul>
+                    </div>
+                    <div>
+                      <Typography variant="h6" className="!font-sans text-gray-900 !mb-4">Job Description</Typography>
+                      <Typography className="text-sm text-gray-700 leading-relaxed">{selectedjob.description}</Typography>
+                    </div>
+                    </div>
+                    <div className="p-6 border-t border-gray-200">
+                    <Button
+                      variant="contained"
+                      onClick={handleapply}
+                      className="bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md w-full"
+                    >
+                      Easy Apply
+                    </Button>
+                    </div>
+                  
+                  </div>
+                )
+              }
+            </Drawer>
+            <Modal open={apply} onClose={()=>setapply(false)}>
+                 <Box className="absolute top-1/2 left-1/2 w-[90%] max-w-md -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-xl shadow-lg space-y-4">
+                     <Typography variant="h6" className="!mb-2 font-bold !font-sans text-gray-800 text-center">Apply for {selectedjob?.title}</Typography> 
+                     <TextField label="Full Name" variant="outlined" fullWidth size="small" className="!mb-2"/>
+                     <TextField label="Email" variant="outlined" fullWidth size="small" className="!mb-2"/>
+                     <div className="flex items-center gap-2 border p-2 rounded-md cursor-pointer hover:bg-gray-50">
+                      <FaFileUpload className="text-blue-600"/>
+                      <label className="text-sm text-gray-600">{filename?filename:"Upload CV"}<input type="file" onClick={handlefile}  className="cursor-pointer"/></label>
+                     </div>
+                     <Button
+                       variant="contained"
+                       className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg"
+                     >
+                       Submit Application
+                     </Button>
+                 </Box>
+            </Modal>
+
+            <Modal open={!!selectedcompany} onClose={()=>setselectedcompany(null)}>
+              <Box className="absolute top-1/2 left-1/2 w-[90%] max-w-lg -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-xl shadow-lg">
+                {
+                  selectedcompany&&(
+                    <>
+                    <div className="flex items-center gap-3 border-b pb-3 mb-3">
+                       <img src={selectedcompany.logo} alt={selectedcompany.name} className="w-12 h-12 rounded-full" />
+                       <div>
+                        <Typography className="text-gray-900 text-sm !font-sans">{selectedcompany.name}</Typography>
+                        <Typography className="text-gray-500 text-xs !font-sans flex items-center gap-1">
+                        <FaUserTie className="mr-2"/> {selectedcompany.representative},{selectedcompany.position}</Typography>
+                       </div>  
+                    </div>
+                    <Typography className="!font-sans text-gray-800 !text-center !mb-2">Jobs from this company</Typography>
+                    <ul className="space-y-2">
+                        {
+                          selectedcompany.jobs.map((job)=>(
+                            <li key={job.id} onClick={()=>handletoselectjob(job)} className="p-2 border rounded-md cursor-pointer hover:bg-gray-50 flex justify-between">
+                              <span className="text-sm">{job.title}</span>
+                              <span className="text-xs text-gray-500">{job.location}</span>
+                            </li>
+                          ))
+                        }  
+                    </ul>
+                    </>
+                  )}              
+              </Box>
+            </Modal>
+
+            <Drawer anchor="left" open={opendrawerleft} onClose={()=>setopendrawerleft(false)}>
+               <div className="w-[400px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
+                  <Typography variant="h6">Edit Profile</Typography>
+                </div>
+            </Drawer>
+           </>
+    );
+
+}
+
+export default HomePage;
+
+

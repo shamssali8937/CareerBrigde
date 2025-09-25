@@ -5,9 +5,52 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import Layout from "../../Layouts/Layout";
+import { useDispatch, useSelector } from "react-redux";
+import { resetSignup, setProviderInfo } from "../../Redux/Slice/signupSlice";
 
 function SignUpProvider() {
+  
+   const dispatch=useDispatch();
+   const statedata=useSelector((state)=>state.signup);
+   const [clicked,setclicked]=useState({});
+   const [data,setdata]=useState({
+    comapnyname:statedata.providerInfo.comapnyname,
+    companycontact:statedata.providerInfo.companycontact,
+    goalofcompany:statedata.providerInfo.goalofcompany,
+    aboutcompany:statedata.providerInfo.aboutcompany,
+    addressofcompany:statedata.providerInfo.addressofcompany
+   });
+
+     const handlechange=(e)=>{
+      const {name,value}=e.target;
+      setdata((prev)=>({
+          ...prev,
+          [name]:value
+      }));
+  }
+
+   const handlefinish=(e)=>{
+    setclicked({
+    comapnyname:true,
+    companycontact:true,
+    goalofcompany:true,
+    aboutcompany:true,
+    addressofcompany:true
+    })
+    if(!data.comapnyname||!data.aboutcompany||!data.goalofcompany||!data.companycontact||!data.addressofcompany)
+    {
+      e.preventDefault();
+      return;
+    }
+      dispatch(setProviderInfo({
+      comapnyname:data.comapnyname,
+      companycontact:data.companycontact,
+      goalofcompany:data.goalofcompany,
+      aboutcompany:data.aboutcompany,
+      addressofcompany:data.addressofcompany
+      }))
       
+   }
      
   return (
     <>
@@ -24,19 +67,20 @@ function SignUpProvider() {
 
                 
             <div className="grid grid-cols-1 bg-white p-6 rounded-4xl shadow-lg md:grid-cols-2 ">
-             <TextInput name="comapnyname" label="Company Name" type="text" className="!w-[80%]"/>
+             <TextInput name="comapnyname" label="Company Name" type="text" value={data.comapnyname} onChange={handlechange} className="!w-[80%]" error={clicked.comapnyname&&!data.comapnyname} helperText={clicked.comapnyname&&!data.comapnyname?"Please Eneter CompanyName":""}/>
              {/* <TextInput name="name" label="Name of Person" type="text" className="!w-[80%]"/> */}
-             <TextInput name="Phone" label="Contact Info" type="text" className="!w-[80%]"/>
-             <TextInput name="goal" label="Goal Of Company" type="text" className="!w-[80%]"/>
-             <TextInput name="address" label="Address" type="text" className="!w-[80%]"/>
+             <TextInput name="companycontact" label="Contact Info" type="text" value={data.companycontact} onChange={handlechange} className="!w-[80%]" error={clicked.companycontact&&!data.companycontact} helperText={clicked.companycontact&&!data.companycontact?"Please Eneter Contact":""}/>
+             <TextInput name="goalofcompany" label="Goal Of Company" type="text" value={data.goalofcompany} onChange={handlechange} className="!w-[80%]" error={clicked.goalofcompany&&!data.goalofcompany} helperText={clicked.goalofcompany&&!data.goalofcompany?"Please Eneter Goal":""}/>
+             <TextInput name="addressofcompany" label="Address" type="text" value={data.addressofcompany} onChange={handlechange} className="!w-[80%]" error={clicked.addressofcompany&&!data.addressofcompany} helperText={clicked.addressofcompany&&!data.addressofcompany?"Please Eneter Address":""}/>
               <div className="mt-4 md:col-span-2">
                <Typography className="mb-2 font-medium">About Company</Typography>
-               <TextField name="Companydetails" multiline rows={5} placeholder="Write a details about your company"   fullWidth />
+               <TextField name="aboutcompany" multiline rows={5} placeholder="Write a details about your company" value={data.aboutcompany} onChange={handlechange}   fullWidth error={clicked.aboutcompany&&!data.aboutcompany} helperText={clicked.aboutcompany&&!data.aboutcompany?"Please Eneter Detail":""} />
               </div>
             </div>
                    <div className="mt-8 mb-8 flex justify-end ">
+                          <Button type="button" variant="contained" component={Link} to="/signupdetail" onClick={handlefinish}  className="!mr-6 !bg-[#956fe2] normal-case text-white]">Back  </Button>
                          {/* <Button type="submit" variant="contained" sx={{ backgroundColor: "#956fe2", textTransform: "none" }}>Finish  </Button> */}
-                         <Button type="submit" variant="contained" className="!bg-[#956fe2] !rounded-xl normal-case text-white]">Finish  </Button>
+                         <Button type="submit" variant="contained" onClick={handlefinish} className="!bg-[#956fe2] !rounded-xl normal-case text-white]">Finish  </Button>
                     </div>
 
            </form>

@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Avatar, IconButton } from "@mui/material";
 import PhotoCamera from "@mui/icons-material/PhotoCamera";
 
-function ProfileAvatar({ onChange }) {
-  const [profilePic, setProfilePic] = useState("");
+function ProfileAvatar({ file,onChange }) {
+  const [profilePic, setProfilePic] = useState(file);
 
   const handleUpload = (e) => {
     const file = e.target.files[0];
