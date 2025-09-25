@@ -27,62 +27,11 @@ function HomePage() {
                id: "panel1",
                title: "Frontend Developer",
                location: "Karachi · Full-time",
-               description: "Build modern UIs with React, Tailwind, and MUI.",
-             },
-             {
-               id: "panel2",
-               title: "Backend Developer",
-               location: "Lahore · Full-time",
-               description: "Work on APIs, authentication, and database integration.",
-             },
-             {
-               id: "panel3",
-               title: "UI/UX Designer",
-               location: "Islamabad · Remote",
-               description: "Design clean and intuitive user interfaces and experiences.",
-             },
-             {
-               id: "panel4",
-               title: "Mobile App Developer",
-               location: "Karachi · Full-time",
-               description: "Build cross-platform mobile apps using React Native or Flutter.",
-             },
-             {
-               id: "panel5",
-               title: "Data Scientist",
-               location: "Lahore · Full-time",
-               description: "Analyze data, build models, and deliver AI-driven insights.",
-             },
-             {
-               id: "panel6",
-               title: "DevOps Engineer",
-               location: "Karachi · On-site",
-               description: "Automate deployments, CI/CD pipelines, and cloud infrastructure.",
-             },
-             {
-               id: "panel7",
-               title: "Digital Marketing Specialist",
-               location: "Islamabad · Full-time",
-               description: "Plan and execute digital campaigns on social media & search engines.",
-             },
-             {
-               id: "panel8",
-               title: "QA Engineer",
-               location: "Lahore · Full-time",
-               description: "Write and run automated/manual tests to ensure product quality.",
-             },
-             {
-               id: "panel9",
-               title: "Product Manager",
-               location: "Karachi · Hybrid",
-               description: "Lead product strategy, roadmap, and coordination with teams.",
-             },
-             {
-               id: "panel10",
-               title: "Cloud Engineer",
-               location: "Islamabad · Remote",
-               description: "Design, deploy, and maintain scalable cloud infrastructure on AWS/Azure.",
+               jobtype: "Remote",
+               salary: "$2500",
+               description: "Build modern UIs with React, Tailwind, and MUI. and has a proven experience of 6 months.",
              }
+            
       ];
 
     return(
@@ -121,10 +70,10 @@ function HomePage() {
                     
                     <CardContent>
                       <Typography variant="h6" className="text-gray-900 text-sm font-semibold">
-                        Shams Ali
+                        Headline
                       </Typography>
                       <Typography className="text-gray-600 text-xs">
-                        Manager at shamspvtltd
+                        Bachelors in InformationTechnology
                       </Typography>
                     </CardContent>
                   </CardActionArea>
@@ -163,6 +112,9 @@ function HomePage() {
                                    <Typography className="flex-1 text-sm font-semibold text-gray-800">
                                      {job.title}
                                    </Typography>
+                                   <Typography className="hidden !mr-2 sm:block text-xs text-gray-500">
+                                     {job.salary}/-
+                                   </Typography>
                                    <Typography className="hidden sm:block text-xs text-gray-500">
                                      {job.location}
                                    </Typography>
@@ -175,7 +127,7 @@ function HomePage() {
                                      variant="contained"
                                      className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
                                    >
-                                     Easy Apply
+                                     Details
                                    </Button>
                                  </AccordionDetails>
                                </Accordion>

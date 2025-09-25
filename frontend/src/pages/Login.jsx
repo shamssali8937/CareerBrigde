@@ -24,20 +24,18 @@ function Login() {
      }))
    };  
 
-   const handlesignin=()=>{
+   const handlesignin=(e)=>{
     setclicked({
       email:true,
       password:true,
     })
-    if(!data.password&&!data.email)
+    if(!data.password||!data.email)
     {
+      e.preventDefault();
       return;
     }
-    else
-    {
       dispatch(setEmail(data.email));
       console.log(statedata);
-    }
    }
    
   return (
@@ -50,12 +48,13 @@ function Login() {
       <TextInput label="Password" type="password" name="password" value={data.password} required onChange={handlechange} error={clicked.password&&!data.password} helperText={clicked.password&&!data.password?"Password is required":""}/>
 
       <Button
+       type="button"
         variant="contained"
         color="primary"
         fullWidth
         onClick={handlesignin}
-        // component={Link}
-        // to="/Homepage"
+        component={Link}
+        to="/Homepage"
         sx={{ background: "#956fe2", mt: 3, py: 1.5, fontSize: "16px", width: "70%" }}
       >
         Sign In
