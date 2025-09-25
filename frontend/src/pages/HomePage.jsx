@@ -20,8 +20,7 @@ function HomePage() {
      const [apply,setapply]=useState(false);
      const [filename,setfilename]=useState("");
      const [selectedcompany,setselectedcompany]=useState(null);
-
-
+     const [opendrawerleft,setopendrawerleft]=useState(false);
       const handleChange = (panel) => (event, isExpanded) => {
            setExpanded(isExpanded ? panel : false);
         };
@@ -35,6 +34,10 @@ function HomePage() {
       const  handledetailbtn=(job)=>{
         setselectedjob(job);
         setopendrawer(true);
+      }
+
+      const handleeditbtn=()=>{
+        setopendrawerleft(true);
       }
 
        const handleapply=()=>{
@@ -281,7 +284,7 @@ function HomePage() {
                    </CardContent>
                  </CardActionArea>
                  <CardActions>
-                   <Button size="small" className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg">
+                   <Button size="small" onClick={handleeditbtn} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg">
                      Edit
                    </Button>
                  </CardActions>
@@ -388,7 +391,7 @@ function HomePage() {
                 selectedjob&&(
                   <div className="w-[400px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
                     <div className="p-6 border-b border-gray-200">
-                   <Typography variant="h6" className="!font-sans mb-3">{selectedjob.title}</Typography>
+                   <Typography variant="h6" className="!font-sans !mb-3">{selectedjob.title}</Typography>
                    {
                     (()=>{
                           const company=companies.find((company)=>company.id===selectedjob.companyId)
@@ -508,6 +511,12 @@ function HomePage() {
                   )}              
               </Box>
             </Modal>
+
+            <Drawer anchor="left" open={opendrawerleft} onClose={()=>setopendrawerleft(false)}>
+               <div className="w-[400px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
+                  <Typography variant="h6">Edit Profile</Typography>
+                </div>
+            </Drawer>
            </>
     );
 
