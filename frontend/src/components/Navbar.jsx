@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FaHome, FaBriefcase, FaUserCircle } from "react-icons/fa";
 import { Typography } from "@mui/material";
-
+import { Link } from "react-router-dom";
 function Navbar() {
 
     return(
@@ -14,14 +14,14 @@ function Navbar() {
                 </Typography>
           </div>
           <div className="flex items-center mr-10">
-            <a className="mr-10 flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
+            <Link to="/Homepage" className="mr-10 flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
                 <FaHome className="text-xl" />
                 <span className="text-xs">Home</span>
-            </a>
-            <a className="mr-10 flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
+            </Link>
+            <Link to="/appliedjobs" className="mr-10 flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
                 <FaBriefcase className="text-xl" />
-                <span className="text-xs">Jobs</span>
-            </a>
+                <span className="text-xs">Applied Jobs</span>
+            </Link>
             <a className="flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
                 <FaUserCircle className="text-xl" />
                 <span className="text-xs">Profile</span>

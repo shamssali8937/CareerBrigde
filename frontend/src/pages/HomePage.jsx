@@ -14,6 +14,8 @@ import SeekerForm from "../components/SeekerForm";
 import { useDispatch, useSelector } from "react-redux";
 import { setDetails, setSeekerInfo } from "../Redux/Slice/signupSlice";
 import ProfileAvatar from "../components/ProfileAvatar";
+import { addAppliedJobs } from "../Redux/Slice/appliedJobSlice";
+
 
 function HomePage() {
 
@@ -24,6 +26,9 @@ function HomePage() {
      const [filename,setfilename]=useState("");
      const [selectedcompany,setselectedcompany]=useState(null);
      const [opendrawerleft,setopendrawerleft]=useState(false);
+     const [fileurl, setfileurl] = useState(null);
+     const appliedJobs = useSelector((state) => state.appliedJobs.applications);
+     const alreadyapplied=appliedJobs.some((application)=>application.job.id===selectedjob?.id)
      const dispatch=useDispatch();
      const statedata=useSelector((state)=>state.signup);
      const imgpath=statedata.details.img;
@@ -50,7 +55,23 @@ function HomePage() {
        
      };
  
-      
+      const handleApplySubmit = () => {
+          if (!selectedjob) return;
+        
+          const application = {
+            job: selectedjob,
+            cv: {
+              name:filename || "No CV uploaded",
+              url:fileurl||null,
+            },
+            appliedDate: new Date().toISOString(),
+          };
+        
+          dispatch(addAppliedJobs(application));
+          setapply(false);
+          alert("Application submitted successfully!");
+        };
+
       const handleChange = (panel) => (event, isExpanded) => {
            setExpanded(isExpanded ? panel : false);
         };
@@ -59,8 +80,10 @@ function HomePage() {
           const file = e.target.files[0];
           if (file) {
             setfilename(file.name);
+            setfileurl(URL.createObjectURL(file))
           }
         };
+        
       const  handledetailbtn=(job)=>{
         setselectedjob(job);
         setopendrawer(true);
@@ -334,6 +357,7 @@ function HomePage() {
                   <CardActions>
                     <Button
                       size="small"
+                      onClick={handleeditbtn}
                       className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg"
                     >
                       Edit Profile
@@ -419,7 +443,7 @@ function HomePage() {
             <Drawer anchor="right" open={opendrawer} onClose={()=>setopendrawer(false)}>
               {
                 selectedjob&&(
-                  <div className="w-[400px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
+                  <div className="w-[310px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
                     <div className="p-6 border-b border-gray-200">
                    <Typography variant="h6" className="!font-sans !mb-3">{selectedjob.title}</Typography>
                    {
@@ -482,13 +506,24 @@ function HomePage() {
                     </div>
                     </div>
                     <div className="p-6 border-t border-gray-200">
-                    <Button
-                      variant="contained"
-                      onClick={handleapply}
-                      className="bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md w-full"
-                    >
-                      Easy Apply
-                    </Button>
+                      {alreadyapplied ? (
+                          <Button
+                            variant="contained"
+                            disabled
+                            className="bg-gray-400 text-white text-sm rounded-md w-full"
+                          >
+                            Applied
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="contained"
+                            onClick={handleapply}
+                            className="bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md w-full"
+                          >
+                            Easy Apply
+                          </Button>
+                        )}
+                          
                     </div>
                   
                   </div>
@@ -502,10 +537,11 @@ function HomePage() {
                      <TextField label="Email" variant="outlined" fullWidth size="small" className="!mb-2"/>
                      <div className="flex items-center gap-2 border p-2 rounded-md cursor-pointer hover:bg-gray-50">
                       <FaFileUpload className="text-blue-600"/>
-                      <label className="text-sm text-gray-600">{filename?filename:"Upload CV"}<input type="file" onClick={handlefile}  className="cursor-pointer"/></label>
+                      <label className="text-sm text-gray-600">{filename?filename:"Upload CV"}<input type="file" onChange={handlefile}  className="cursor-pointer"/></label>
                      </div>
                      <Button
                        variant="contained"
+                       onClick={handleApplySubmit}
                        className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg"
                      >
                        Submit Application
@@ -543,7 +579,7 @@ function HomePage() {
             </Modal>
 
             <Drawer anchor="left" open={opendrawerleft} onClose={()=>setopendrawerleft(false)}>
-               <div className="w-[400px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
+               <div className="flex-1 m-5 p-4 w-[310px] sm:w-[500px]  bg-[#faf4ff] flex flex-col shadow-lg">
                 <div className="flex flex-col items-center p-6 m-8 border-b border-gray-400">
                   
                       <ProfileAvatar file={imgpath} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
