@@ -10,7 +10,10 @@ import CardActions from '@mui/material/CardActions';
 import { Accordion, AccordionSummary,AccordionDetails,} from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { FaMapMarkerAlt, FaClock, FaMoneyBillWave, FaCalendarAlt, FaListUl,  FaUserTie, FaBuilding, FaFileUpload } from "react-icons/fa"
-
+import SeekerForm from "../components/SeekerForm";
+import { useDispatch, useSelector } from "react-redux";
+import { setDetails, setSeekerInfo } from "../Redux/Slice/signupSlice";
+import ProfileAvatar from "../components/ProfileAvatar";
 
 function HomePage() {
 
@@ -21,6 +24,33 @@ function HomePage() {
      const [filename,setfilename]=useState("");
      const [selectedcompany,setselectedcompany]=useState(null);
      const [opendrawerleft,setopendrawerleft]=useState(false);
+     const dispatch=useDispatch();
+     const statedata=useSelector((state)=>state.signup);
+     const imgpath=statedata.details.img;
+     const handleupdate=(formdata)=>{
+      dispatch(setDetails({...statedata.details,name:formdata.name}))
+      dispatch(setSeekerInfo({
+        headline:formdata.headline,
+        city:formdata.city,
+        address:formdata.address,
+        about:formdata.about,
+        skills:formdata.skills,
+        education:formdata.education,
+        experience:formdata.experience,
+        cv:formdata.cv
+      }));
+      console.log("img ",statedata.details.img);
+      console.log(formdata);
+      alert("Updated");
+     }
+      
+        const handleImageChange = (file) => {
+    const url = URL.createObjectURL(file);
+       setdata((prev) => ({ ...prev, img: url }));
+       
+     };
+ 
+      
       const handleChange = (panel) => (event, isExpanded) => {
            setExpanded(isExpanded ? panel : false);
         };
@@ -514,7 +544,13 @@ function HomePage() {
 
             <Drawer anchor="left" open={opendrawerleft} onClose={()=>setopendrawerleft(false)}>
                <div className="w-[400px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
-                  <Typography variant="h6">Edit Profile</Typography>
+                <div className="flex flex-col items-center p-6 m-8 border-b border-gray-400">
+                  
+                      <ProfileAvatar file={imgpath} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
+                    
+                  <Typography variant="h6" className="!font-sans text-center">Edit Profile</Typography>
+                </div>
+                    <SeekerForm initialData={{s:statedata.seekerInfo,d:statedata.details}} onFinish={handleupdate} finishButtonPath={"/Homepage"} finishButtonLabel="Update"/>
                 </div>
             </Drawer>
            </>

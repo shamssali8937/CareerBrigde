@@ -88,8 +88,8 @@ function SignUpDetail() {
               )
             }
            </div>
-            <TextInput label="Name" name="name" type="text" value={data.name} required onChange={handlechange} error={clicked.name&&!data.name} helperText={clicked.name&&!data.name?"Name is required":""} />
-            <TextInput name="phone" label="Contact Info" type="text" value={data.phone} onChange={handlechange} error={clicked.phone&&!data.phone} helperText={clicked.phone&&!data.phone?"Phone is required":""}/>
+            <TextInput label="Name" id="name" name="name" type="text" value={data.name} required onChange={handlechange} error={clicked.name&&!data.name} helperText={clicked.name&&!data.name?"Name is required":""} />
+            <TextInput label="Contact Info" name="phone" id="phone"  type="text" value={data.phone} onChange={handlechange} error={clicked.phone&&!data.phone} helperText={clicked.phone&&!data.phone?"Phone is required":""}/>
             <TextInput label="Password" name="password" type="password" value={data.password} required onChange={handlechange} error={clicked.password&&!data.password} helperText={clicked.password&&!data.password?"Password is required":""}/> 
             <TextInput label="Confirm Password" name="password2" type="password" value={data.password2} required onChange={handlechange} error={clicked.password2&&!data.password2} helperText={clicked.password2&&!data.password2?"Password is required":clicked.password2&&data.password2!==data.password?"Password do not match":""}/>     
          

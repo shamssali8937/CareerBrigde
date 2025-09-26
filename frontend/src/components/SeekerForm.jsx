@@ -8,10 +8,10 @@ import TextInput from "./TextInput";
 function SeekerForm({
   initialData,
   onFinish,
-  backButtonPath, // optional path for Back button
+  backButtonPath,
   backButtonLabel = "Back",
-  finishButtonPath, // optional path for Finish button
-  finishButtonLabel = "Finish", // default label if not passed
+  finishButtonPath,
+  finishButtonLabel = "Finish",
 }) {
   const [skillinput, setskillinput] = useState("");
   const [newexperience, setnewexperience] = useState(null);
@@ -20,7 +20,6 @@ function SeekerForm({
   const [experiences, setexperiences] = useState([]);
   const [educations, seteducations] = useState([]);
   const [fileName, setFileName] = useState("");
-
   const [data, setdata] = useState({
     name: "",
     headline: "",
@@ -29,7 +28,10 @@ function SeekerForm({
     about: "",
   });
 
-  //form handlers
+  // track clicks for validation
+  const [clicked, setClicked] = useState({});
+
+  // form handlers
   const handlechange = (e) => {
     const { name, value } = e.target;
     setdata((prev) => ({
@@ -88,7 +90,7 @@ function SeekerForm({
     }
   };
 
-  // ----- load initial values -----
+  // load initial values
   useEffect(() => {
     if (initialData) {
       const { s = {}, d = {} } = initialData;
@@ -106,15 +108,45 @@ function SeekerForm({
     }
   }, [initialData]);
 
-  // finish 
-  const handleFinishClick = () => {
-    onFinish({
-      ...data,
-      skills,
-      education: educations,
-      experience: experiences,
-      cv: fileName,
+  // finish click
+  const handleFinishClick = (e) => {
+    
+    setClicked({
+      name: true,
+      headline: true,
+      city: true,
+      address: true,
+      about: true,
+      skills: true,
+      cv: true,
+      experiences: true,
+      educations: true,
     });
+
+    if (
+      data.name &&
+      data.headline &&
+      data.city &&
+      data.address &&
+      data.about &&
+      skills.length > 0 &&
+      fileName &&
+      experiences.length > 0 &&
+      educations.length > 0
+    ) {
+      onFinish({
+        ...data,
+        skills,
+        education: educations,
+        experience: experiences,
+        cv: fileName,
+      });
+    }
+    else
+    {
+      e.preventDefault();
+      return;
+    }
   };
 
   return (
@@ -127,6 +159,8 @@ function SeekerForm({
           type="text"
           value={data.name}
           onChange={handlechange}
+          error={clicked.name && !data.name}
+          helperText={clicked.name && !data.name ? "Name is required" : ""}
           className="!w-[80%]"
         />
         <TextInput
@@ -135,6 +169,8 @@ function SeekerForm({
           type="text"
           value={data.headline}
           onChange={handlechange}
+          error={clicked.headline && !data.headline}
+          helperText={clicked.headline && !data.headline ? "Headline is required" : ""}
           className="!w-[80%]"
         />
         <TextInput
@@ -143,6 +179,8 @@ function SeekerForm({
           type="text"
           value={data.city}
           onChange={handlechange}
+          error={clicked.city && !data.city}
+          helperText={clicked.city && !data.city ? "City is required" : ""}
           className="!w-[80%]"
         />
         <TextInput
@@ -151,6 +189,8 @@ function SeekerForm({
           type="text"
           value={data.address}
           onChange={handlechange}
+          error={clicked.address && !data.address}
+          helperText={clicked.address && !data.address ? "Address is required" : ""}
           className="!w-[80%]"
         />
         <div className="mt-4 md:col-span-2">
@@ -163,6 +203,8 @@ function SeekerForm({
             onChange={handlechange}
             placeholder="Write details about yourself"
             fullWidth
+            error={clicked.about && !data.about}
+            helperText={clicked.about && !data.about ? "About is required" : ""}
           />
         </div>
       </div>
@@ -194,6 +236,9 @@ function SeekerForm({
             <Chip key={s} label={s} onDelete={() => removeskill(s)} />
           ))}
         </div>
+        {clicked.skills && skills.length === 0 && (
+          <Typography color="error">At least one skill is required</Typography>
+        )}
       </div>
 
       {/* Experience */}
@@ -270,6 +315,9 @@ function SeekerForm({
             </div>
           </div>
         ))}
+        {clicked.experiences && experiences.length === 0 && (
+          <Typography color="error">At least one experience is required</Typography>
+        )}
       </div>
 
       {/* Education */}
@@ -358,6 +406,9 @@ function SeekerForm({
             </div>
           </div>
         ))}
+        {clicked.educations && educations.length === 0 && (
+          <Typography color="error">At least one education is required</Typography>
+        )}
       </div>
 
       {/* Upload CV */}
@@ -386,6 +437,9 @@ function SeekerForm({
           >
             Selected file: {fileName}
           </Typography>
+        )}
+        {clicked.cv && !fileName && (
+          <Typography color="error">CV is required</Typography>
         )}
       </div>
 
@@ -428,3 +482,4 @@ function SeekerForm({
 }
 
 export default SeekerForm;
+
