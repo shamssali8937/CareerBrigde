@@ -148,6 +148,16 @@ function SeekerForm({
       return;
     }
   };
+    
+const handleBackClick = () => {
+  onFinish({
+    ...data,
+    skills,
+    education: educations,
+    experience: experiences,
+    cv: fileName,
+  });
+};
 
   return (
     <form className="flex flex-col flex-grow">
@@ -450,7 +460,7 @@ function SeekerForm({
             variant="contained"
             component={Link}
             to={backButtonPath}
-            onClick={handleFinishClick}
+            onClick={handleBackClick}
             className="!mr-6 !bg-[#956fe2] normal-case text-white"
           >
             {backButtonLabel}
