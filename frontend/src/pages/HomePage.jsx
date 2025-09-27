@@ -28,9 +28,11 @@ function HomePage() {
      const [opendrawerleft,setopendrawerleft]=useState(false);
      const [fileurl, setfileurl] = useState(null);
      const appliedJobs = useSelector((state) => state.appliedJobs.applications);
-     const alreadyapplied=appliedJobs.some((application)=>application.job.id===selectedjob?.id)
+     const alreadyapplied=appliedJobs.some((application)=>application.job.id===selectedjob?.id)    
      const dispatch=useDispatch();
      const statedata=useSelector((state)=>state.signup);
+     
+
      const imgpath=statedata.details.img;
      const handleupdate=(formdata)=>{
       dispatch(setDetails({...statedata.details,name:formdata.name}))
@@ -57,9 +59,12 @@ function HomePage() {
  
       const handleApplySubmit = () => {
           if (!selectedjob) return;
-        
+          const company = companies.find(c => c.id === selectedjob.companyId);
           const application = {
-            job: selectedjob,
+            job:{
+            ...selectedjob,
+            company:company,
+            },  
             cv: {
               name:filename || "No CV uploaded",
               url:fileurl||null,
@@ -68,6 +73,7 @@ function HomePage() {
           };
         
           dispatch(addAppliedJobs(application));
+          console.log(application)
           setapply(false);
           alert("Application submitted successfully!");
         };
