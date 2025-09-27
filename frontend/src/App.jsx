@@ -8,6 +8,7 @@ import SignUpSeeker from "./pages/signups/SignUpSeeker";
 import SignUpProvider from "./pages/signups/SignUpProvider";
 import HomePage from "./pages/HomePage";
 import AppliedJobs from "./pages/AppliedJobs";
+import HomeProvider from "./pages/Homepages/HomeProvider";
 function App() {
 
   return (
@@ -24,6 +25,7 @@ function App() {
       <Route path='/signupprovider' element={<SignUpProvider />}/>
       <Route path='/Homepage' element={<HomePage />}/>
       <Route path='/appliedjobs' element={<AppliedJobs />}/>
+      <Route path='/providerpage' element={<HomeProvider />}/>
     </Routes>
     </>
   )

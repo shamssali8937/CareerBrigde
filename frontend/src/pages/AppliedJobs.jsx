@@ -18,7 +18,7 @@ function AppliedJobs() {
   return (
     <>
        <Navbar/>
-       <div className="pt-20 px-6 min-h-screen border-2">
+       <div className="pt-20 px-6 bg-gray-100 min-h-screen border-2">
           <Typography variant="h5" className="!mb-5 !font-sans text-center font-bld text-gray-800">Applied Jobs</Typography>
           {
             stateapplications.applications.length===0?(
@@ -30,7 +30,7 @@ function AppliedJobs() {
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {
                       stateapplications.applications.map((application,index)=>(
-                        <Card key={index} className="rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition">
+                        <Card key={index} className="!rounded-2xl shadow-md border border-gray-200 hover:shadow-lg transition">
                          <CardContent>
                            <div className="mb-4 border-b text-gray-600">
                             <Typography variant="h6" className="!font-sans text-center !mb-2 text-gray-900">{application.job.title}</Typography>
@@ -80,7 +80,7 @@ function AppliedJobs() {
            {
              selectedapplication&&(
               <>
-                <div className="w-[400px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
+                <div className="w-[320px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
                    <div className="p-6 border-b border-gray-200">
                        <Typography variant="h6" className="!font-sans !mb-3 text-gray-900">{selectedapplication.job.title}</Typography>
                        {
