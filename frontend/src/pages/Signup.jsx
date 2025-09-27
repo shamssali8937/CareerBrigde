@@ -73,7 +73,7 @@ function Signup() {
      </form>
       <p className="text-center mt-9  text-[#A8A8A8]">
         Already have an Account?{" "}
-        <Link to="/login" className="underline text-[#956fe2]">
+        <Link to="/signin" className="underline text-[#956fe2]">
           signin
         </Link>
       </p>

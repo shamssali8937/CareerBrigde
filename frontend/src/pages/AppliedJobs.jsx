@@ -61,9 +61,11 @@ function AppliedJobs() {
                                   )
                                 }
                              </div>
+                             <div className="flex justify-center">
                              <Button size="small" variant="outlined" onClick={()=>handleviewdetails(application)} className="!mt-4 text-blue-600 border-blue-600 hover:bg-blue-50">
                                View Details
                              </Button>
+                             </div>
                          </CardContent>
                         </Card>
                       ))

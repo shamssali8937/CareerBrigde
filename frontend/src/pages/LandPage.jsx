@@ -22,7 +22,7 @@ function LandPage() {
         </Typography>
          </div>
          <div className="mt-4"> 
-        <Link to="/login" className="w-40">
+        <Link to="/signin" className="w-40">
           <Button
             variant="contained"
             sx={{

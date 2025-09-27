@@ -16,7 +16,7 @@ function App() {
      <Routes>
       <Route path="/" element={<Navigate to="/landpage" />} />
 
-      <Route path='/login' element={<Login />}/>
+      <Route path='/signin' element={<Login />}/>
       <Route path='/landpage' element={<LandPage />}/>
       <Route path='/signup' element={<Signup />}/>
       <Route path='/signupdetail' element={<SignUpDetail />}/>
