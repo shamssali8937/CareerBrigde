@@ -18,6 +18,7 @@ function HomeProvider() {
       lastdate:"",
       description:"",
     });
+    const [expanded, setexpanded] = useState(false);
     const [openpopup,setopenpopup]=useState(false);
     const [opendrawer,setopendrawer]=useState(false);
     const [requirements,setrequirements]=useState([]);
@@ -25,6 +26,10 @@ function HomeProvider() {
     const [newrequirement,setnewrequirement]=useState("");
     const [newscreeningques,setnewscreeningques]=useState("");
     const [jobs,setjobs]=useState([]);
+
+    const handlesccordionshange = (panel) => (isExpanded) => {
+    setexpanded(isExpanded ? panel : false);
+   };
 
 
     const handlechange=(e)=>{
@@ -128,7 +133,7 @@ function HomeProvider() {
                     ):(
                       jobs.map((job,index)=>(
                         <>
-                        <Accordion key={index} sx={{borderRadius:"12px", boxShadow:"none",border: "1px solid #e5e7eb","&:before": { display: "none" } }}>
+                        <Accordion key={index} expanded={expanded===index} onChange={handlesccordionshange(index)} sx={{borderRadius:"12px", boxShadow:"none",border: "1px solid #e5e7eb","&:before": { display: "none" } }}>
                          <AccordionSummary expandIcon={<ExpandMoreIcon className="texxt-blue-600"/>}>
                             <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between">
                                 <Typography className="flex-1 text-sm  !font-sans text-gray-800">{job.title}</Typography>
@@ -140,7 +145,7 @@ function HomeProvider() {
                             </div>     
                         </AccordionSummary> 
                         <AccordionDetails className="px-3 pb-3">
-                             <Typography className="text-sm text-gray-700 mb-2">{job.description}</Typography>
+                             <Typography className="text-sm text-gray-700 !mb-4">{job.description}</Typography>
                              <div className="flex gap-2">
                                  <Button variant="contained" size="small" startIcon={<FaInfoCircle/>} className="bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-md">Details</Button>
                                  <Button variant="contained" size="small" color="error" onClick={()=>deletejob(job)} className="bg-red-600 hover:bg-red-700 text-white text-xs rounded-md">Delete</Button>
