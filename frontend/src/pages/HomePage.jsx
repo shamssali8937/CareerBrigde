@@ -15,7 +15,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { setDetails, setSeekerInfo } from "../Redux/Slice/signupSlice";
 import ProfileAvatar from "../components/ProfileAvatar";
 import { addAppliedJobs } from "../Redux/Slice/appliedJobSlice";
-
+import { FaEdit, FaInfoCircle } from "react-icons/fa";
 
 function HomePage() {
 
@@ -343,7 +343,7 @@ function HomePage() {
                    </CardContent>
                  </CardActionArea>
                  <CardActions>
-                   <Button size="small" onClick={handleeditbtn} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg">
+                   <Button size="small" startIcon={<FaEdit/>} onClick={handleeditbtn} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg">
                      Edit
                    </Button>
                  </CardActions>
@@ -361,12 +361,8 @@ function HomePage() {
                     </CardContent>
                   </CardActionArea>
                   <CardActions>
-                    <Button
-                      size="small"
-                      onClick={handleeditbtn}
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg"
-                    >
-                      Edit Profile
+                    <Button size="small" onClick={handleeditbtn} startIcon={<FaEdit/>} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg">
+                     Edit
                     </Button>
                   </CardActions>
                 </Card>
@@ -410,6 +406,7 @@ function HomePage() {
                                    </Typography>
                                    <Button
                                      variant="contained"
+                                     startIcon={<FaInfoCircle/>}
                                      onClick={()=>handledetailbtn(job)}
                                      className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
                                    >

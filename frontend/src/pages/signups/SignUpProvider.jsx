@@ -78,9 +78,9 @@ function SignUpProvider() {
               </div>
             </div>
                    <div className="mt-8 mb-8 flex justify-end ">
-                          <Button type="button" variant="contained" component={Link} to="/signupdetail" onClick={handlefinish}  className="!mr-6 !bg-[#956fe2] normal-case text-white]">Back  </Button>
+                          <Button type="button" variant="contained" component={Link} to="/signupdetail" onClick={handlefinish}  className="!mr-6 !bg-[#956fe2] !rounded-xl normal-case text-white]">Back  </Button>
                          {/* <Button type="submit" variant="contained" sx={{ backgroundColor: "#956fe2", textTransform: "none" }}>Finish  </Button> */}
-                         <Button type="submit" variant="contained" onClick={handlefinish} className="!bg-[#956fe2] !rounded-xl normal-case text-white]">Finish  </Button>
+                         <Button type="submit" component={Link} to="/providerpage" variant="contained" onClick={handlefinish} className="!bg-[#956fe2] !rounded-xl normal-case text-white]">Finish  </Button>
                     </div>
 
            </form>

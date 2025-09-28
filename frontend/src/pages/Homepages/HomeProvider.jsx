@@ -27,7 +27,7 @@ function HomeProvider() {
     const [newscreeningques,setnewscreeningques]=useState("");
     const [jobs,setjobs]=useState([]);
 
-    const handlesccordionshange = (panel) => (isExpanded) => {
+    const handlesccordionshange = (panel) => (event,isExpanded) => {
     setexpanded(isExpanded ? panel : false);
    };
 
@@ -133,12 +133,12 @@ function HomeProvider() {
                     ):(
                       jobs.map((job,index)=>(
                         <>
-                        <Accordion key={index} expanded={expanded===index} onChange={handlesccordionshange(index)} sx={{borderRadius:"12px", boxShadow:"none",border: "1px solid #e5e7eb","&:before": { display: "none" } }}>
+                        <Accordion key={index} expanded={expanded===index} onChange={handlesccordionshange(index)} sx={{borderRadius:"12px", boxShadow:"none",border: "1px solid #e5e7eb"}}>
                          <AccordionSummary expandIcon={<ExpandMoreIcon className="texxt-blue-600"/>}>
                             <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between">
                                 <Typography className="flex-1 text-sm  !font-sans text-gray-800">{job.title}</Typography>
                                 <div className="flex flex-col mr-2 sm:flex-row sm:space-x-4 text-xs text-gray-500">
-                                   <span className="hidden xl:block">${job.salary}/-</span>  
+                                   <span className="hidden xl:block">{job.salary}/-</span>  
                                    <span className="lg:block md:hidden xl:block">{job.location}-{job.jobtype}</span>
                                    <span>Apply by: {job.lastdate}</span>
                                 </div>
@@ -147,7 +147,7 @@ function HomeProvider() {
                         <AccordionDetails className="px-3 pb-3">
                              <Typography className="text-sm text-gray-700 !mb-4">{job.description}</Typography>
                              <div className="flex gap-2">
-                                 <Button variant="contained" size="small" startIcon={<FaInfoCircle/>} className="bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-md">Details</Button>
+                                 <Button variant="contained" size="small" startIcon={<FaInfoCircle/>} onClick={()=>setopendrawer(true)} className="bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-md">Details</Button>
                                  <Button variant="contained" size="small" color="error" onClick={()=>deletejob(job)} className="bg-red-600 hover:bg-red-700 text-white text-xs rounded-md">Delete</Button>
                              </div>
                         </AccordionDetails>
@@ -226,9 +226,14 @@ function HomeProvider() {
                  <Button variant="contained" onClick={handlesubmission} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg">
                   Post Job
                   </Button>
-
            </Box>
         </Modal>
+
+        <Drawer anchor="right" open={opendrawer} onClose={()=>setopendrawer(false)}>
+             <div className="m-5 p-4 w-[310px] sm:w-[500px] shadow-lg">
+                     <Typography variant="h3">shams</Typography>
+             </div>
+        </Drawer>
        
     </>
   );
