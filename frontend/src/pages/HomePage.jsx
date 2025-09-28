@@ -31,7 +31,8 @@ function HomePage() {
      const alreadyapplied=appliedJobs.some((application)=>application.job.id===selectedjob?.id)    
      const dispatch=useDispatch();
      const statedata=useSelector((state)=>state.signup);
-     
+     console.log("Seeker Info:", statedata.seekerInfo);
+
 
      const imgpath=statedata.details.img;
      const handleupdate=(formdata)=>{
@@ -332,14 +333,33 @@ function HomePage() {
                      sx={{height:80}}
                    />
                    <CardContent>
-                     <Typography variant="h5" className="font-sans text-gray-900 text-sm font-semibold">
+                    {
+                      statedata?.details?.name?(
+                        <>
+                        <Typography variant="h5" className="font-sans text-gray-900 text-sm font-semibold">
                        {statedata.details.name}
-                     </Typography>
-                     <Typography variant="body2" className="text-gray-600">
-                       2022-2025
-                       <br />
-                       Manager at shamspvtltd.
-                    </Typography>
+                        </Typography>
+                       <Typography variant="body1" className="!mt-2 !mb-2 text-gray-600">
+                          {statedata.seekerInfo.experience[0].title} - {statedata.seekerInfo.experience[0].company}
+                       </Typography>
+                        <Typography variant="body1" className=" text-gray-600">
+                          {statedata.seekerInfo.experience[0].description}
+                       </Typography>
+                        </>
+                      ):(
+                        <>
+                       <Typography variant="h5" className="font-sans text-gray-900 text-sm font-semibold">
+                       Shams ALi Mehdi
+                        </Typography>
+                       <Typography variant="body1" className="!mt-2 !mb-2 text-gray-600">
+                         2022 -2026
+                         <br />
+                         Manager At Evergreen PvLtd. 
+                       </Typography>
+                        </>
+                      )
+                    }
+                       
                    </CardContent>
                  </CardActionArea>
                  <CardActions>
@@ -352,12 +372,34 @@ function HomePage() {
                   <CardActionArea>
                     
                     <CardContent>
-                      <Typography variant="h6" className="text-gray-900 text-sm font-semibold">
+                      {
+                        statedata?.details?.name?(
+                          <>
+                        <Typography variant="h6" className="text-gray-900 text-sm font-semibold">
+                        {statedata.seekerInfo.headline}
+                      </Typography>
+                      <Typography variant="h6" className="text-gray-600 text-xs">
+                        {statedata.seekerInfo.education[0].degree}
+                      </Typography>
+                      <Typography variant="h6" className="text-gray-600 text-xs">
+                        {statedata.seekerInfo.education[0].year}
+                      </Typography>
+                       <Typography variant="h6" className="text-gray-600 text-xs">
+                        {statedata.seekerInfo.education[0].description}
+                      </Typography>
+                          </>
+                        ):(
+                          <>
+                        <Typography variant="h6" className="text-gray-900 text-sm font-semibold">
                         Headline
                       </Typography>
-                      <Typography className="text-gray-600 text-xs">
-                        Bachelors in InformationTechnology
+                      <Typography variant="h6" className="text-gray-600 text-xs">
+                        Currently studying
                       </Typography>
+                          </>
+                        )
+                      }
+                      
                     </CardContent>
                   </CardActionArea>
                   <CardActions>
@@ -598,5 +640,3 @@ function HomePage() {
 }
 
 export default HomePage;
-
-
