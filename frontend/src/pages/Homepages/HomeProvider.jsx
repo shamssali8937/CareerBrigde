@@ -26,6 +26,8 @@ function HomeProvider() {
     const [newrequirement,setnewrequirement]=useState("");
     const [newscreeningques,setnewscreeningques]=useState("");
     const [jobs,setjobs]=useState([]);
+    const [editingjob,seteditigjob]=useState(null);
+    const [clicked,setclicked]=useState({});
 
     const handlesccordionshange = (panel) => (event,isExpanded) => {
     setexpanded(isExpanded ? panel : false);
@@ -40,9 +42,30 @@ function HomeProvider() {
       }));
     }
     
-    const handlepopup=()=>{
+    const handlepopup=(job=null)=>{
+      if(job){
+        seteditigjob(job);
+        setdata(job);
+        setrequirements(job.requirements);
+        setscreeningquestions(job.screeningquestions);
+      }else
+      {
+        seteditigjob(null);
+        setdata({
+          title:"",
+          jobtype:"Remote",
+          location:"",
+          salary:"",
+          postdate:"",
+          lastdate:"",
+          description:""
+        });
+        setrequirements([]);
+        setscreeningquestions([]);
+        setclicked({});
+      }
       setopenpopup(true);
-    }
+    };
 
     const addrequirements=()=>{
       if(newrequirement.trim())
@@ -69,8 +92,24 @@ function HomeProvider() {
     }
 
     const handlesubmission=()=>{
-      setjobs([...jobs,{...data,requirements,screeningquestions}]);
-      setopenpopup(false);
+      setclicked({
+        title:true,
+        location:true,
+        postdate:true,
+        lastdate:true,
+        description:true,
+        requirements: true,  
+      })
+      if(data.title&&data.location&&data.postdate&&data.lastdate&&data.description&&requirements.length>=3)
+      {
+        if(editingjob){
+          setjobs(jobs.map((j)=>j.title===editingjob.title?{...data,requirements,screeningquestions}:j))
+        }else{
+          setjobs([...jobs,{...data,requirements,screeningquestions}]);
+
+        }
+        setopenpopup(false);
+      }
     }
 
     const deletejob=(job)=>{
@@ -118,7 +157,7 @@ function HomeProvider() {
           <div className="flex-1">
               <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 flex justify-between items-center">
                    <Typography variant="h5" className="!font-sans text-gray-900 text-base">Job Feed</Typography>
-                   <Button variant="contained" startIcon={<AddIcon/>} onClick={handlepopup} className="bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-md">
+                   <Button variant="contained" startIcon={<AddIcon/>} onClick={()=>handlepopup()} className="bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-md">
                      Post Job
                    </Button>
               </div>
@@ -147,7 +186,7 @@ function HomeProvider() {
                         <AccordionDetails className="px-3 pb-3">
                              <Typography className="text-sm text-gray-700 !mb-4">{job.description}</Typography>
                              <div className="flex gap-2">
-                                 <Button variant="contained" size="small" startIcon={<FaInfoCircle/>} onClick={()=>setopendrawer(true)} className="bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-md">Details</Button>
+                                 <Button variant="contained" size="small" startIcon={<FaInfoCircle/>} onClick={()=>{ seteditigjob(job); setopendrawer(true); }} className="bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-md">Details</Button>
                                  <Button variant="contained" size="small" color="error" onClick={()=>deletejob(job)} className="bg-red-600 hover:bg-red-700 text-white text-xs rounded-md">Delete</Button>
                              </div>
                         </AccordionDetails>
@@ -178,26 +217,31 @@ function HomeProvider() {
         <Modal open={openpopup} onClose={()=>setopenpopup(false)}>
            <Box className="absolute top-1/2 left-1/2 w-[90%] max-w-2xl -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-xl shadow-lg space-y-4 overflow-y-auto max-h-[90vh]">
              <Typography variant="h6" className="!mb-4 font-bold !font-sans text-gray-800 text-center">Post a New Job</Typography>
-             <TextField name="title" label="Job title" size="small" onChange={handlechange} value={data.title} fullWidth className="!mb-4"/>
-             <TextField name="jobtype" label="Job Type" select size="small" onChange={handlechange} value={data.jobtype} fullWidth className="!mb-4">
+             <TextField name="title" label="Job title" size="small" onChange={handlechange} value={data.title} fullWidth className="!mb-4" error={clicked.title&&!data.title} helperText={clicked.title&&!data.title?"Title is required":""}/>
+             <TextField name="jobtype" label="Job Type" select size="small" onChange={handlechange} value={data.jobtype} fullWidth className="!mb-4" >
               <MenuItem value="Remote">Remote</MenuItem>
               <MenuItem value="On-site">On-site</MenuItem>
               <MenuItem value="Hybrid">Hybrid</MenuItem>
              </TextField>
-             <TextField name="location" label="Location" size="small" onChange={handlechange} value={data.location} fullWidth className="!mb-4"/>
+             <TextField name="location" label="Location" size="small" onChange={handlechange} value={data.location} fullWidth className="!mb-4" error={clicked.location&&!data.location} helperText={clicked.location&&!data.location?"Location is required":""}/>
              <TextField name="salary" label="Salary" size="small" onChange={handlechange} value={data.salary} fullWidth className="!mb-4"/>
-             <TextField name="description" label="Description" multiline rows={3} size="small" onChange={handlechange} value={data.description} fullWidth className="!mb-4"/>
-             <TextField name="postdate" label="Post Date" type="date" size="small" InputLabelProps={{shrink:true}} onChange={handlechange} value={data.postdate} fullWidth className="!mb-4"/>
-             <TextField name="lastdate" label="Last Date" type="date" size="small" InputLabelProps={{shrink:true}} onChange={handlechange} value={data.lastdate} fullWidth className="!mb-4"/>
+             <TextField name="description" label="Description" multiline rows={3} size="small" onChange={handlechange} value={data.description} fullWidth className="!mb-4" error={clicked.description&&!data.description} helperText={clicked.description&&!data.description?"Description is required":""}/>
+             <TextField name="postdate" label="Post Date" type="date" size="small" InputLabelProps={{shrink:true}} onChange={handlechange} value={data.postdate} fullWidth className="!mb-5" error={clicked.postdate&&!data.postdate} helperText={clicked.postdate&&!data.postdate?"Post date is required":""}/>
+             <TextField name="lastdate" label="Last Date" type="date" size="small" InputLabelProps={{shrink:true}} onChange={handlechange} value={data.lastdate} fullWidth className="!mb-4" error={clicked.lastdate&&!data.lastdate} helperText={clicked.lastdate&&!data.lastdate?"Last date is required":""}/>
               
                <div>
-                  <Typography className="text-sm font-medium !mb-3">Requirements (Min 5)</Typography>
+                  <Typography className="text-sm font-medium !mb-3">Requirements (Min 3)</Typography>
                   <div className="flex gap-2 mb-2">
                       <TextField size="small" fullWidth value={newrequirement} onChange={(e)=>setnewrequirement(e.target.value)} placeholder="Add requirment"/>
                         <IconButton onClick={addrequirements} color="primary">
                            <AddIcon/>
                         </IconButton>
                   </div>
+                  {clicked.requirements && requirements.length < 3 && (
+                     <p className="text-red-500 text-sm">
+                       Please add at least 5 requirements
+                     </p>
+                   )}
                   <div className="flex flex-wrap gap-2">
                      {
                       requirements.map((requirement,index)=>(
@@ -224,15 +268,93 @@ function HomeProvider() {
                   </div>
                  </div>
                  <Button variant="contained" onClick={handlesubmission} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg">
-                  Post Job
+                  {editingjob?"Save Changes":"Post Job"}
                   </Button>
            </Box>
         </Modal>
 
         <Drawer anchor="right" open={opendrawer} onClose={()=>setopendrawer(false)}>
-             <div className="m-5 p-4 w-[310px] sm:w-[500px] shadow-lg">
-                     <Typography variant="h3">shams</Typography>
-             </div>
+          {
+            editingjob&&(
+             <div className="m-3 p-2 w-[310px] sm:w-[500px]">
+               <div className="p-2 border-b border-gray-200">
+                     <Typography variant="h6">{editingjob.title}</Typography>
+                   <div className="flex items-center gap-3 mb-3">
+                      <img src="/iconbridge.jpg"  alt="provider" className="w-12 h-12 rounded-full"/>
+                      <div>
+                        <Typography className="text-gray-900 text-sm !font-sans">Prvider Name</Typography>
+                        <Typography className="text-gray-500 text-xs !font-sans flex items-center gap-1">
+                          <FaUserTie className="mr-2"/> Evergreen PvtLtd.
+                        </Typography>
+                      </div>     
+                   </div>
+                   <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
+                    <FaMapMarkerAlt className="text-blue-600"/>
+                    <span>{editingjob.location}</span>
+                    <FaClock className="!ml-2 text-green-600"/>
+                    <span>{editingjob.jobtype}</span>
+                   </div>  
+                </div>
+                <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-700">
+                    {
+                      editingjob.salary&&(
+                      <div className="flex item-center gap-2">
+                         <FaMoneyBillWave className="!mt-1 text-green-500"/>
+                         <span className="font-medium">Salary: {editingjob.salary}</span>
+                      </div>
+
+                      )
+                    }
+                       <div className="flex item-center gap-2">
+                         <FaCalendarAlt className="!mt-1  text-orange-500"/>
+                         <span className="font-medium">Posted: {editingjob.postdate}</span>
+                      </div>
+                      <div className="flex item-center gap-2">
+                         <FaCalendarAlt className="!mt-1  text-red-500"/>
+                         <span className="font-medium">Last Date: {editingjob.lastdate}</span>
+                      </div>
+                   </div>
+                   <div>
+                       <div className="flex items-center gap-2 mb-2">
+                        <FaListUl className="!mt-2 text-purple-600"/>
+                        <Typography className="!mt-2 !font-bold !font-sans text-gray-800">Requirements:</Typography> 
+                       </div>
+                       <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
+                        {
+                          editingjob.requirements.map((requirement,index)=>(
+                            <li key={index}>{requirement}</li>
+                          ))
+                        }
+                       </ul>
+                   </div>
+                  {
+                    editingjob.screeningquestions.length>0&&(
+                      <div>
+                         <Typography className="!font-sans !font-bold text-gray-800 !mb-2">Screening Question:</Typography>
+                         <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
+                        {
+                          editingjob.screeningquestions.map((scq,index)=>(
+                            <li key={index}>{scq}</li>
+                          ))
+                        }
+                       </ul>
+                      </div> 
+                    )}
+                     <div>
+                      <Typography variant="h6" className="!font-sans text-gray-900 !mb-4">Job Description</Typography>
+                      <Typography className="text-sm text-gray-700 leading-relaxed">{editingjob.description}</Typography>
+                    </div>   
+                </div>
+                <div className="p-6 border-t border-gray-200">
+                  <Button variant="outlined" startIcon={<FaEdit className="!mb-1"/>} onClick={()=>{setopendrawer(false); handlepopup(editingjob)}} className="w-full !bg-blue-600 hover:bg-blue-700 !text-white text-md rounded-md">
+                   Edit Job
+                  </Button>
+                </div>
+            </div>
+            )
+
+          }
         </Drawer>
        
     </>

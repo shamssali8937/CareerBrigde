@@ -333,7 +333,7 @@ function HomePage() {
                    />
                    <CardContent>
                      <Typography variant="h5" className="font-sans text-gray-900 text-sm font-semibold">
-                       Shams Ali
+                       {statedata.details.name}
                      </Typography>
                      <Typography variant="body2" className="text-gray-600">
                        2022-2025
