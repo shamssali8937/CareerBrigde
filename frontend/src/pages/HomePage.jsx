@@ -16,6 +16,8 @@ import { setDetails, setSeekerInfo } from "../Redux/Slice/signupSlice";
 import ProfileAvatar from "../components/ProfileAvatar";
 import { addAppliedJobs } from "../Redux/Slice/appliedJobSlice";
 import { FaEdit, FaInfoCircle } from "react-icons/fa";
+import SearchIcon from '@mui/icons-material/Search';
+import InputAdornment from "@mui/material/InputAdornment";
 
 function HomePage() {
 
@@ -31,7 +33,8 @@ function HomePage() {
      const alreadyapplied=appliedJobs.some((application)=>application.job.id===selectedjob?.id)    
      const dispatch=useDispatch();
      const statedata=useSelector((state)=>state.signup);
-     console.log("Seeker Info:", statedata.seekerInfo);
+     const [searchword,setsearchword]=useState("");
+    //  console.log("Seeker Info:", statedata.seekerInfo);
 
 
      const imgpath=statedata.details.img;
@@ -114,6 +117,8 @@ function HomePage() {
        const handlecompany=(company)=>{
         setselectedcompany(company);
        }
+
+       
 
        const companies = [
          {
@@ -317,6 +322,12 @@ function HomePage() {
           },
         ];
 
+        const searchedjobs=jobs.filter((job)=>{
+          const company=companies.find((c)=>c.id===job.companyId);
+          return(
+            job.title.toLowerCase().includes(searchword.toLowerCase())||job.location.toLowerCase().includes(searchword.toLowerCase())||(company&&company.name.toLowerCase().includes(searchword.toLowerCase()))
+          );
+        })
 
     return(
            <>
@@ -411,11 +422,95 @@ function HomePage() {
                </div>
            
                <div className="flex-1">
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4 sm:sticky">
-                 <Typography variant="h5" className="text-center text-gray-900 !font-sans text-base">Jobs Feed</Typography>
+                <div className="flex justify-between bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4 sm:sticky">
+                 <Typography variant="h5" className="text-left text-gray-900 !font-sans text-base">Jobs Feed</Typography>
+                 <TextField placeholder="Search by job title,company,o ot location" variant="outlined" size="small" value={searchword} onChange={(e)=>setsearchword(e.target.value)} className="w-[60%]"
+                  InputProps={{
+                    startAdornment:(
+                      <InputAdornment position="start">
+                      <SearchIcon/>
+                      </InputAdornment>
+                    )
+                  }}
+                 />
                 </div>
+                {
+                  searchword&&(
+                    <>
+                    <div className="mt-6 mb-6 bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+                      <Typography variant="h6" className="text-gray-800 !fontt-sans text-center !mb-3">Search Results</Typography>
+                       {
+                        searchedjobs.length>0?(
+                          <>
+                           <div className="space-y-3">
+                            {
+                              searchedjobs.map((job)=>{
+                                const company=companies.find((c)=>c.id===job.companyId);
+                                return(
+                                  <>
+                                    <Accordion
+                                 key={job.id}
+                                 expanded={expanded === job.id}
+                                 onChange={handleChange(job.id)}
+                                 sx={{
+                                   borderRadius: "12px",
+                                   boxShadow: "none",
+                                   border: "1px solid #e5e7eb",
+                                   "&:before": { display: "none" },
+                                 }}
+                               >
+                                 <AccordionSummary
+                                   expandIcon={<ExpandMoreIcon className="text-blue-600" />}
+                                   className="hover:bg-gray-50 px-3"
+                                 >
+                                  <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between">
+                                   <Typography className="flex-1 text-sm font-semibold text-gray-800">
+                                     {job.title}
+                                   </Typography>
+                                   <div className="flex flex-col mr-2 sm:flex-row sm:space-x-4 text-xs text-gray-500" >
+                                    <span>{company?company.name:"Unkown Company"}</span>
+                                    <span>{job.location}</span>
+                                    <span>Apply by:{job.lastDate}</span>
+                                   </div>
+                                  </div>
+                                 </AccordionSummary>
+                                 <AccordionDetails className="px-3 pb-3">
+                                   <Typography className="text-sm text-gray-700 mb-2">
+                                     {job.description}
+                                   </Typography>
+                                   <Button
+                                     variant="contained"
+                                     startIcon={<FaInfoCircle/>}
+                                     onClick={()=>handledetailbtn(job)}
+                                     className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
+                                   >
+                                     Details
+                                   </Button>
+                                 </AccordionDetails>
+                               </Accordion>
+                                  </>
+                                ) 
+                              })
+                            }
+
+                           </div>
+                          </>
+                        ):(
+                          <>
+                          <Typography className="text-sm text-gray-500">No jobs or company found</Typography>
+                          </>
+                        )
+                       }
+                    </div>
+                    </>
+                  )
+                }
                  <div className="space-y-3">
-                        {jobs.map((job) => (
+                        {jobs.map((job) => {
+
+                          const company=companies.find((c)=>c.id===job.companyId)
+                          return(
+
                                <Accordion
                                  key={job.id}
                                  expanded={expanded === job.id}
@@ -436,7 +531,7 @@ function HomePage() {
                                      {job.title}
                                    </Typography>
                                    <div className="flex flex-col mr-2 sm:flex-row sm:space-x-4 text-xs text-gray-500" >
-                                    <span>{job.salary}/-</span>
+                                    <span>{company?company.name:"Unkown Company"}</span>
                                     <span>{job.location}</span>
                                     <span>Apply by:{job.lastDate}</span>
                                    </div>
@@ -456,7 +551,8 @@ function HomePage() {
                                    </Button>
                                  </AccordionDetails>
                                </Accordion>
-                             ))}
+                          )
+                             })}
 
                  </div>
                </div>

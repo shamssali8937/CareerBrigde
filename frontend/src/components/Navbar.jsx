@@ -2,7 +2,10 @@ import { useState } from "react";
 import { FaHome, FaBriefcase, FaUserCircle } from "react-icons/fa";
 import { Typography } from "@mui/material";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 function Navbar() {
+    
+    const role=useSelector((state)=>state.signup.role);
 
     return(
        <>
@@ -14,14 +17,24 @@ function Navbar() {
                 </Typography>
           </div>
           <div className="flex items-center mr-10">
-            <Link to="/Homepage" className="mr-10 flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
+            <Link to={role==="jobprovider"?"/providerpage":"/homepage"} className="mr-10 flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
                 <FaHome className="text-xl" />
                 <span className="text-xs">Home</span>
             </Link>
-            <Link to="/appliedjobs" className="mr-10 flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
+            {
+                role==="jobprovider"?(
+                  <Link to="/appliedjobs" className="mr-10 flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
+                      <FaBriefcase className="text-xl" />
+                      <span className="text-xs">Job Application</span>
+                  </Link>        
+                ):role==="jobseeker"?(
+               <Link to="#" className="mr-10 flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
                 <FaBriefcase className="text-xl" />
                 <span className="text-xs">Applied Jobs</span>
-            </Link>
+               </Link>
+                ):null
+            }
+            
             <a className="flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
                 <FaUserCircle className="text-xl" />
                 <span className="text-xs">Profile</span>
