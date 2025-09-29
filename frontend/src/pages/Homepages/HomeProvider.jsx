@@ -6,9 +6,13 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { FaEdit, FaInfoCircle } from "react-icons/fa";
 import { FaMapMarkerAlt, FaClock, FaMoneyBillWave, FaCalendarAlt, FaListUl,  FaUserTie, FaBuilding, FaFileUpload } from "react-icons/fa"
 import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import ProviderForm from "../../components/ProviderForm";
+import ProfileAvatar from "../../components/ProfileAvatar";
+import { setDetails, setProviderInfo } from "../../Redux/Slice/signupSlice";
 function HomeProvider() {
     
-
+    const [userimg,setuserimg]=useState("")
     const [data,setdata]=useState({
       title:"",
       jobtype:"",
@@ -21,6 +25,7 @@ function HomeProvider() {
     const [expanded, setexpanded] = useState(false);
     const [openpopup,setopenpopup]=useState(false);
     const [opendrawer,setopendrawer]=useState(false);
+    const [opendrawerleft,setopendrawerleft]=useState(false);
     const [requirements,setrequirements]=useState([]);
     const [screeningquestions,setscreeningquestions]=useState([]);
     const [newrequirement,setnewrequirement]=useState("");
@@ -28,12 +33,15 @@ function HomeProvider() {
     const [jobs,setjobs]=useState([]);
     const [editingjob,seteditigjob]=useState(null);
     const [clicked,setclicked]=useState({});
+     const statedata=useSelector((state)=>state.signup);
+    const dispatch=useDispatch();
 
     const handlesccordionshange = (panel) => (event,isExpanded) => {
     setexpanded(isExpanded ? panel : false);
    };
 
-
+   const imgpath=statedata.details.img;
+  
     const handlechange=(e)=>{
       const {name,value}=e.target;
       setdata((prev)=>({
@@ -41,6 +49,29 @@ function HomeProvider() {
         [name]:value
       }));
     }
+
+      const handleupdate = (data) => {
+        dispatch(setProviderInfo(data));
+        dispatch(setDetails({
+          ...statedata.details,
+          img: userimg || statedata.details.img,
+        }));
+        alert("succesfully updated");
+        console.log("Final provider data from home:", data);
+      };
+
+      const handleeditbtn=()=>{
+        setopendrawerleft(true);
+      }
+
+    
+    
+          const handleImageChange = (file) => {
+          const url = URL.createObjectURL(file);
+           setuserimg(url);
+       
+     };
+ 
     
     const handlepopup=(job=null)=>{
       if(job){
@@ -132,7 +163,7 @@ function HomeProvider() {
                     </CardContent>
                 </CardActionArea>
                 <CardActions>
-                  <Button size="small" startIcon={<FaEdit/>} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg">
+                  <Button size="small" startIcon={<FaEdit/>} onClick={handleeditbtn} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg">
                    Edit
                   </Button>
                 </CardActions>           
@@ -356,7 +387,17 @@ function HomeProvider() {
 
           }
         </Drawer>
-       
+       <Drawer anchor="left" open={opendrawerleft} onClose={()=>setopendrawerleft(false)}>
+               <div className="flex-1 m-5 p-4 w-[310px] sm:w-[500px]  bg-[#faf4ff] flex flex-col shadow-lg">
+                <div className="flex flex-col items-center p-6 m-8 border-b border-gray-400">
+                  
+                      <ProfileAvatar file={imgpath||userimg} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
+                    
+                  <Typography variant="h6" className="!font-sans text-center">Edit Profile</Typography>
+                </div>
+                    <ProviderForm finishLabel="update" finishPath="/providerpage"  onFinish={handleupdate}/>
+                </div>
+            </Drawer>
     </>
   );
 }
