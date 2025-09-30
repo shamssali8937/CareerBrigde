@@ -82,31 +82,49 @@ function SeekerForm({
   const removeeducation = (id) =>
     seteducations((ed) => ed.filter((e) => e.id !== id));
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setFileName(file.name);
-      setdata((prev) => ({ ...prev, cv: file.name }));
-    }
-  };
-
+const handleFileChange = (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    setFileName(file.name);
+    setdata((prev) => ({
+      ...prev,
+      cv: {
+        file,   // original File object
+        name: file.name, 
+        url: URL.createObjectURL(file), // preview/download link
+      },
+    }));
+  }
+};
   // load initial values
   useEffect(() => {
-    if (initialData) {
-      const { s = {}, d = {} } = initialData;
-      setdata({
-        name: d.name || "",
-        headline: s.headline || "",
-        city: s.city || "",
-        address: s.address || "",
-        about: s.about || "",
-      });
-      setskills(s.skills || []);
-      seteducations(s.education || []);
-      setexperiences(s.experience || []);
-      setFileName(s.cv ? s.cv.split("/").pop() : "");
+  if (initialData) {
+    const { s = {}, d = {} } = initialData;
+    setdata({
+      name: d.name || "",
+      headline: s.headline || "",
+      city: s.city || "",
+      address: s.address || "",
+      about: s.about || "",
+      cv: s.cv || null,   // ✅ restore CV into state
+    });
+
+    setskills(s.skills || []);
+    seteducations(s.education || []);
+    setexperiences(s.experience || []);
+
+    if (s.cv?.file instanceof File) {
+      setFileName(s.cv.file.name);
+    } else if (s.cv?.name) {
+      setFileName(s.cv.name);
+    } else if (typeof s.cv === "string" && s.cv.length > 0) {
+      setFileName(s.cv.split("/").pop());
+    } else {
+      setFileName("");
     }
-  }, [initialData]);
+  }
+}, [initialData]);
+
 
   // finish click
   const handleFinishClick = (e) => {
@@ -130,7 +148,7 @@ function SeekerForm({
       data.address &&
       data.about &&
       skills.length > 0 &&
-      fileName &&
+      data.cv &&
       experiences.length > 0 &&
       educations.length > 0
     ) {
@@ -139,7 +157,7 @@ function SeekerForm({
         skills,
         education: educations,
         experience: experiences,
-        cv: fileName,
+        cv: data.cv,
       });
     }
     else
@@ -155,7 +173,7 @@ const handleBackClick = () => {
     skills,
     education: educations,
     experience: experiences,
-    cv: fileName,
+    cv: data.cv,
   });
 };
 
@@ -448,7 +466,7 @@ const handleBackClick = () => {
             Selected file: {fileName}
           </Typography>
         )}
-        {clicked.cv && !fileName && (
+        {clicked.cv && !data.cv && (
           <Typography color="error">CV is required</Typography>
         )}
       </div>

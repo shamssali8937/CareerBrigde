@@ -208,7 +208,7 @@ function HomeProvider() {
                             <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between">
                                 <Typography className="flex-1 text-sm  !font-sans text-gray-800">{job.title}</Typography>
                                 <div className="flex flex-col mr-2 sm:flex-row sm:space-x-4 text-xs text-gray-500">
-                                   <span className="hidden xl:block">{job.salary}/-</span>  
+                                   <span className="hidden xl:block">{job.salary}</span>  
                                    <span className="lg:block md:hidden xl:block">{job.location}-{job.jobtype}</span>
                                    <span>Apply by: {job.lastdate}</span>
                                 </div>

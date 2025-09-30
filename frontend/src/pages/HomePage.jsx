@@ -37,9 +37,9 @@ function HomePage() {
     //  console.log("Seeker Info:", statedata.seekerInfo);
 
 
-     const imgpath=statedata.details.img;
+     const [imgpath,setimgpath]=useState(statedata.details?.img);
      const handleupdate=(formdata)=>{
-      dispatch(setDetails({...statedata.details,name:formdata.name}))
+      dispatch(setDetails({...statedata.details,name:formdata.name,img:imgpath}))
       dispatch(setSeekerInfo({
         headline:formdata.headline,
         city:formdata.city,
@@ -52,12 +52,13 @@ function HomePage() {
       }));
       console.log("img ",statedata.details.img);
       console.log(formdata);
-      alert("Updated");
+      // alert("Updated");
+      setopendrawerleft(false)
      }
       
         const handleImageChange = (file) => {
     const url = URL.createObjectURL(file);
-       setdata((prev) => ({ ...prev, img: url }));
+       setimgpath(url);
        
      };
  
@@ -70,8 +71,8 @@ function HomePage() {
             company:company,
             },  
             cv: {
-              name:filename || "No CV uploaded",
-              url:fileurl||null,
+              name:statedata.seekerInfo?.cv?.name || "No CV uploaded",
+              url:statedata.seekerInfo?.cv?.url||null,
             },
             appliedDate: new Date().toISOString(),
           };
@@ -674,11 +675,11 @@ function HomePage() {
             <Modal open={apply} onClose={()=>setapply(false)}>
                  <Box className="absolute top-1/2 left-1/2 w-[90%] max-w-md -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-xl shadow-lg space-y-4">
                      <Typography variant="h6" className="!mb-2 font-bold !font-sans text-gray-800 text-center">Apply for {selectedjob?.title}</Typography> 
-                     <TextField label="Full Name" variant="outlined" fullWidth size="small" className="!mb-2"/>
-                     <TextField label="Email" variant="outlined" fullWidth size="small" className="!mb-2"/>
+                     <TextField label="Full Name" name="name" value={statedata.details?.name} variant="outlined" fullWidth size="small" className="!mb-2"/>
+                     <TextField label="Email" name="email" value={statedata?.email} variant="outlined" fullWidth size="small" className="!mb-2"/>
                      <div className="flex items-center gap-2 border p-2 rounded-md cursor-pointer hover:bg-gray-50">
                       <FaFileUpload className="text-blue-600"/>
-                      <label className="text-sm text-gray-600">{filename?filename:"Upload CV"}<input type="file" onChange={handlefile}  className="cursor-pointer"/></label>
+                       <a href={statedata.seekerInfo?.cv?.url||"#"} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{statedata.seekerInfo?.cv?.name||"your profile has no cv"}</a>
                      </div>
                      <Button
                        variant="contained"
@@ -723,7 +724,7 @@ function HomePage() {
                <div className="flex-1 m-5 p-4 w-[310px] sm:w-[500px]  bg-[#faf4ff] flex flex-col shadow-lg">
                 <div className="flex flex-col items-center p-6 m-8 border-b border-gray-400">
                   
-                      <ProfileAvatar file={imgpath} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
+                      <ProfileAvatar file={imgpath||statedata.details?.img} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
                     
                   <Typography variant="h6" className="!font-sans text-center">Edit Profile</Typography>
                 </div>
