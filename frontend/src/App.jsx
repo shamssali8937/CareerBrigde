@@ -9,6 +9,7 @@ import SignUpProvider from "./pages/signups/SignUpProvider";
 import HomePage from "./pages/HomePage";
 import AppliedJobs from "./pages/AppliedJobs";
 import HomeProvider from "./pages/Homepages/HomeProvider";
+import JobApplicants from "./pages/Homepages/JobApllicants";
 function App() {
 
   return (
@@ -26,6 +27,7 @@ function App() {
       <Route path='/Homepage' element={<HomePage />}/>
       <Route path='/appliedjobs' element={<AppliedJobs />}/>
       <Route path='/providerpage' element={<HomeProvider />}/>
+      <Route path='/jobapplicants' element={<JobApplicants />}/>
     </Routes>
     </>
   )
