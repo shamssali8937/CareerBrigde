@@ -10,8 +10,14 @@ import { useDispatch, useSelector } from "react-redux";
 import ProviderForm from "../../components/ProviderForm";
 import ProfileAvatar from "../../components/ProfileAvatar";
 import { setDetails, setProviderInfo } from "../../Redux/Slice/signupSlice";
+import CustomizedSnackbars from "../../components/CustomizedSnackbars"; 
 function HomeProvider() {
-    
+
+  
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState("success");
+
     const [userimg,setuserimg]=useState("")
     const [data,setdata]=useState({
       title:"",
@@ -56,7 +62,11 @@ function HomeProvider() {
           ...statedata.details,
           img: userimg || statedata.details.img,
         }));
-        alert("succesfully updated");
+        // alert("succesfully updated");
+        setSnackbarMessage("Profile updated successfully!");
+        setSnackbarSeverity("success");
+        setSnackbarOpen(true);
+        setopendrawerleft(false);
         console.log("Final provider data from home:", data);
       };
 
@@ -145,6 +155,9 @@ function HomeProvider() {
 
     const deletejob=(job)=>{
       setjobs(jobs.filter((j)=>j.title!==job.title))
+      setSnackbarMessage("Job Deleted successfully!");
+        setSnackbarSeverity("error");
+        setSnackbarOpen(true);
     }
 
   return (
@@ -307,8 +320,8 @@ function HomeProvider() {
         <Drawer anchor="right" open={opendrawer} onClose={()=>setopendrawer(false)}>
           {
             editingjob&&(
-             <div className="m-3 p-2 w-[310px] sm:w-[500px]">
-               <div className="p-2 border-b border-gray-200">
+             <div className="w-[310px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
+               <div className="p-6 border-b border-gray-200">
                      <Typography variant="h6">{editingjob.title}</Typography>
                    <div className="flex items-center gap-3 mb-3">
                       <img src="/iconbridge.jpg"  alt="provider" className="w-12 h-12 rounded-full"/>
@@ -377,8 +390,9 @@ function HomeProvider() {
                       <Typography className="text-sm text-gray-700 leading-relaxed">{editingjob.description}</Typography>
                     </div>   
                 </div>
+
                 <div className="p-6 border-t border-gray-200">
-                  <Button variant="outlined" startIcon={<FaEdit className="!mb-1"/>} onClick={()=>{setopendrawer(false); handlepopup(editingjob)}} className="w-full !bg-blue-600 hover:bg-blue-700 !text-white text-md rounded-md">
+                  <Button variant="outlined" startIcon={<FaEdit className="!mb-1"/>} onClick={()=>{setopendrawer(false); handlepopup(editingjob)}} className="bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md w-full">
                    Edit Job
                   </Button>
                 </div>
@@ -398,6 +412,15 @@ function HomeProvider() {
                     <ProviderForm finishLabel="update" finishPath="/providerpage"  onFinish={handleupdate}/>
                 </div>
             </Drawer>
+         
+         <CustomizedSnackbars
+        open={snackbarOpen}
+        message={snackbarMessage}
+        severity={snackbarSeverity}
+        onClose={() => setSnackbarOpen(false)}
+      />
+       
+ 
     </>
   );
 }

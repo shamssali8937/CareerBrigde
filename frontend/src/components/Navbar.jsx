@@ -23,7 +23,7 @@ function Navbar() {
             </Link>
             {
                 role==="jobprovider"?(
-                  <Link to="#" className="mr-10 flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
+                  <Link to="/jobapplicants" className="mr-10 flex flex-col items-center text-gray-700 cursor-pointer hover:text-blue-600">
                       <FaBriefcase className="text-xl" />
                       <span className="text-xs">Job Applicants</span>
                   </Link>        

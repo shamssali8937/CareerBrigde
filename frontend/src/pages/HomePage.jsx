@@ -18,9 +18,13 @@ import { addAppliedJobs } from "../Redux/Slice/appliedJobSlice";
 import { FaEdit, FaInfoCircle } from "react-icons/fa";
 import SearchIcon from '@mui/icons-material/Search';
 import InputAdornment from "@mui/material/InputAdornment";
+import CustomizedSnackbars from "../components/CustomizedSnackbars";
 
 function HomePage() {
 
+     const [opensnackbar,setopensackbar]=useState(false);
+     const [snackbarmessage,setsnackbarmessage]=useState("");
+     const [snackbarseverity,setsnackbarseverity]=useState("success");
      const [expanded, setExpanded] = useState(false);
      const [selectedjob,setselectedjob]=useState(null);
      const [opendrawer,setopendrawer]=useState(false);
@@ -53,6 +57,9 @@ function HomePage() {
       console.log("img ",statedata.details.img);
       console.log(formdata);
       // alert("Updated");
+      setsnackbarmessage("Profile Updated Successfully");
+      setsnackbarseverity("success");
+      setopensackbar(true);
       setopendrawerleft(false)
      }
       
@@ -80,7 +87,10 @@ function HomePage() {
           dispatch(addAppliedJobs(application));
           console.log(application)
           setapply(false);
-          alert("Application submitted successfully!");
+          setsnackbarmessage("Application Submitted Successfully");
+          setsnackbarseverity("success");
+          setopensackbar(true);
+          setopendrawer(false);
         };
 
       const handleChange = (panel) => (event, isExpanded) => {
@@ -731,6 +741,7 @@ function HomePage() {
                     <SeekerForm initialData={{s:statedata.seekerInfo,d:statedata.details}} onFinish={handleupdate} finishButtonPath={"/Homepage"} finishButtonLabel="Update"/>
                 </div>
             </Drawer>
+            <CustomizedSnackbars open={opensnackbar} message={snackbarmessage} severity={snackbarseverity} onClose={()=>setopensackbar(false)}/>
            </>
     );
 
