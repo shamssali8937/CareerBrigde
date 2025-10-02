@@ -13,6 +13,279 @@ function JobApplicants() {
       const [mailpopup,setmailpopup]=useState(false);
       const [mailmessage,setmailmessage]=useState("");
       const statuses=["Pending","Hired","Shortlisted","Rejected"];
+      
+       
+  const [jobs, setjobs] = useState([
+  {
+    id: 1,
+    title: "Frontend Developer",
+    description: "Build responsive UI with React and modern frameworks.",
+    location: "Lahore, PK",
+    jobtype: "Full-Time",
+    salary: "80,000 PKR",
+    company: {
+      logo: "/vite.svg",
+      name: "TechCorp",
+      representative: "Ali Khan",
+    },
+    applicants: [
+      {
+        id: 101,
+        name: "Sara Ahmed",
+        email: "sara.ahmed@example.com",
+        headline: "React Developer | UI Specialist",
+        about: "Passionate frontend developer with strong focus on UI/UX and accessibility.",
+        appliedDate: "2025-09-20",
+        cv: { name: "Sara_CV.pdf", url: "https://example.com/sara-cv.pdf" },
+        education: [
+          {
+            degree: "BS Computer Science",
+            institute: "LUMS",
+            year: "2021-2022",
+            description: "Focused on software engineering and web technologies.",
+          },
+        ],
+        experience: [
+          {
+            title: "Frontend Developer",
+            company: "ABC Tech",
+            years: "2020-2-Cruent",
+            duration: "2019-2022",
+            description: "Worked on building responsive React applications and improving performance.",
+          },
+        ],
+        skills: ["React", "JavaScript", "UI/UX", "Accessibility", ".NET", "Redux"],
+        picture: "https://i.pravatar.cc/150?img=47",
+        status: "Pending",
+        answers: [
+          { q: "Why should we hire you?", a: "I have 3 years of React experience." },
+          { q: "Expected Salary?", a: "75,000 PKR" },
+        ],
+      },
+      {
+        id: 102,
+        name: "Usman Ali",
+        email: "usman.ali@example.com",
+        headline: "Frontend Engineer | Angular & React",
+        about: "Skilled in modern frameworks with experience in scalable applications.",
+        appliedDate: "2025-09-21",
+        cv: { name: "Usman_CV.pdf", url: "" },
+        education: [
+          { degree: "BS Software Engineering", institute: "FAST NUCES", year: "2020", description: "Specialized in frontend frameworks." },
+        ],
+        experience: [
+          { title: "Frontend Engineer", company: "XYZ Solutions", years: "2", duration: "2020-2022", description: "Developed Angular and React apps." },
+        ],
+        skills: ["React", "Angular", "TypeScript", "Tailwind"],
+        picture: "https://i.pravatar.cc/150?img=48",
+        status: "Shortlisted",
+        answers: [
+          { q: "Why should we hire you?", a: "Strong problem-solving and framework expertise." },
+        ],
+      },
+      {
+        id: 103,
+        name: "Ayesha Khan",
+        email: "ayesha.k@example.com",
+        headline: "Junior React Developer",
+        about: "Entry-level frontend developer eager to grow with a team.",
+        appliedDate: "2025-09-22",
+        cv: { name: "Ayesha_CV.pdf", url: "https://example.com/ayesha-cv.pdf" },
+        education: [
+          { degree: "BS IT", institute: "PUCIT", year: "2023", description: "Focused on frontend and database systems." },
+        ],
+        experience: [
+          { title: "Intern Developer", company: "StartUp PK", years: "1", duration: "2022-2023", description: "Worked on small React projects." },
+        ],
+        skills: ["JavaScript", "React", "HTML", "CSS"],
+        picture: "https://i.pravatar.cc/150?img=49",
+        status: "Rejected",
+        answers: [
+          { q: "Why should we hire you?", a: "Motivated and willing to learn quickly." },
+        ],
+      },
+    ],
+  },
+  {
+    id: 2,
+    title: "Backend Developer",
+    description: "Work with Node.js and databases to build scalable APIs.",
+    location: "Karachi, PK",
+    jobtype: "Full-Time",
+    salary: "100,000 PKR",
+    company: {
+      logo: "/vite.svg",
+      name: "CodeWorks",
+      representative: "Bilal Ahmed",
+    },
+    applicants: [
+      {
+        id: 201,
+        name: "Hamza Malik",
+        email: "hamza.m@example.com",
+        headline: "Node.js & Express Backend Developer",
+        about: "Strong backend skills with focus on scalable APIs.",
+        appliedDate: "2025-09-19",
+        cv: { name: "Hamza_CV.pdf", url: "" },
+        education: [
+          { degree: "BS Computer Engineering", institute: "NUST", year: "2019", description: "Learned distributed systems and databases." },
+        ],
+        experience: [
+          { title: "Backend Developer", company: "TechX", years: "4", duration: "2019-2023", description: "Built REST APIs and integrated MongoDB." },
+        ],
+        skills: ["Node.js", "Express", "MongoDB", "SQL"],
+        picture: "https://i.pravatar.cc/150?img=50",
+        status: "Pending",
+      },
+      {
+        id: 202,
+        name: "Maryam Noor",
+        email: "maryam.noor@example.com",
+        headline: "Full Stack Developer",
+        about: "Experience in both frontend and backend, eager to work in challenging environments.",
+        appliedDate: "2025-09-20",
+        cv: { name: "Maryam_CV.pdf", url: "" },
+        education: [
+          { degree: "BS Computer Science", institute: "IBA", year: "2020", description: "Focused on full stack web dev." },
+        ],
+        experience: [
+          { title: "Full Stack Developer", company: "NextGen Tech", years: "3", duration: "2020-2023", description: "Worked with MERN stack apps." },
+        ],
+        skills: ["React", "Node.js", "GraphQL", "PostgreSQL"],
+        picture: "https://i.pravatar.cc/150?img=51",
+        status: "Shortlisted",
+      },
+      {
+        id: 203,
+        name: "Ali Raza",
+        email: "ali.raza@example.com",
+        headline: "Backend Developer | Python & Django",
+        about: "Specialized in Django APIs, with experience in PostgreSQL.",
+        appliedDate: "2025-09-22",
+        cv: { name: "AliRaza_CV.pdf", url: "" },
+        education: [
+          { degree: "BS IT", institute: "UET", year: "2018", description: "Backend development focus." },
+        ],
+        experience: [
+          { title: "Backend Developer", company: "DataFlow Ltd", years: "5", duration: "2018-2023", description: "Built secure Django REST APIs." },
+        ],
+        skills: ["Python", "Django", "PostgreSQL", "REST"],
+        picture: "https://i.pravatar.cc/150?img=52",
+        status: "Hired",
+      },
+    ],
+  },
+  {
+    id: 3,
+    title: "UI/UX Designer",
+    description: "Design intuitive user interfaces and experiences for mobile/web.",
+    location: "Islamabad, PK",
+    jobtype: "Contract",
+    salary: "60,000 PKR",
+    company: {
+      logo: "/vite.svg",
+      name: "Designify",
+      representative: "Zainab Sheikh",
+    },
+    applicants: [
+      {
+        id: 301,
+        name: "Fatima Tariq",
+        email: "fatima.t@example.com",
+        headline: "Creative UI/UX Designer",
+        about: "Skilled in Figma and Adobe XD with a portfolio of mobile app designs.",
+        appliedDate: "2025-09-18",
+        cv: { name: "Fatima_CV.pdf", url: "" },
+        education: [
+          { degree: "BS Graphic Design", institute: "NCA", year: "2020", description: "Focus on digital design." },
+        ],
+        experience: [
+          { title: "UI Designer", company: "Creative Studio", years: "2", duration: "2020-2022", description: "Designed mobile app UIs." },
+        ],
+        skills: ["Figma", "Adobe XD", "Wireframing", "Prototyping"],
+        picture: "https://i.pravatar.cc/150?img=53",
+        status: "Pending",
+      },
+      {
+        id: 302,
+        name: "Ahmed Khan",
+        email: "ahmed.khan@example.com",
+        headline: "UX Researcher & Designer",
+        about: "Expert in user research, usability testing, and prototyping.",
+        appliedDate: "2025-09-19",
+        cv: { name: "Ahmed_CV.pdf", url: "" },
+        education: [
+          { degree: "MS Human-Computer Interaction", institute: "FAST", year: "2022", description: "Specialization in user research." },
+        ],
+        experience: [
+          { title: "UX Designer", company: "UXLab", years: "3", duration: "2019-2022", description: "Conducted user research and improved UX." },
+        ],
+        skills: ["UX Research", "Usability Testing", "Wireframing", "Sketch"],
+        picture: "https://i.pravatar.cc/150?img=54",
+        status: "Shortlisted",
+      },
+      {
+        id: 303,
+        name: "Sana Javed",
+        email: "sana.j@example.com",
+        headline: "UI Designer | Illustrator",
+        about: "Blend of illustration and interface design for engaging visuals.",
+        appliedDate: "2025-09-20",
+        cv: { name: "Sana_CV.pdf", url: "" },
+        education: [
+          { degree: "BS Design", institute: "SZABIST", year: "2021", description: "Illustration and graphic design focus." },
+        ],
+        experience: [
+          { title: "Visual Designer", company: "PixArt", years: "2", duration: "2021-2023", description: "Designed illustrations and UI graphics." },
+          { title: "Visual Designertwo", company: "PixArt", years: "2", duration: "2021-2023", description: "Designed illustrations and UI graphics." }
+        ],
+        skills: ["Illustrator", "Figma", "Adobe XD"],
+        picture: "https://i.pravatar.cc/150?img=55",
+        status: "Rejected",
+      },
+      {
+        id: 304,
+        name: "Sana Mukhtar",
+        email: "sana.j@example.com",
+        headline: "UI Designer | Illustrator",
+        about: "Blend of illustration and interface design for engaging visuals.",
+        appliedDate: "2025-09-20",
+        cv: { name: "Sana_CV.pdf", url: "" },
+        education: [
+          { degree: "BS Design", institute: "SZABIST", year: "2021", description: "Illustration and graphic design focus." },
+        ],
+        experience: [
+          { title: "Visual Designer", company: "PixArt", years: "2", duration: "2021-2023", description: "Designed illustrations and UI graphics." },
+          { title: "Visual Designertwo", company: "PixArt", years: "2", duration: "2021-2023", description: "Designed illustrations and UI graphics." }
+        ],
+        skills: ["Illustrator", "Figma", "Adobe XD"],
+        picture: "https://i.pravatar.cc/150?img=55",
+        status: "Rejected",
+      },
+      {
+        id: 306,
+        name: "Sana Javed",
+        email: "sana.j@example.com",
+        headline: "UI Designer | Illustrator",
+        about: "Blend of illustration and interface design for engaging visuals.",
+        appliedDate: "2025-09-20",
+        cv: { name: "Sana_CV.pdf", url: "" },
+        education: [
+          { degree: "BS Design", institute: "SZABIST", year: "2021", description: "Illustration and graphic design focus." },
+        ],
+        experience: [
+          { title: "Visual Designer", company: "PixArt", years: "2", duration: "2021-2023", description: "Designed illustrations and UI graphics." },
+          { title: "Visual Designertwo", company: "PixArt", years: "2", duration: "2021-2023", description: "Designed illustrations and UI graphics." }
+        ],
+        skills: ["Illustrator", "Figma", "Adobe XD"],
+        picture: "https://i.pravatar.cc/150?img=55",
+        status: "Rejected",
+      }
+    ],
+  },
+]);
+
+
       const handleviewapplicants=(job)=>{
         setselectedjob(job);
         setopenpopup(true);
@@ -29,7 +302,18 @@ function JobApplicants() {
       }
 
       const handlestatuschange=(status)=>{
-        setselectedapplicant({...selectedapplicant,status});
+        if(!selectedjob||!selectedapplicant)
+        {
+          return;
+        }
+        const updatedjob=jobs.map((job)=>
+          job.id===selectedjob.id?{
+            ...job,applicants:job.applicants.map((a)=>a.id===selectedapplicant.id?{...a,status}:a)
+          }:job
+        );
+        setjobs(updatedjob);
+        const updatedapllicant={...selectedapplicant,status};
+        setselectedapplicant(updatedapllicant);
         setanchorEl(null);
         let mail="";
         if(status==="Rejected")
@@ -60,229 +344,7 @@ function JobApplicants() {
           setmailpopup(false);
         }
 
-       const jobs = [
-  {
-    id: 1,
-    title: "Frontend Developer",
-    description: "Build responsive UI with React and modern frameworks.",
-    location: "Lahore, PK",
-    jobtype: "Full-Time",
-    salary: "80,000 PKR",
-    company: {
-      logo: "/vite.svg",
-      name: "TechCorp",
-      representative: "Ali Khan",
-    },
-    applicants: [
-      {
-        id: 101,
-        name: "Sara Ahmed",
-        email: "sara.ahmed@example.com",
-        headline: "React Developer | UI Specialist",
-        about: "Passionate frontend developer with strong focus on UI/UX and accessibility.",
-        appliedDate: "2025-09-20",
-        cv: { name: "Sara_CV.pdf", url: "https://example.com/sara-cv.pdf" },
-        education: "BS Computer Science - LUMS",
-        experience: "3 years at ABC Tech",
-        skills: ["React", "JavaScript", "UI/UX", "Accessibility",".NET","Redux"],
-        picture: "https://i.pravatar.cc/150?img=47",
-        answers: [
-          { q: "Why should we hire you?", a: "I have 3 years of React experience." },
-          { q: "Expected Salary?", a: "75,000 PKR" }
-        ]
-      },
-      {
-        id: 102,
-        name: "Hassan Raza",
-        email: "hassan.raza@example.com",
-        headline: "Frontend & Mobile Developer",
-        about: "Skilled in React Native, React, and TailwindCSS.",
-        appliedDate: "2025-09-22",
-        cv: { name: "Hassan_CV.pdf", url: "https://example.com/hassan-cv.pdf" },
-        education: "BS Software Engineering - UMT",
-        experience: "2 years at MobileSoft",
-        skills: ["React Native", "React", "TailwindCSS"],
-        picture: "https://i.pravatar.cc/150?img=12",
-        answers: []
-      }
-    ]
-  },
-  {
-    id: 2,
-    title: "Backend Engineer",
-    description: "Work on APIs, databases, and server-side logic.",
-    location: "Karachi, PK",
-    jobtype: "Remote",
-    salary: "120,000 PKR",
-    company: {
-      logo: "/vite.svg",
-      name: "SoftWorks",
-      representative: "Ayesha Noor",
-    },
-    applicants: [
-      {
-        id: 201,
-        name: "Bilal Ahmed",
-        email: "shamssali729@gmail.com",
-        headline: "Backend Engineer | Node.js & SQL",
-        about: "Specialized in APIs and databases.",
-        appliedDate: "2025-09-21",
-        cv: { name: "Bilal_CV.pdf", url: "https://example.com/bilal-cv.pdf" },
-        education: "BS IT - FAST NUCES",
-        experience: "4 years at DataSoft",
-        skills: ["Node.js", "Express", "SQL", "MongoDB"],
-        picture: "https://i.pravatar.cc/150?img=33",
-        answers: []
-      }
-    ]
-  },
-  {
-    id: 3,
-    title: "UI/UX Designer",
-    description: "Design user-friendly interfaces and experiences.",
-    location: "Islamabad, PK",
-    jobtype: "Hybrid",
-    salary: "90,000 PKR",
-    company: {
-      logo: "/vite.svg",
-      name: "DesignPro",
-      representative: "Usman Tariq",
-    },
-    applicants: [
-      {
-        id: 301,
-        name: "Mariam Khan",
-        email: "mariam.khan@example.com",
-        headline: "Creative UI/UX Designer",
-        about: "Focused on usability and modern design trends.",
-        appliedDate: "2025-09-23",
-        cv: { name: "Mariam_CV.pdf", url: "https://example.com/mariam-cv.pdf" },
-        education: "BS Design - NCA",
-        experience: "2 years at Pixel Studio",
-        skills: ["Figma", "Adobe XD", "Wireframing", "Prototyping"],
-        picture: "https://i.pravatar.cc/150?img=24",
-        answers: [
-          { q: "Why UI/UX?", a: "Because I love designing meaningful experiences." },
-          { q: "Tools expertise?", a: "Figma, Adobe XD, Photoshop." },
-          { q: "Remote work experience?", a: "Yes, 1 year remote for US clients." },
-          { q: "Biggest strength?", a: "Empathy-driven design." },
-          { q: "Expected Salary?", a: "85,000 PKR" }
-        ]
-      },
-      {
-        id: 302,
-        name: "Omar Farooq",
-        email: "omar.farooq@example.com",
-        headline: "UX Researcher & Designer",
-        about: "Skilled at conducting user research and usability testing.",
-        appliedDate: "2025-09-25",
-        cv: { name: "Omar_CV.pdf", url: "https://example.com/omar-cv.pdf" },
-        education: "MS Human-Computer Interaction - COMSATS",
-        experience: "3 years at UX Labs",
-        skills: ["User Research", "Wireframing", "Accessibility"],
-        picture: "https://i.pravatar.cc/150?img=15",
-        answers: [
-          { q: "Why should we hire you?", a: "I combine research and design skills." },
-          { q: "What motivates you?", a: "Creating products people love to use." },
-          { q: "Experience with teams?", a: "Worked in cross-functional teams." },
-          { q: "Biggest challenge faced?", a: "Convincing stakeholders of user feedback." },
-          { q: "Expected Salary and what luxieries you ecpect form us and why we dont want to give that?", a: "90,000 PKR" }
-        ]
-      }
-    ]
-  },
-  {
-    id: 4,
-    title: "Data Scientist",
-    description: "Analyze data, build predictive models, and generate insights.",
-    location: "Remote, PK",
-    jobtype: "Contract",
-    salary: "150,000 PKR",
-    company: {
-      logo: "/vite.svg",
-      name: "DataVision",
-      representative: "Rizwan Malik",
-    },
-    applicants: [
-      {
-        id: 401,
-        name: "Nida Sheikh",
-        email: "nida.sheikh@example.com",
-        headline: "ML Engineer | Data Scientist",
-        about: "Passionate about AI and machine learning applications.",
-        appliedDate: "2025-09-24",
-        cv: { name: "Nida_CV.pdf", url: "https://example.com/nida-cv.pdf" },
-        education: "MS Data Science - LUMS",
-        experience: "2 years at AI Hub",
-        skills: ["Python", "TensorFlow", "Pandas", "SQL"],
-        picture: "https://i.pravatar.cc/150?img=28",
-        answers: [
-          { q: "Why Data Science?", a: "I enjoy finding insights from data." },
-          { q: "Favorite ML algorithm?", a: "Random Forest and XGBoost." },
-          { q: "Experience with big data?", a: "Used Spark for large datasets." },
-          { q: "Biggest project?", a: "Fraud detection system for banks." },
-          { q: "Expected Salary?", a: "160,000 PKR" }
-        ]
-      }
-    ]
-  },
-  {
-    id: 5,
-    title: "DevOps Engineer",
-    description: "Manage CI/CD pipelines, cloud infrastructure, and deployments.",
-    location: "Faisalabad, PK",
-    jobtype: "Full-Time",
-    salary: "110,000 PKR",
-    company: {
-      logo: "/vite.svg",
-      name: "CloudOps",
-      representative: "Hamza Yousaf",
-    },
-    applicants: [
-      {
-        id: 501,
-        name: "Asad Mehmood",
-        email: "asad.mehmood@example.com",
-        headline: "Cloud & DevOps Specialist",
-        about: "Hands-on with AWS, Docker, and Kubernetes.",
-        appliedDate: "2025-09-26",
-        cv: { name: "Asad_CV.pdf", url: "https://example.com/asad-cv.pdf" },
-        education: "BS Software Engineering - GIKI",
-        experience: "3 years at Cloudify",
-        skills: ["AWS", "Docker", "Kubernetes", "CI/CD"],
-        picture: "https://i.pravatar.cc/150?img=17",
-        answers: [
-          { q: "Why DevOps?", a: "I enjoy automating deployments." },
-          { q: "Cloud platforms expertise?", a: "AWS and Azure." },
-          { q: "Biggest achievement?", a: "Reduced deployment time by 80%." },
-          { q: "How do you handle stress?", a: "By automation and monitoring." },
-          { q: "Expected Salary?", a: "115,000 PKR" }
-        ]
-      },
-      {
-        id: 502,
-        name: "Iqra Javed",
-        email: "iqra.javed@example.com",
-        headline: "DevOps Engineer | Linux Expert",
-        about: "Focused on infrastructure automation and security.",
-        appliedDate: "2025-09-27",
-        cv: { name: "Iqra_CV.pdf", url: "https://example.com/iqra-cv.pdf" },
-        education: "BS IT - Punjab University",
-        experience: "2 years at NetOps",
-        skills: ["Linux", "Ansible", "Docker", "Terraform"],
-        picture: "https://i.pravatar.cc/150?img=31",
-        answers: [
-          { q: "Why do you want this role?", a: "It matches my passion for automation." },
-          { q: "Experience with CI/CD?", a: "Set up pipelines using Jenkins & GitHub Actions." },
-          { q: "How do you handle downtime?", a: "By monitoring and proactive alerts." },
-          { q: "What tools do you use?", a: "Ansible, Docker, Terraform." },
-          { q: "Expected Salary?", a: "110,000 PKR" }
-        ]
-      }
-    ]
-  }
-     ];
-
+  
   return (
     <>
       <Navbar />
@@ -323,15 +385,19 @@ function JobApplicants() {
       </div>
      </div>
 
-     <Modal open={openpopup} onClose={()=>setopenpopup(false)}>
-        <Box className="absolute top-1/2 left-1/2 w-[90%] max-w-md bg-white rounded-lg shadow-lg p-6 transform -translate-x-1/2 -translate-y-1/2">
+     <Modal open={openpopup} onClose={()=>setopenpopup(false)}> 
+        <Box className="p-4 absolute top-1/2 left-1/2 w-[90%] max-w-md bg-white rounded-lg shadow-lg transform -translate-x-1/2 -translate-y-1/2" sx={{
+           height: "70vh",       
+           display: "flex",
+           flexDirection: "column",
+         }}>
            <div className="flex justify-between items-center mb-4 border-b border-gray-300">
               <Typography variant="h6">Applicants</Typography>
               <IconButton onClick={()=>setopenpopup(false)}>
                 <CloseIcon/>
               </IconButton>
            </div>
-           <div>
+           <div className="p-2 overflow-y-auto flex-1">
              {
               selectedjob?.applicants.length>0?(
                 selectedjob.applicants.map((applicant)=>(
@@ -343,6 +409,7 @@ function JobApplicants() {
                       <FaCalendarAlt className="text-orange-600"/>
                       Applied On {new Date(applicant.appliedDate).toLocaleDateString()}
                      </Typography>
+                     <Chip size="small" label={applicant.status||"Pending"} className="!mt-2" sx={{backgroundColor:getstatuscolor(applicant.status),color:"white"}}/>
                   </div>
                   </>
                 ))
@@ -404,7 +471,17 @@ function JobApplicants() {
                             <FaGraduationCap className=" text-blue-600"/>
                             Education
                           </Typography>
-                          <Typography className="!ml-7 !mt-2 text-sm text-gray-600">{selectedapplicant.education}</Typography>
+                          {
+                            selectedapplicant.education?.map((edu,index)=>(
+                              <>
+                                <div key={index} className="ml-7 mt-2 text-sm text-gray-600">
+                                   <Typography className="font-medium">{edu.degree}</Typography>
+                                   <Typography>{edu.institute} ({edu.year})</Typography>
+                                   <Typography className="text-xs">{edu.description}</Typography>
+                                </div>
+                              </>
+                            ))
+                          }
                         </div>
 
                         <div>
@@ -412,7 +489,17 @@ function JobApplicants() {
                             <FaTasks className=" text-green-600"/>
                             Experiences
                           </Typography>
-                          <Typography className="!ml-7 !mt-2 text-sm text-gray-600">{selectedapplicant.experience}</Typography>
+                          {
+                            selectedapplicant.experience?.map((exp,index)=>(
+                              <>
+                                <div key={index} className="ml-7 mt-2 text-sm text-gray-600">
+                                   <Typography className="font-medium">{exp.title} - {exp.company}</Typography>
+                                   <Typography>{exp.duration}</Typography>
+                                   <Typography className="text-xs">{exp.description}</Typography>
+                                </div>
+                              </>
+                            ))
+                          }
                         </div>
 
                         <div>
