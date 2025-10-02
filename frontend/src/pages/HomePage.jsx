@@ -41,6 +41,10 @@ function HomePage() {
     //  console.log("Seeker Info:", statedata.seekerInfo);
 
 
+    const handledraweropen=()=>{
+      setopendrawerleft(true);
+    }
+
      const [imgpath,setimgpath]=useState(statedata.details?.img);
      const handleupdate=(formdata)=>{
       dispatch(setDetails({...statedata.details,name:formdata.name,img:imgpath}))
@@ -345,7 +349,7 @@ function HomePage() {
 
     return(
            <>
-           <Navbar/>
+           <Navbar onProfileClick={()=>setopendrawerleft(true)}/>
             <div className="flex justify-center bg-gray-100 font-sans antialiased min-h-screen pt-14">
              <div className="flex flex-col md:flex-row w-full mt-6 md:w-[85%] lg:w-[90%] gap-4 md:gap-6 px-2 md:px-6 py-4">
                <div className="w-full md:w-[25%] md:sticky md:top-20 self-start">
