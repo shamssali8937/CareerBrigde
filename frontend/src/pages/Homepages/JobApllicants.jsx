@@ -70,7 +70,7 @@ function JobApplicants() {
         headline: "Frontend Engineer | Angular & React",
         about: "Skilled in modern frameworks with experience in scalable applications.",
         appliedDate: "2025-09-21",
-        cv: { name: "Usman_CV.pdf", url: "" },
+        cv: { name: "Usman_CV.pdf", url: "https://example.com/ayesha-cv.pdf" },
         education: [
           { degree: "BS Software Engineering", institute: "FAST NUCES", year: "2020", description: "Specialized in frontend frameworks." },
         ],
@@ -129,7 +129,7 @@ function JobApplicants() {
         headline: "Node.js & Express Backend Developer",
         about: "Strong backend skills with focus on scalable APIs.",
         appliedDate: "2025-09-19",
-        cv: { name: "Hamza_CV.pdf", url: "" },
+        cv: { name: "Hamza_CV.pdf", url: "https://example.com/ayesha-cv.pdf" },
         education: [
           { degree: "BS Computer Engineering", institute: "NUST", year: "2019", description: "Learned distributed systems and databases." },
         ],
@@ -148,7 +148,7 @@ function JobApplicants() {
         headline: "Full Stack Developer",
         about: "Experience in both frontend and backend, eager to work in challenging environments.",
         appliedDate: "2025-09-20",
-        cv: { name: "Maryam_CV.pdf", url: "" },
+        cv: { name: "Maryam_CV.pdf", url: "https://example.com/ayesha-cv.pdf" },
         education: [
           { degree: "BS Computer Science", institute: "IBA", year: "2020", description: "Focused on full stack web dev." },
         ],
@@ -167,7 +167,7 @@ function JobApplicants() {
         headline: "Backend Developer | Python & Django",
         about: "Specialized in Django APIs, with experience in PostgreSQL.",
         appliedDate: "2025-09-22",
-        cv: { name: "AliRaza_CV.pdf", url: "" },
+        cv: { name: "AliRaza_CV.pdf", url: "https://example.com/ayesha-cv.pdf" },
         education: [
           { degree: "BS IT", institute: "UET", year: "2018", description: "Backend development focus." },
         ],
@@ -201,7 +201,7 @@ function JobApplicants() {
         headline: "Creative UI/UX Designer",
         about: "Skilled in Figma and Adobe XD with a portfolio of mobile app designs.",
         appliedDate: "2025-09-18",
-        cv: { name: "Fatima_CV.pdf", url: "" },
+        cv: { name: "Fatima_CV.pdf", url: "https://example.com/ayesha-cv.pdf" },
         education: [
           { degree: "BS Graphic Design", institute: "NCA", year: "2020", description: "Focus on digital design." },
         ],
@@ -220,7 +220,7 @@ function JobApplicants() {
         headline: "UX Researcher & Designer",
         about: "Expert in user research, usability testing, and prototyping.",
         appliedDate: "2025-09-19",
-        cv: { name: "Ahmed_CV.pdf", url: "" },
+        cv: { name: "Ahmed_CV.pdf", url: "https://example.com/ayesha-cv.pdf" },
         education: [
           { degree: "MS Human-Computer Interaction", institute: "FAST", year: "2022", description: "Specialization in user research." },
         ],
@@ -238,7 +238,7 @@ function JobApplicants() {
         headline: "UI Designer | Illustrator",
         about: "Blend of illustration and interface design for engaging visuals.",
         appliedDate: "2025-09-20",
-        cv: { name: "Sana_CV.pdf", url: "" },
+        cv: { name: "Sana_CV.pdf", url: "https://example.com/ayesha-cv.pdf" },
         education: [
           { degree: "BS Design", institute: "SZABIST", year: "2021", description: "Illustration and graphic design focus." },
         ],
@@ -258,7 +258,7 @@ function JobApplicants() {
         headline: "UI Designer | Illustrator",
         about: "Blend of illustration and interface design for engaging visuals.",
         appliedDate: "2025-09-20",
-        cv: { name: "Sana_CV.pdf", url: "" },
+        cv: { name: "Sana_CV.pdf", url: "https://example.com/ayesha-cv.pdf" },
         education: [
           { degree: "BS Design", institute: "SZABIST", year: "2021", description: "Illustration and graphic design focus." },
         ],
@@ -278,7 +278,7 @@ function JobApplicants() {
         headline: "UI Designer | Illustrator",
         about: "Blend of illustration and interface design for engaging visuals.",
         appliedDate: "2025-09-20",
-        cv: { name: "Sana_CV.pdf", url: "" },
+        cv: { name: "Sana_CV.pdf", url: "https://example.com/ayesha-cv.pdf" },
         education: [
           { degree: "BS Design", institute: "SZABIST", year: "2021", description: "Illustration and graphic design focus." },
         ],
