@@ -52,6 +52,7 @@ function HomePage() {
         skills:formdata.skills,
         education:formdata.education,
         experience:formdata.experience,
+        socialLinks: formdata.socialLinks,
         cv:formdata.cv
       }));
       console.log("img ",statedata.details.img);

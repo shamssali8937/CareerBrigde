@@ -57,6 +57,7 @@ function JobApplicants() {
         skills: ["React", "JavaScript", "UI/UX", "Accessibility", ".NET", "Redux"],
         picture: "https://i.pravatar.cc/150?img=47",
         status: "Pending",
+        isviewed: false,
         answers: [
           { q: "Why should we hire you?", a: "I have 3 years of React experience." },
           { q: "Expected Salary?", a: "75,000 PKR" },
@@ -79,6 +80,7 @@ function JobApplicants() {
         skills: ["React", "Angular", "TypeScript", "Tailwind"],
         picture: "https://i.pravatar.cc/150?img=48",
         status: "Shortlisted",
+        isviewed: false,
         answers: [
           { q: "Why should we hire you?", a: "Strong problem-solving and framework expertise." },
         ],
@@ -100,6 +102,7 @@ function JobApplicants() {
         skills: ["JavaScript", "React", "HTML", "CSS"],
         picture: "https://i.pravatar.cc/150?img=49",
         status: "Rejected",
+        isviewed: false,
         answers: [
           { q: "Why should we hire you?", a: "Motivated and willing to learn quickly." },
         ],
@@ -136,6 +139,7 @@ function JobApplicants() {
         skills: ["Node.js", "Express", "MongoDB", "SQL"],
         picture: "https://i.pravatar.cc/150?img=50",
         status: "Pending",
+        isviewed: false,
       },
       {
         id: 202,
@@ -154,6 +158,7 @@ function JobApplicants() {
         skills: ["React", "Node.js", "GraphQL", "PostgreSQL"],
         picture: "https://i.pravatar.cc/150?img=51",
         status: "Shortlisted",
+        isviewed: false,
       },
       {
         id: 203,
@@ -172,6 +177,7 @@ function JobApplicants() {
         skills: ["Python", "Django", "PostgreSQL", "REST"],
         picture: "https://i.pravatar.cc/150?img=52",
         status: "Hired",
+        isviewed: false,
       },
     ],
   },
@@ -205,6 +211,7 @@ function JobApplicants() {
         skills: ["Figma", "Adobe XD", "Wireframing", "Prototyping"],
         picture: "https://i.pravatar.cc/150?img=53",
         status: "Pending",
+        isviewed: false,
       },
       {
         id: 302,
@@ -242,6 +249,7 @@ function JobApplicants() {
         skills: ["Illustrator", "Figma", "Adobe XD"],
         picture: "https://i.pravatar.cc/150?img=55",
         status: "Rejected",
+        isviewed: false,
       },
       {
         id: 304,
@@ -261,6 +269,7 @@ function JobApplicants() {
         skills: ["Illustrator", "Figma", "Adobe XD"],
         picture: "https://i.pravatar.cc/150?img=55",
         status: "Rejected",
+        isviewed: false,
       },
       {
         id: 306,
@@ -280,6 +289,7 @@ function JobApplicants() {
         skills: ["Illustrator", "Figma", "Adobe XD"],
         picture: "https://i.pravatar.cc/150?img=55",
         status: "Rejected",
+        isviewed: false,
       }
     ],
   },
@@ -292,7 +302,20 @@ function JobApplicants() {
       }
 
       const handleopenapplicant=(applicant)=>{
-        setselectedapplicant(applicant);
+        const updatedJobs = jobs.map((job) =>
+          job.id === selectedjob.id
+            ? {
+                ...job,
+                applicants: job.applicants.map((a) =>
+                  a.id === applicant.id ? { ...a, isviewed: true } : a
+                ),
+              }
+            : job
+        );
+      
+        setjobs(updatedJobs);
+        setselectedapplicant({ ...applicant, isviewed: true });
+        // setselectedapplicant(applicant);
         setopenpopup(false);
         setopendrawer(true);
       }
@@ -386,7 +409,7 @@ function JobApplicants() {
      </div>
 
      <Modal open={openpopup} onClose={()=>setopenpopup(false)}> 
-        <Box className="p-4 absolute top-1/2 left-1/2 w-[90%] max-w-md bg-white rounded-lg shadow-lg transform -translate-x-1/2 -translate-y-1/2" sx={{
+        <Box className="p-4 absolute top-1/2 left-1/2 w-[90%] max-w-2xl bg-white rounded-lg shadow-lg transform -translate-x-1/2 -translate-y-1/2" sx={{
            height: "70vh",       
            display: "flex",
            flexDirection: "column",
@@ -402,14 +425,27 @@ function JobApplicants() {
               selectedjob?.applicants.length>0?(
                 selectedjob.applicants.map((applicant)=>(
                   <>
-                  <div key={applicant.id} onClick={()=>handleopenapplicant(applicant)} className="p-3 border rounded-lg mb-3 hover:shadow cursor-pointer transition">
+                  <div key={applicant.id} onClick={()=>handleopenapplicant(applicant)} className="p-3 border rounded-lg mb-3 hover:shadow cursor-pointer transition flex items-center gap-4">
+                     
+                    <div className="flex-1">
                      <Typography className="!font-sans">{applicant.name}</Typography>
                      <Typography className="text-sm text-gray-600">{applicant.headline}</Typography>
                      <Typography className="text-xs text-gray-500 flex items-center gap-1 mt-1">
                       <FaCalendarAlt className="text-orange-600"/>
                       Applied On {new Date(applicant.appliedDate).toLocaleDateString()}
                      </Typography>
+                     <div className="flex gap-2 mt-2">
                      <Chip size="small" label={applicant.status||"Pending"} className="!mt-2" sx={{backgroundColor:getstatuscolor(applicant.status),color:"white"}}/>
+                      {applicant.isviewed && (
+                         <Chip size="small" label="Viewed" className="!mt-2" sx={{ backgroundColor: "gray", color: "white" }} />
+                       )}
+                     </div>
+                    </div>
+                    <img 
+                       src={applicant.picture} 
+                       alt={applicant.name} 
+                       className="w-12 h-12 rounded-full object-cover border" 
+                     />
                   </div>
                   </>
                 ))

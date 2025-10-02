@@ -18,6 +18,7 @@ function SignUpSeeker() {
         skills: formData.skills,
         education: formData.education,
         experience: formData.experience,
+         socialLinks: formData.socialLinks,
         cv: formData.cv,
       })
     );

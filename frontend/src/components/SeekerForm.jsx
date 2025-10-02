@@ -28,6 +28,8 @@ function SeekerForm({
     about: "",
   });
 
+  const [newSocial, setNewSocial] = useState(null);
+  const [socialLinks, setSocialLinks] = useState([]);
   // track clicks for validation
   const [clicked, setClicked] = useState({});
 
@@ -60,6 +62,23 @@ function SeekerForm({
     ]);
     setnewexperience(null);
   };
+  const addSocial = () => {
+    setNewSocial({ label: "", url: "" });
+  };
+  const saveSocial = () => {
+    if (!newSocial.label.trim() || !newSocial.url.trim()) return;
+    setSocialLinks((prev) => [
+      ...prev,
+      { id: Date.now(), ...newSocial },
+    ]);
+    setNewSocial(null);
+  };
+
+
+  const removeSocial = (id) =>
+    setSocialLinks((prev) => prev.filter((s) => s.id !== id));
+
+
   const removeexperience = (id) =>
     setexperiences((ex) => ex.filter((e) => e.id !== id));
 
@@ -112,6 +131,7 @@ const handleFileChange = (e) => {
     setskills(s.skills || []);
     seteducations(s.education || []);
     setexperiences(s.experience || []);
+    setSocialLinks(s.socialLinks || []);
 
     if (s.cv?.file instanceof File) {
       setFileName(s.cv.file.name);
@@ -139,6 +159,7 @@ const handleFileChange = (e) => {
       cv: true,
       experiences: true,
       educations: true,
+      socialLinks: true,
     });
 
     if (
@@ -150,13 +171,15 @@ const handleFileChange = (e) => {
       skills.length > 0 &&
       data.cv &&
       experiences.length > 0 &&
-      educations.length > 0
+      educations.length > 0 &&
+      socialLinks.length > 0
     ) {
       onFinish({
         ...data,
         skills,
         education: educations,
         experience: experiences,
+        socialLinks,
         cv: data.cv,
       });
     }
@@ -173,6 +196,7 @@ const handleBackClick = () => {
     skills,
     education: educations,
     experience: experiences,
+    socialLinks,
     cv: data.cv,
   });
 };
@@ -439,6 +463,73 @@ const handleBackClick = () => {
         )}
       </div>
 
+       <div className="mt-8 bg-white p-6 rounded-4xl shadow-lg">
+        <div className="flex items-center justify-between mb-3">
+          <Typography className="font-medium">Social Links</Typography>
+          {!newSocial && (
+            <Button
+              size="small"
+              onClick={addSocial}
+              className="!border-2 border-dashed !rounded-4xl"
+            >
+              + Add Link
+            </Button>
+          )}
+        </div>
+
+        {newSocial && (
+          <div className="bg-white mb-4">
+            <TextField
+              label="Label (e.g., GitHub, LinkedIn)"
+              value={newSocial.label}
+              onChange={(e) =>
+                setNewSocial({ ...newSocial, label: e.target.value })
+              }
+              fullWidth
+              className="!mb-3"
+            />
+            <TextField
+              label="URL"
+              value={newSocial.url}
+              onChange={(e) =>
+                setNewSocial({ ...newSocial, url: e.target.value })
+              }
+              fullWidth
+              className="!mb-3"
+            />
+            <div className="flex justify-end gap-2 mt-3">
+              <Button onClick={() => setNewSocial(null)}>Cancel</Button>
+              <Button variant="contained" onClick={saveSocial}>
+                Save
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {socialLinks.map((link) => (
+          <div
+            key={link.id}
+            className="border p-3 rounded bg-white shadow-sm mb-3 flex justify-between items-center"
+          >
+            <div>
+              <Typography className="font-medium">{link.label}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                <a href={link.url} target="_blank" className="text-blue-600 underline">{link.url}</a>
+              </Typography>
+            </div>
+            <IconButton onClick={() => removeSocial(link.id)}>
+              <DeleteIcon fontSize="small" />
+            </IconButton>
+          </div>
+        ))}
+
+        {clicked.socialLinks && socialLinks.length === 0 && (
+          <Typography color="error">
+            At least one social link is required
+          </Typography>
+        )} 
+      </div>
+       
       {/* Upload CV */}
       <div className="mt-8 bg-white p-6 rounded-4xl shadow-lg">
         <div className="flex items-center justify-between mb-3">
