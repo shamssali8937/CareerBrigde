@@ -2,13 +2,15 @@ import Navbar from "../components/Navbar";
 import { Card, CardContent, Typography, Button, Drawer, Chip, colors} from "@mui/material";
 import { useState } from "react";
 import { FaCalendarAlt, FaFileAlt, FaMapMarkerAlt, FaClock, FaMoneyBillWave, FaListUl, FaUserTie} from "react-icons/fa";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { addAppliedJobs, hideJob } from "../Redux/Slice/appliedJobSlice";
 
 function AppliedJobs() {
 
    const [selectedapplication,setseleectedapplication]=useState(null);
    const [opendrawer,setopendrawer]=useState(false);
-   const stateapplications=useSelector((state)=>state.appliedJobs)
+   const stateapplications=useSelector((state)=>state.appliedJobs);
+   const dispatch = useDispatch();
    
    const handleviewdetails=(application)=>{
     setseleectedapplication(application);
@@ -29,7 +31,7 @@ function AppliedJobs() {
               <>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {
-                      stateapplications.applications.map((application,index)=>(
+                      stateapplications.applications.filter(app => !app.ishide).map((application,index)=>(
                         <Card key={index} className="!rounded-2xl shadow-md border border-gray-200 hover:shadow-lg transition">
                          <CardContent>
                            <div className="mb-4 border-b text-gray-600">
@@ -64,6 +66,15 @@ function AppliedJobs() {
                              <div className="flex justify-center">
                              <Button size="small" variant="outlined" onClick={()=>handleviewdetails(application)} className="!mt-4 text-blue-600 border-blue-600 hover:bg-blue-50">
                                View Details
+                             </Button>
+                             <Button size="small" variant="outlined" color="error" className="!mt-4 !ml-4 text-red-600 border-red-600 hover:bg-red-50"
+                               onClick={()=>{
+                                dispatch(hideJob(application.appliedID)); 
+                                setseleectedapplication(null);
+                                setopendrawer(false);
+                                
+                               }}>
+                               Hide
                              </Button>
                              </div>
                          </CardContent>
@@ -167,6 +178,7 @@ function AppliedJobs() {
 };
 
 export default AppliedJobs;
+
 
 
 

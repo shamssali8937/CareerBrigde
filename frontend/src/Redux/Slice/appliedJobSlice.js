@@ -13,9 +13,15 @@ const appliedJobSlice=createSlice({
         resetJobs:(state)=>{
           state.applications=[];
         },
+        hideJob: (state, action) => {
+         const idx = state.applications.findIndex(app => app.appliedID === action.payload);
+         if (idx > -1) {
+           state.applications[idx].ishide = true;
+         }
+       }
     }
 });
 
-export const {addAppliedJobs,resetJobs} =appliedJobSlice.actions;
+export const {addAppliedJobs,resetJobs,hideJob} =appliedJobSlice.actions;
 
 export default appliedJobSlice.reducer;

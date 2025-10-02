@@ -83,6 +83,8 @@ function HomePage() {
               url:statedata.seekerInfo?.cv?.url||null,
             },
             appliedDate: new Date().toISOString(),
+            appliedID: crypto.randomUUID(),
+            ishide:false
           };
         
           dispatch(addAppliedJobs(application));
