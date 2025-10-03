@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Navbar from "../components/Navbar";
+import Navbar from "../../../components/Navbar";
 import { Drawer, Typography ,Modal,Box, TextField} from "@mui/material";
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
@@ -10,15 +10,15 @@ import CardActions from '@mui/material/CardActions';
 import { Accordion, AccordionSummary,AccordionDetails,} from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { FaMapMarkerAlt, FaClock, FaMoneyBillWave, FaCalendarAlt, FaListUl,  FaUserTie, FaBuilding, FaFileUpload } from "react-icons/fa"
-import SeekerForm from "../components/SeekerForm";
+import SeekerForm from "../../../components/SeekerForm";
 import { useDispatch, useSelector } from "react-redux";
-import { setDetails, setSeekerInfo } from "../Redux/Slice/signupSlice";
-import ProfileAvatar from "../components/ProfileAvatar";
-import { addAppliedJobs } from "../Redux/Slice/appliedJobSlice";
+import { setDetails, setSeekerInfo } from "../../../Redux/Slice/signupSlice";
+import ProfileAvatar from "../../../components/ProfileAvatar";
+import { addAppliedJobs } from "../../../Redux/Slice/appliedJobSlice";
 import { FaEdit, FaInfoCircle } from "react-icons/fa";
 import SearchIcon from '@mui/icons-material/Search';
 import InputAdornment from "@mui/material/InputAdornment";
-import CustomizedSnackbars from "../components/CustomizedSnackbars";
+import CustomizedSnackbars from "../../../components/CustomizedSnackbars";
 
 function HomePage() {
 

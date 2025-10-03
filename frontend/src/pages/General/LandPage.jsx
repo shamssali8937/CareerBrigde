@@ -1,6 +1,6 @@
 import { Typography, Button } from "@mui/material";
 import { Link } from "react-router-dom";
-import Layout from "../Layouts/Layout";
+import Layout from "../../Layouts/Layout";
 
 function LandPage() {
   return (

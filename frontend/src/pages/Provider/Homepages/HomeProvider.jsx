@@ -1,4 +1,4 @@
-import Navbar from "../../components/Navbar";
+import Navbar from "../../../components/Navbar";
 import { Card, CardContent, CardMedia, CardActions, CardActionArea, Button, Typography, Modal, Box, TextField, MenuItem, Chip, IconButton, Accordion, AccordionSummary, AccordionDetails, Drawer } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -7,10 +7,10 @@ import { FaEdit, FaInfoCircle } from "react-icons/fa";
 import { FaMapMarkerAlt, FaClock, FaMoneyBillWave, FaCalendarAlt, FaListUl,  FaUserTie, FaBuilding, FaFileUpload } from "react-icons/fa"
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import ProviderForm from "../../components/ProviderForm";
-import ProfileAvatar from "../../components/ProfileAvatar";
-import { setDetails, setProviderInfo } from "../../Redux/Slice/signupSlice";
-import CustomizedSnackbars from "../../components/CustomizedSnackbars"; 
+import ProviderForm from "../../../components/ProviderForm";
+import ProfileAvatar from "../../../components/ProfileAvatar";
+import { setDetails, setProviderInfo } from "../../../Redux/Slice/signupSlice";
+import CustomizedSnackbars from "../../../components/CustomizedSnackbars"; 
 function HomeProvider() {
 
   

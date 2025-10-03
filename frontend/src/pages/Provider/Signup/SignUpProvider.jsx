@@ -1,7 +1,7 @@
-import Layout from "../../Layouts/Layout";
-import ProviderForm from "../../components/ProviderForm";
+import Layout from "../../../Layouts/Layout";
+import ProviderForm from "../../../components/ProviderForm";
 import { useDispatch } from "react-redux";
-import { setProviderInfo } from "../../Redux/Slice/signupSlice";
+import { setProviderInfo } from "../../../Redux/Slice/signupSlice";
 
 function SignUpProvider() {
   const dispatch = useDispatch();

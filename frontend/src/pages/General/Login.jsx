@@ -1,9 +1,9 @@
 import { Button, Typography } from "@mui/material";
-import TextInput from "../components/TextInput";
+import TextInput from "../../components/TextInput";
 import { Link } from "react-router-dom";
-import Layout from "../Layouts/Layout";
+import Layout from "../../Layouts/Layout";
 import { useDispatch,useSelector } from "react-redux";
-import { setEmail } from "../Redux/Slice/signupSlice";
+import { setEmail } from "../../Redux/Slice/signupSlice";
 import { useState } from "react";
 
 function Login() {

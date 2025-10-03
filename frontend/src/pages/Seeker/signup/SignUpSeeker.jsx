@@ -1,7 +1,7 @@
-import Layout from "../../Layouts/Layout";
+import Layout from "../../../Layouts/Layout";
 import { useDispatch, useSelector } from "react-redux";
-import { setDetails, setSeekerInfo } from "../../Redux/Slice/signupSlice";
-import SeekerForm from "../../components/SeekerForm";
+import { setDetails, setSeekerInfo } from "../../../Redux/Slice/signupSlice";
+import SeekerForm from "../../../components/SeekerForm";
 
 function SignUpSeeker() {
   const dispatch = useDispatch();

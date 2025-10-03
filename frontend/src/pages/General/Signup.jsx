@@ -1,11 +1,11 @@
 import { Button, Typography, Radio, RadioGroup, FormControlLabel } from "@mui/material";
-import TextInput from "../components/TextInput";
-import ProfileAvatar from "../components/ProfileAvatar";
+import TextInput from "../../components/TextInput";
+import ProfileAvatar from "../../components/ProfileAvatar";
 import { Link } from "react-router-dom";
-import Layout from "../Layouts/Layout";
+import Layout from "../../Layouts/Layout";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setEmail, setRole } from "../Redux/Slice/signupSlice";
+import { setEmail, setRole } from "../../Redux/Slice/signupSlice";
 
 function Signup() {
 

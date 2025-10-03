@@ -1,9 +1,9 @@
-import Navbar from "../components/Navbar";
+import Navbar from "../../../components/Navbar";
 import { Card, CardContent, Typography, Button, Drawer, Chip, colors} from "@mui/material";
 import { useState } from "react";
 import { FaCalendarAlt, FaFileAlt, FaMapMarkerAlt, FaClock, FaMoneyBillWave, FaListUl, FaUserTie} from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
-import { addAppliedJobs, hideJob } from "../Redux/Slice/appliedJobSlice";
+import { addAppliedJobs, hideJob } from "../../../Redux/Slice/appliedJobSlice";
 
 function AppliedJobs() {
 
