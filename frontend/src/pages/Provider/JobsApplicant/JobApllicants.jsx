@@ -302,7 +302,7 @@ function JobApplicants() {
       }
 
       const handleopenapplicant=(applicant)=>{
-        const updatedJobs = jobs.map((job) =>
+        const updatedjobs = jobs.map((job) =>
           job.id === selectedjob.id
             ? {
                 ...job,
@@ -313,7 +313,9 @@ function JobApplicants() {
             : job
         );
       
-        setjobs(updatedJobs);
+        setjobs(updatedjobs);
+        const updatedselectedjob = updatedjobs.find((job) => job.id === selectedjob.id);
+        setselectedjob(updatedselectedjob);
         setselectedapplicant({ ...applicant, isviewed: true });
         // setselectedapplicant(applicant);
         setopenpopup(false);
@@ -459,7 +461,7 @@ function JobApplicants() {
         </Box>
      </Modal>
 
-     <Drawer anchor="right" open={opendrawer} onClose={()=>setopendrawer(false)}>
+     <Drawer anchor="right" open={opendrawer} onClose={()=>{setopendrawer(false);setopenpopup(true)}}>
         {
           selectedapplicant&&selectedjob&&(
             <>

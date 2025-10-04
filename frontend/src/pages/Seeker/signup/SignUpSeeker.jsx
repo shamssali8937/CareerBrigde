@@ -15,6 +15,7 @@ function SignUpSeeker() {
         city: formData.city,
         address: formData.address,
         about: formData.about,
+        phone: formData.phone,
         skills: formData.skills,
         education: formData.education,
         experience: formData.experience,

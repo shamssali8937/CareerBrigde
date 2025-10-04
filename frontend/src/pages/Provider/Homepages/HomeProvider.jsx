@@ -145,8 +145,14 @@ function HomeProvider() {
       {
         if(editingjob){
           setjobs(jobs.map((j)=>j.title===editingjob.title?{...data,requirements,screeningquestions}:j))
+          setSnackbarMessage("Job Edited successfully!");
+          setSnackbarSeverity("success");
+          setSnackbarOpen(true);
         }else{
           setjobs([...jobs,{...data,requirements,screeningquestions}]);
+          setSnackbarMessage("Job Added successfully!");
+          setSnackbarSeverity("success");
+          setSnackbarOpen(true);
 
         }
         setopenpopup(false);
