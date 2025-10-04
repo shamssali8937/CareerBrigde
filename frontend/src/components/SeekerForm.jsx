@@ -26,7 +26,8 @@ function SeekerForm({
     city: "",
     address: "",
     about: "",
-    phone:""
+    phone:"",
+    country:""
   });
 
   const [newSocial, setNewSocial] = useState(null);
@@ -127,6 +128,7 @@ const handleFileChange = (e) => {
       address: s.address || "",
       about: s.about || "",
       phone : s.phone || " ",
+      country: s.country || " ",
       cv: s.cv || null,   // ✅ restore CV into state
     });
 
@@ -158,6 +160,7 @@ const handleFileChange = (e) => {
       address: true,
       about: true,
       phone:true,
+      country:true,
       skills: true,
       cv: true,
       experiences: true,
@@ -172,6 +175,7 @@ const handleFileChange = (e) => {
       data.address &&
       data.phone &&
       data.about &&
+      data.country &&
       skills.length > 0 &&
       data.cv &&
       experiences.length > 0 &&
@@ -257,6 +261,16 @@ const handleBackClick = () => {
           onChange={handlechange}
           error={clicked.address && !data.address}
           helperText={clicked.address && !data.address ? "Address is required" : ""}
+          className="!w-[80%]"
+        />
+        <TextInput
+          name="country"
+          label="Country"
+          type="text"
+          value={data.country}
+          onChange={handlechange}
+          error={clicked.country && !data.country}
+          helperText={clicked.country && !data.country ? "Country is required" : ""}
           className="!w-[80%]"
         />
         <div className="mt-4 md:col-span-2">
