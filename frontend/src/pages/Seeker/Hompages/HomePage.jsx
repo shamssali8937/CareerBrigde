@@ -453,7 +453,7 @@ function HomePage() {
                  />
                 </div>
                 {
-                  searchword&&(
+                  searchword?(
                     <>
                     <div className="mt-6 mb-6 bg-white rounded-xl shadow-sm border border-gray-200 p-4">
                       <Typography variant="h6" className="text-gray-800 !fontt-sans text-center !mb-3">Search Results</Typography>
@@ -504,6 +504,17 @@ function HomePage() {
                                    >
                                      Details
                                    </Button>
+                                   {
+                                    appliedJobs.some((application)=>application.job.id===job.id)&&(
+                                      <Button
+                                        variant="contained"
+                                        disabled
+                                        className="!ml-4 bg-gray-400 text-white text-xs rounded-md !mt-3"
+                                      >
+                                        Applied
+                                      </Button>
+                                    )
+                                   }
                                  </AccordionDetails>
                                </Accordion>
                                   </>
@@ -521,8 +532,7 @@ function HomePage() {
                        }
                     </div>
                     </>
-                  )
-                }
+                  ):(
                  <div className="space-y-3">
                         {jobs.map((job) => {
 
@@ -567,12 +577,25 @@ function HomePage() {
                                    >
                                      Details
                                    </Button>
+                                   {
+                                    appliedJobs.some((application)=>application.job.id===job.id)&&(
+                                      <Button
+                                        variant="contained"
+                                        disabled
+                                        className="!ml-4 bg-gray-400 text-white text-xs rounded-md !mt-3"
+                                      >
+                                        Applied
+                                      </Button>
+                                    )
+                                   }
                                  </AccordionDetails>
                                </Accordion>
                           )
                              })}
 
                  </div>
+                  )
+                 }
                </div>
            
                <div className="hidden p-2 md:block w-[25%]  top-20 self-start">
