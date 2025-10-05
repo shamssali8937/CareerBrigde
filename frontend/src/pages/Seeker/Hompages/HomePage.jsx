@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Navbar from "../components/Navbar";
+import Navbar from "../../../components/Navbar";
 import { Drawer, Typography ,Modal,Box, TextField} from "@mui/material";
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
@@ -10,10 +10,21 @@ import CardActions from '@mui/material/CardActions';
 import { Accordion, AccordionSummary,AccordionDetails,} from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { FaMapMarkerAlt, FaClock, FaMoneyBillWave, FaCalendarAlt, FaListUl,  FaUserTie, FaBuilding, FaFileUpload } from "react-icons/fa"
-
+import SeekerForm from "../../../components/SeekerForm";
+import { useDispatch, useSelector } from "react-redux";
+import { setDetails, setSeekerInfo } from "../../../Redux/Slice/signupSlice";
+import ProfileAvatar from "../../../components/ProfileAvatar";
+import { addAppliedJobs } from "../../../Redux/Slice/appliedJobSlice";
+import { FaEdit, FaInfoCircle } from "react-icons/fa";
+import SearchIcon from '@mui/icons-material/Search';
+import InputAdornment from "@mui/material/InputAdornment";
+import CustomizedSnackbars from "../../../components/CustomizedSnackbars";
 
 function HomePage() {
 
+     const [opensnackbar,setopensackbar]=useState(false);
+     const [snackbarmessage,setsnackbarmessage]=useState("");
+     const [snackbarseverity,setsnackbarseverity]=useState("success");
      const [expanded, setExpanded] = useState(false);
      const [selectedjob,setselectedjob]=useState(null);
      const [opendrawer,setopendrawer]=useState(false);
@@ -21,6 +32,74 @@ function HomePage() {
      const [filename,setfilename]=useState("");
      const [selectedcompany,setselectedcompany]=useState(null);
      const [opendrawerleft,setopendrawerleft]=useState(false);
+     const [fileurl, setfileurl] = useState(null);
+     const appliedJobs = useSelector((state) => state.appliedJobs.applications);
+     const alreadyapplied=appliedJobs.some((application)=>application.job.id===selectedjob?.id)    
+     const dispatch=useDispatch();
+     const statedata=useSelector((state)=>state.signup);
+     const [searchword,setsearchword]=useState("");
+    //  console.log("Seeker Info:", statedata.seekerInfo);
+
+
+    const handledraweropen=()=>{
+      setopendrawerleft(true);
+    }
+
+     const [imgpath,setimgpath]=useState(statedata.details?.img);
+     const handleupdate=(formdata)=>{
+      dispatch(setDetails({...statedata.details,name:formdata.name,img:imgpath}))
+      dispatch(setSeekerInfo({
+        headline:formdata.headline,
+        city:formdata.city,
+        address:formdata.address,
+        about:formdata.about,
+        skills:formdata.skills,
+        education:formdata.education,
+        experience:formdata.experience,
+        socialLinks: formdata.socialLinks,
+        cv:formdata.cv
+      }));
+      console.log("img ",statedata.details.img);
+      console.log(formdata);
+      // alert("Updated");
+      setsnackbarmessage("Profile Updated Successfully");
+      setsnackbarseverity("success");
+      setopensackbar(true);
+      setopendrawerleft(false)
+     }
+      
+        const handleImageChange = (file) => {
+    const url = URL.createObjectURL(file);
+       setimgpath(url);
+       
+     };
+ 
+      const handleApplySubmit = () => {
+          if (!selectedjob) return;
+          const company = companies.find(c => c.id === selectedjob.companyId);
+          const application = {
+            job:{
+            ...selectedjob,
+            company:company,
+            },  
+            cv: {
+              name:statedata.seekerInfo?.cv?.name || "No CV uploaded",
+              url:statedata.seekerInfo?.cv?.url||null,
+            },
+            appliedDate: new Date().toISOString(),
+            appliedID: crypto.randomUUID(),
+            ishide:false
+          };
+        
+          dispatch(addAppliedJobs(application));
+          console.log(application)
+          setapply(false);
+          setsnackbarmessage("Application Submitted Successfully");
+          setsnackbarseverity("success");
+          setopensackbar(true);
+          setopendrawer(false);
+        };
+
       const handleChange = (panel) => (event, isExpanded) => {
            setExpanded(isExpanded ? panel : false);
         };
@@ -29,8 +108,10 @@ function HomePage() {
           const file = e.target.files[0];
           if (file) {
             setfilename(file.name);
+            setfileurl(URL.createObjectURL(file))
           }
         };
+        
       const  handledetailbtn=(job)=>{
         setselectedjob(job);
         setopendrawer(true);
@@ -54,6 +135,8 @@ function HomePage() {
        const handlecompany=(company)=>{
         setselectedcompany(company);
        }
+
+       
 
        const companies = [
          {
@@ -257,10 +340,16 @@ function HomePage() {
           },
         ];
 
+        const searchedjobs=jobs.filter((job)=>{
+          const company=companies.find((c)=>c.id===job.companyId);
+          return(
+            job.title.toLowerCase().includes(searchword.toLowerCase())||job.location.toLowerCase().includes(searchword.toLowerCase())||(company&&company.name.toLowerCase().includes(searchword.toLowerCase()))
+          );
+        })
 
     return(
            <>
-           <Navbar/>
+           <Navbar onProfileClick={()=>setopendrawerleft(true)}/>
             <div className="flex justify-center bg-gray-100 font-sans antialiased min-h-screen pt-14">
              <div className="flex flex-col md:flex-row w-full mt-6 md:w-[85%] lg:w-[90%] gap-4 md:gap-6 px-2 md:px-6 py-4">
                <div className="w-full md:w-[25%] md:sticky md:top-20 self-start">
@@ -273,18 +362,37 @@ function HomePage() {
                      sx={{height:80}}
                    />
                    <CardContent>
-                     <Typography variant="h5" className="font-sans text-gray-900 text-sm font-semibold">
-                       Shams Ali
-                     </Typography>
-                     <Typography variant="body2" className="text-gray-600">
-                       2022-2025
-                       <br />
-                       Manager at shamspvtltd.
-                    </Typography>
+                    {
+                      statedata?.details?.name?(
+                        <>
+                        <Typography variant="h5" className="font-sans text-gray-900 text-sm font-semibold">
+                       {statedata.details.name}
+                        </Typography>
+                       <Typography variant="body1" className="!mt-2 !mb-2 text-gray-600">
+                          {statedata.seekerInfo.experience[0].title} - {statedata.seekerInfo.experience[0].company}
+                       </Typography>
+                        <Typography variant="body1" className=" text-gray-600">
+                          {statedata.seekerInfo.experience[0].description}
+                       </Typography>
+                        </>
+                      ):(
+                        <>
+                       <Typography variant="h5" className="font-sans text-gray-900 text-sm font-semibold">
+                       Shams ALi Mehdi
+                        </Typography>
+                       <Typography variant="body1" className="!mt-2 !mb-2 text-gray-600">
+                         2022 -2026
+                         <br />
+                         Manager At Evergreen PvLtd. 
+                       </Typography>
+                        </>
+                      )
+                    }
+                       
                    </CardContent>
                  </CardActionArea>
                  <CardActions>
-                   <Button size="small" onClick={handleeditbtn} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg">
+                   <Button size="small" startIcon={<FaEdit/>} onClick={handleeditbtn} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg">
                      Edit
                    </Button>
                  </CardActions>
@@ -293,31 +401,144 @@ function HomePage() {
                   <CardActionArea>
                     
                     <CardContent>
-                      <Typography variant="h6" className="text-gray-900 text-sm font-semibold">
+                      {
+                        statedata?.details?.name?(
+                          <>
+                        <Typography variant="h6" className="text-gray-900 text-sm font-semibold">
+                        {statedata.seekerInfo.headline}
+                      </Typography>
+                      <Typography variant="h6" className="text-gray-600 text-xs">
+                        {statedata.seekerInfo.education[0].degree}
+                      </Typography>
+                      <Typography variant="h6" className="text-gray-600 text-xs">
+                        {statedata.seekerInfo.education[0].year}
+                      </Typography>
+                       <Typography variant="h6" className="text-gray-600 text-xs">
+                        {statedata.seekerInfo.education[0].description}
+                      </Typography>
+                          </>
+                        ):(
+                          <>
+                        <Typography variant="h6" className="text-gray-900 text-sm font-semibold">
                         Headline
                       </Typography>
-                      <Typography className="text-gray-600 text-xs">
-                        Bachelors in InformationTechnology
+                      <Typography variant="h6" className="text-gray-600 text-xs">
+                        Currently studying
                       </Typography>
+                          </>
+                        )
+                      }
+                      
                     </CardContent>
                   </CardActionArea>
                   <CardActions>
-                    <Button
-                      size="small"
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg"
-                    >
-                      Edit Profile
+                    <Button size="small" onClick={handleeditbtn} startIcon={<FaEdit/>} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg">
+                     Edit
                     </Button>
                   </CardActions>
                 </Card>
                </div>
            
                <div className="flex-1">
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4 sm:sticky">
-                 <Typography variant="h5" className="text-center text-gray-900 !font-sans text-base">Jobs Feed</Typography>
+                <div className="flex justify-between bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4 sm:sticky">
+                 <Typography variant="h5" className="text-left text-gray-900 !font-sans text-base">Jobs Feed</Typography>
+                 <TextField placeholder="Search by job title,company,o ot location" variant="outlined" size="small" value={searchword} onChange={(e)=>setsearchword(e.target.value)} className="w-[60%]"
+                  InputProps={{
+                    startAdornment:(
+                      <InputAdornment position="start">
+                      <SearchIcon/>
+                      </InputAdornment>
+                    )
+                  }}
+                 />
                 </div>
+                {
+                  searchword?(
+                    <>
+                    <div className="mt-6 mb-6 bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+                      <Typography variant="h6" className="text-gray-800 !fontt-sans text-center !mb-3">Search Results</Typography>
+                       {
+                        searchedjobs.length>0?(
+                          <>
+                           <div className="space-y-3">
+                            {
+                              searchedjobs.map((job)=>{
+                                const company=companies.find((c)=>c.id===job.companyId);
+                                return(
+                                  <>
+                                    <Accordion
+                                 key={job.id}
+                                 expanded={expanded === job.id}
+                                 onChange={handleChange(job.id)}
+                                 sx={{
+                                   borderRadius: "12px",
+                                   boxShadow: "none",
+                                   border: "1px solid #e5e7eb",
+                                   "&:before": { display: "none" },
+                                 }}
+                               >
+                                 <AccordionSummary
+                                   expandIcon={<ExpandMoreIcon className="text-blue-600" />}
+                                   className="hover:bg-gray-50 px-3"
+                                 >
+                                  <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between">
+                                   <Typography className="flex-1 text-sm font-semibold text-gray-800">
+                                     {job.title}
+                                   </Typography>
+                                   <div className="flex flex-col mr-2 sm:flex-row sm:space-x-4 text-xs text-gray-500" >
+                                    <span>{company?company.name:"Unkown Company"}</span>
+                                    <span>{job.location}</span>
+                                    <span>Apply by:{job.lastDate}</span>
+                                   </div>
+                                  </div>
+                                 </AccordionSummary>
+                                 <AccordionDetails className="px-3 pb-3">
+                                   <Typography className="text-sm text-gray-700 mb-2">
+                                     {job.description}
+                                   </Typography>
+                                   <Button
+                                     variant="contained"
+                                     startIcon={<FaInfoCircle/>}
+                                     onClick={()=>handledetailbtn(job)}
+                                     className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
+                                   >
+                                     Details
+                                   </Button>
+                                   {
+                                    appliedJobs.some((application)=>application.job.id===job.id)&&(
+                                      <Button
+                                        variant="contained"
+                                        disabled
+                                        className="!ml-4 bg-gray-400 text-white text-xs rounded-md !mt-3"
+                                      >
+                                        Applied
+                                      </Button>
+                                    )
+                                   }
+                                 </AccordionDetails>
+                               </Accordion>
+                                  </>
+                                ) 
+                              })
+                            }
+
+                           </div>
+                          </>
+                        ):(
+                          <>
+                          <Typography className="text-sm text-gray-500">No jobs or company found</Typography>
+                          </>
+                        )
+                       }
+                    </div>
+                    </>
+                  ):(
                  <div className="space-y-3">
-                        {jobs.map((job) => (
+                        {jobs.map((job) => {
+
+                          const company=companies.find((c)=>c.id===job.companyId)
+                          return(
+
                                <Accordion
                                  key={job.id}
                                  expanded={expanded === job.id}
@@ -338,7 +559,7 @@ function HomePage() {
                                      {job.title}
                                    </Typography>
                                    <div className="flex flex-col mr-2 sm:flex-row sm:space-x-4 text-xs text-gray-500" >
-                                    <span>{job.salary}/-</span>
+                                    <span>{company?company.name:"Unkown Company"}</span>
                                     <span>{job.location}</span>
                                     <span>Apply by:{job.lastDate}</span>
                                    </div>
@@ -350,16 +571,31 @@ function HomePage() {
                                    </Typography>
                                    <Button
                                      variant="contained"
+                                     startIcon={<FaInfoCircle/>}
                                      onClick={()=>handledetailbtn(job)}
                                      className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
                                    >
                                      Details
                                    </Button>
+                                   {
+                                    appliedJobs.some((application)=>application.job.id===job.id)&&(
+                                      <Button
+                                        variant="contained"
+                                        disabled
+                                        className="!ml-4 bg-gray-400 text-white text-xs rounded-md !mt-3"
+                                      >
+                                        Applied
+                                      </Button>
+                                    )
+                                   }
                                  </AccordionDetails>
                                </Accordion>
-                             ))}
+                          )
+                             })}
 
                  </div>
+                  )
+                 }
                </div>
            
                <div className="hidden p-2 md:block w-[25%]  top-20 self-start">
@@ -389,7 +625,7 @@ function HomePage() {
             <Drawer anchor="right" open={opendrawer} onClose={()=>setopendrawer(false)}>
               {
                 selectedjob&&(
-                  <div className="w-[400px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
+                  <div className="w-[310px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
                     <div className="p-6 border-b border-gray-200">
                    <Typography variant="h6" className="!font-sans !mb-3">{selectedjob.title}</Typography>
                    {
@@ -452,13 +688,24 @@ function HomePage() {
                     </div>
                     </div>
                     <div className="p-6 border-t border-gray-200">
-                    <Button
-                      variant="contained"
-                      onClick={handleapply}
-                      className="bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md w-full"
-                    >
-                      Easy Apply
-                    </Button>
+                      {alreadyapplied ? (
+                          <Button
+                            variant="contained"
+                            disabled
+                            className="bg-gray-400 text-white text-sm rounded-md w-full"
+                          >
+                            Applied
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="contained"
+                            onClick={handleapply}
+                            className="bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md w-full"
+                          >
+                            Easy Apply
+                          </Button>
+                        )}
+                          
                     </div>
                   
                   </div>
@@ -468,14 +715,15 @@ function HomePage() {
             <Modal open={apply} onClose={()=>setapply(false)}>
                  <Box className="absolute top-1/2 left-1/2 w-[90%] max-w-md -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-xl shadow-lg space-y-4">
                      <Typography variant="h6" className="!mb-2 font-bold !font-sans text-gray-800 text-center">Apply for {selectedjob?.title}</Typography> 
-                     <TextField label="Full Name" variant="outlined" fullWidth size="small" className="!mb-2"/>
-                     <TextField label="Email" variant="outlined" fullWidth size="small" className="!mb-2"/>
+                     <TextField label="Full Name" name="name" value={statedata.details?.name} variant="outlined" fullWidth size="small" className="!mb-2"/>
+                     <TextField label="Email" name="email" value={statedata?.email} variant="outlined" fullWidth size="small" className="!mb-2"/>
                      <div className="flex items-center gap-2 border p-2 rounded-md cursor-pointer hover:bg-gray-50">
                       <FaFileUpload className="text-blue-600"/>
-                      <label className="text-sm text-gray-600">{filename?filename:"Upload CV"}<input type="file" onClick={handlefile}  className="cursor-pointer"/></label>
+                       <a href={statedata.seekerInfo?.cv?.url||"#"} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{statedata.seekerInfo?.cv?.name||"your profile has no cv"}</a>
                      </div>
                      <Button
                        variant="contained"
+                       onClick={handleApplySubmit}
                        className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg"
                      >
                        Submit Application
@@ -513,15 +761,20 @@ function HomePage() {
             </Modal>
 
             <Drawer anchor="left" open={opendrawerleft} onClose={()=>setopendrawerleft(false)}>
-               <div className="w-[400px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
-                  <Typography variant="h6">Edit Profile</Typography>
+               <div className="flex-1 m-5 p-4 w-[310px] sm:w-[500px]  bg-[#faf4ff] flex flex-col shadow-lg">
+                <div className="flex flex-col items-center p-6 m-8 border-b border-gray-400">
+                  
+                      <ProfileAvatar file={imgpath||statedata.details?.img} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
+                    
+                  <Typography variant="h6" className="!font-sans text-center">Edit Profile</Typography>
+                </div>
+                    <SeekerForm initialData={{s:statedata.seekerInfo,d:statedata.details}} onFinish={handleupdate} finishButtonPath={"/Homepage"} finishButtonLabel="Update"/>
                 </div>
             </Drawer>
+            <CustomizedSnackbars open={opensnackbar} message={snackbarmessage} severity={snackbarseverity} onClose={()=>setopensackbar(false)}/>
            </>
     );
 
 }
 
 export default HomePage;
-
-

@@ -8,10 +8,10 @@ import TextInput from "./TextInput";
 function SeekerForm({
   initialData,
   onFinish,
-  backButtonPath, // optional path for Back button
+  backButtonPath,
   backButtonLabel = "Back",
-  finishButtonPath, // optional path for Finish button
-  finishButtonLabel = "Finish", // default label if not passed
+  finishButtonPath,
+  finishButtonLabel = "Finish",
 }) {
   const [skillinput, setskillinput] = useState("");
   const [newexperience, setnewexperience] = useState(null);
@@ -20,16 +20,22 @@ function SeekerForm({
   const [experiences, setexperiences] = useState([]);
   const [educations, seteducations] = useState([]);
   const [fileName, setFileName] = useState("");
-
   const [data, setdata] = useState({
     name: "",
     headline: "",
     city: "",
     address: "",
     about: "",
+    phone:"",
+    country:""
   });
 
-  //form handlers
+  const [newSocial, setNewSocial] = useState(null);
+  const [socialLinks, setSocialLinks] = useState([]);
+  // track clicks for validation
+  const [clicked, setClicked] = useState({});
+
+  // form handlers
   const handlechange = (e) => {
     const { name, value } = e.target;
     setdata((prev) => ({
@@ -58,6 +64,23 @@ function SeekerForm({
     ]);
     setnewexperience(null);
   };
+  const addSocial = () => {
+    setNewSocial({ label: "", url: "" });
+  };
+  const saveSocial = () => {
+    if (!newSocial.label.trim() || !newSocial.url.trim()) return;
+    setSocialLinks((prev) => [
+      ...prev,
+      { id: Date.now(), ...newSocial },
+    ]);
+    setNewSocial(null);
+  };
+
+
+  const removeSocial = (id) =>
+    setSocialLinks((prev) => prev.filter((s) => s.id !== id));
+
+
   const removeexperience = (id) =>
     setexperiences((ex) => ex.filter((e) => e.id !== id));
 
@@ -80,42 +103,111 @@ function SeekerForm({
   const removeeducation = (id) =>
     seteducations((ed) => ed.filter((e) => e.id !== id));
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setFileName(file.name);
-      setdata((prev) => ({ ...prev, cv: file.name }));
-    }
-  };
-
-  // ----- load initial values -----
+const handleFileChange = (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    setFileName(file.name);
+    setdata((prev) => ({
+      ...prev,
+      cv: {
+        file,   // original File object
+        name: file.name, 
+        url: URL.createObjectURL(file), // preview/download link
+      },
+    }));
+  }
+};
+  // load initial values
   useEffect(() => {
-    if (initialData) {
-      const { s = {}, d = {} } = initialData;
-      setdata({
-        name: d.name || "",
-        headline: s.headline || "",
-        city: s.city || "",
-        address: s.address || "",
-        about: s.about || "",
-      });
-      setskills(s.skills || []);
-      seteducations(s.education || []);
-      setexperiences(s.experience || []);
-      setFileName(s.cv ? s.cv.split("/").pop() : "");
-    }
-  }, [initialData]);
-
-  // finish 
-  const handleFinishClick = () => {
-    onFinish({
-      ...data,
-      skills,
-      education: educations,
-      experience: experiences,
-      cv: fileName,
+  if (initialData) {
+    const { s = {}, d = {} } = initialData;
+    setdata({
+      name: d.name || "",
+      headline: s.headline || "",
+      city: s.city || "",
+      address: s.address || "",
+      about: s.about || "",
+      phone : s.phone || " ",
+      country: s.country || " ",
+      cv: s.cv || null,   // ✅ restore CV into state
     });
+
+    setskills(s.skills || []);
+    seteducations(s.education || []);
+    setexperiences(s.experience || []);
+    setSocialLinks(s.socialLinks || []);
+
+    if (s.cv?.file instanceof File) {
+      setFileName(s.cv.file.name);
+    } else if (s.cv?.name) {
+      setFileName(s.cv.name);
+    } else if (typeof s.cv === "string" && s.cv.length > 0) {
+      setFileName(s.cv.split("/").pop());
+    } else {
+      setFileName("");
+    }
+  }
+}, [initialData]);
+
+
+  // finish click
+  const handleFinishClick = (e) => {
+    
+    setClicked({
+      name: true,
+      headline: true,
+      city: true,
+      address: true,
+      about: true,
+      phone:true,
+      country:true,
+      skills: true,
+      cv: true,
+      experiences: true,
+      educations: true,
+      socialLinks: true,
+    });
+
+    if (
+      data.name &&
+      data.headline &&
+      data.city &&
+      data.address &&
+      data.phone &&
+      data.about &&
+      data.country &&
+      skills.length > 0 &&
+      data.cv &&
+      experiences.length > 0 &&
+      educations.length > 0 &&
+      socialLinks.length > 0
+    ) {
+      onFinish({
+        ...data,
+        skills,
+        education: educations,
+        experience: experiences,
+        socialLinks,
+        cv: data.cv,
+      });
+    }
+    else
+    {
+      e.preventDefault();
+      return;
+    }
   };
+    
+const handleBackClick = () => {
+  onFinish({
+    ...data,
+    skills,
+    education: educations,
+    experience: experiences,
+    socialLinks,
+    cv: data.cv,
+  });
+};
 
   return (
     <form className="flex flex-col flex-grow">
@@ -127,6 +219,8 @@ function SeekerForm({
           type="text"
           value={data.name}
           onChange={handlechange}
+          error={clicked.name && !data.name}
+          helperText={clicked.name && !data.name ? "Name is required" : ""}
           className="!w-[80%]"
         />
         <TextInput
@@ -135,6 +229,18 @@ function SeekerForm({
           type="text"
           value={data.headline}
           onChange={handlechange}
+          error={clicked.headline && !data.headline}
+          helperText={clicked.headline && !data.headline ? "Headline is required" : ""}
+          className="!w-[80%]"
+        />
+        <TextInput
+          name="phone"
+          label="Phone"
+          type="text"
+          value={data.phone}
+          onChange={handlechange}
+          error={clicked.phone && !data.phone}
+          helperText={clicked.phone && !data.phone ? "Contact is required" : ""}
           className="!w-[80%]"
         />
         <TextInput
@@ -143,6 +249,8 @@ function SeekerForm({
           type="text"
           value={data.city}
           onChange={handlechange}
+          error={clicked.city && !data.city}
+          helperText={clicked.city && !data.city ? "City is required" : ""}
           className="!w-[80%]"
         />
         <TextInput
@@ -151,6 +259,18 @@ function SeekerForm({
           type="text"
           value={data.address}
           onChange={handlechange}
+          error={clicked.address && !data.address}
+          helperText={clicked.address && !data.address ? "Address is required" : ""}
+          className="!w-[80%]"
+        />
+        <TextInput
+          name="country"
+          label="Country"
+          type="text"
+          value={data.country}
+          onChange={handlechange}
+          error={clicked.country && !data.country}
+          helperText={clicked.country && !data.country ? "Country is required" : ""}
           className="!w-[80%]"
         />
         <div className="mt-4 md:col-span-2">
@@ -163,6 +283,8 @@ function SeekerForm({
             onChange={handlechange}
             placeholder="Write details about yourself"
             fullWidth
+            error={clicked.about && !data.about}
+            helperText={clicked.about && !data.about ? "About is required" : ""}
           />
         </div>
       </div>
@@ -194,6 +316,9 @@ function SeekerForm({
             <Chip key={s} label={s} onDelete={() => removeskill(s)} />
           ))}
         </div>
+        {clicked.skills && skills.length === 0 && (
+          <Typography color="error">At least one skill is required</Typography>
+        )}
       </div>
 
       {/* Experience */}
@@ -270,6 +395,9 @@ function SeekerForm({
             </div>
           </div>
         ))}
+        {clicked.experiences && experiences.length === 0 && (
+          <Typography color="error">At least one experience is required</Typography>
+        )}
       </div>
 
       {/* Education */}
@@ -358,8 +486,78 @@ function SeekerForm({
             </div>
           </div>
         ))}
+        {clicked.educations && educations.length === 0 && (
+          <Typography color="error">At least one education is required</Typography>
+        )}
       </div>
 
+       <div className="mt-8 bg-white p-6 rounded-4xl shadow-lg">
+        <div className="flex items-center justify-between mb-3">
+          <Typography className="font-medium">Social Links</Typography>
+          {!newSocial && (
+            <Button
+              size="small"
+              onClick={addSocial}
+              className="!border-2 border-dashed !rounded-4xl"
+            >
+              + Add Link
+            </Button>
+          )}
+        </div>
+
+        {newSocial && (
+          <div className="bg-white mb-4">
+            <TextField
+              label="Label (e.g., GitHub, LinkedIn)"
+              value={newSocial.label}
+              onChange={(e) =>
+                setNewSocial({ ...newSocial, label: e.target.value })
+              }
+              fullWidth
+              className="!mb-3"
+            />
+            <TextField
+              label="URL"
+              value={newSocial.url}
+              onChange={(e) =>
+                setNewSocial({ ...newSocial, url: e.target.value })
+              }
+              fullWidth
+              className="!mb-3"
+            />
+            <div className="flex justify-end gap-2 mt-3">
+              <Button onClick={() => setNewSocial(null)}>Cancel</Button>
+              <Button variant="contained" onClick={saveSocial}>
+                Save
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {socialLinks.map((link) => (
+          <div
+            key={link.id}
+            className="border p-3 rounded bg-white shadow-sm mb-3 flex justify-between items-center"
+          >
+            <div>
+              <Typography className="font-medium">{link.label}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                <a href={link.url} target="_blank" className="text-blue-600 underline">{link.url}</a>
+              </Typography>
+            </div>
+            <IconButton onClick={() => removeSocial(link.id)}>
+              <DeleteIcon fontSize="small" />
+            </IconButton>
+          </div>
+        ))}
+
+        {clicked.socialLinks && socialLinks.length === 0 && (
+          <Typography color="error">
+            At least one social link is required
+          </Typography>
+        )} 
+      </div>
+       
       {/* Upload CV */}
       <div className="mt-8 bg-white p-6 rounded-4xl shadow-lg">
         <div className="flex items-center justify-between mb-3">
@@ -387,6 +585,9 @@ function SeekerForm({
             Selected file: {fileName}
           </Typography>
         )}
+        {clicked.cv && !data.cv && (
+          <Typography color="error">CV is required</Typography>
+        )}
       </div>
 
       {/* Buttons */}
@@ -396,7 +597,7 @@ function SeekerForm({
             variant="contained"
             component={Link}
             to={backButtonPath}
-            onClick={handleFinishClick}
+            onClick={handleBackClick}
             className="!mr-6 !bg-[#956fe2] normal-case text-white"
           >
             {backButtonLabel}
@@ -428,3 +629,4 @@ function SeekerForm({
 }
 
 export default SeekerForm;
+
