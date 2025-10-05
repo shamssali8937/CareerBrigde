@@ -1,8 +1,9 @@
 import Navbar from "../../../components/Navbar";
-import { Card, CardContent, Typography, Button, Drawer, Modal, Box, IconButton, Chip, Menu, MenuItem, TextField } from "@mui/material";
+import { Card, CardContent, Typography, Button, Drawer, Modal, Box, IconButton, Chip, Menu, MenuItem, TextField,InputAdornment, Select, FormControl, InputLabel, } from "@mui/material";
 import { useState } from "react";
-import {  FaMapMarkerAlt, FaMoneyBillWave, FaUserTie, FaCalendarAlt, FaFileAlt, FaQuestionCircle, FaBriefcase, FaGraduationCap, FaTasks, FaTools } from "react-icons/fa";
+import {  FaMapMarkerAlt, FaMoneyBillWave, FaUserTie, FaCalendarAlt, FaFileAlt, FaQuestionCircle, FaBriefcase, FaGraduationCap, FaTasks, FaTools, FaSearch } from "react-icons/fa";
 import CloseIcon from "@mui/icons-material/Close";
+import SearchIcon from '@mui/icons-material/Search';
 function JobApplicants() {
   
       const [openpopup,setopenpopup]=useState(false);
@@ -13,6 +14,9 @@ function JobApplicants() {
       const [mailpopup,setmailpopup]=useState(false);
       const [mailmessage,setmailmessage]=useState("");
       const statuses=["Pending","Hired","Shortlisted","Rejected"];
+      const [searchterm,setsearchterm]=useState("");
+      const [filterstatus,setfilterstatus]=useState("All");
+      const [filterview,setfilterview]=useState("All");
       
        
   const [jobs, setjobs] = useState([
@@ -298,7 +302,10 @@ function JobApplicants() {
 
       const handleviewapplicants=(job)=>{
         setselectedjob(job);
+        setfilterstatus("All");
+        setfilterview("All");
         setopenpopup(true);
+
       }
 
       const handleopenapplicant=(applicant)=>{
@@ -369,6 +376,14 @@ function JobApplicants() {
           setmailpopup(false);
         }
 
+        const filterdapplicants=selectedjob?.applicants?.filter((applicant)=>{
+          const term=searchterm.toLowerCase();
+          const matchsearch=applicant.name.toLowerCase().includes(term)||applicant.headline.toLowerCase().includes(term)||applicant.skills?.some((skill)=>skill.toLowerCase().includes(term));
+          const matchstatus=filterstatus==="All"||applicant.status===filterstatus;
+          const matchview=filterview==="All"?true:filterview==="Viewed"?applicant.isviewed:!applicant.isviewed;
+          return matchsearch&&matchstatus&&matchview;
+        })||[];
+
   
   return (
     <>
@@ -422,10 +437,47 @@ function JobApplicants() {
                 <CloseIcon/>
               </IconButton>
            </div>
+           <div className="p-2 flex gap-3 mb-3 mr-2">
+             <TextField placeholder="Serach Applicants Name, Headline, etc" variant="outlined" size="small" fullWidth value={searchterm} onChange={(e)=>setsearchterm(e.target.value)}
+              slotProps={{
+                input:{
+                  startAdornment:(
+                      <InputAdornment position="start">
+                        {/* <FaSearch className="text-gray-500"/> */}
+                        <SearchIcon/>
+                      </InputAdornment>
+                  )
+                }
+              }}
+              />
+              <FormControl size="small" sx={{minWidth:120}}>
+                 <InputLabel>Status</InputLabel>    
+                 <Select value={filterstatus} label="Status" onChange={(e)=>setfilterstatus(e.target.value)}>
+                    <MenuItem value="All">All</MenuItem>
+                    {
+                      statuses.map((s)=>(
+                        <MenuItem key={s} value={s}>{s}</MenuItem>
+                      ))
+                    }
+                 </Select>
+              </FormControl>
+               <FormControl size="small" sx={{ minWidth: 120 }}>
+              <InputLabel>Viewed</InputLabel>
+              <Select
+                value={filterview}
+                label="Viewed"
+                onChange={(e) => setfilterview(e.target.value)}
+              >
+                <MenuItem value="All">All</MenuItem>
+                <MenuItem value="Viewed">Viewed</MenuItem>
+                <MenuItem value="Not Viewed">Not Viewed</MenuItem>
+              </Select>
+            </FormControl>
+           </div>
            <div className="p-2 overflow-y-auto flex-1">
              {
-              selectedjob?.applicants.length>0?(
-                selectedjob.applicants.map((applicant)=>(
+              filterdapplicants.length>0?(
+                filterdapplicants.map((applicant)=>(
                   <>
                   <div key={applicant.id} onClick={()=>handleopenapplicant(applicant)} className="p-3 border rounded-lg mb-3 hover:shadow cursor-pointer transition flex items-center gap-4">
                      
