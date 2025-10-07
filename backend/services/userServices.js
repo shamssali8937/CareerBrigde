@@ -5,16 +5,16 @@ const createUser= async(data)=>{
     return await user.save();
 }
 
-const updateUser=async(id,data)=>{
-    return await User.findByIdAndUpdate(id,data,{new:true}); 
+const updateUser=async(userId,data)=>{
+    // return await User.findByIdAndUpdate(userId,data,{new:true}); 
 
-    // const user=await User.findById(id);
-    // if(!user){
-    //     throw new Error("user not found");
-    // }
+    const user=await User.findOne({ userId: userId });
+    if(!user){
+        throw new Error("user not found");
+    }
 
-    // Object.assign(user,data);
-    //  return   await user.save();
+    Object.assign(user,data);
+     return   await user.save();
 
 }
 
