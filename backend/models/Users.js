@@ -13,6 +13,20 @@ const users=new Schema({
     },
     email:{
         type:String,
+        required:true,
+        unique:true
+    },
+    photo:{
+        type:String,
+        required:true
+    },
+    role:{
+        type:String,
+        enum:["jobseeker","jobprovider"],
+        required:true
+    },
+    password:{
+        type:String,
         required:true
     }
 },{timestamps:true})
