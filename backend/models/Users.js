@@ -1,5 +1,6 @@
 const mongoose=require("mongoose");
 const autoincrement=require("mongoose-sequence")(mongoose);
+const bcrypt=require("bcryptjs");
 
 const Schema=mongoose.Schema
 
@@ -30,6 +31,15 @@ const users=new Schema({
         required:true
     }
 },{timestamps:true})
+
+users.pre("save", async function (next){
+    if(!this.isModified("password")){
+        return next();
+    }
+    const salt=await bcrypt.genSalt(10);
+    this.password=await bcrypt.hash(this.password,salt);
+    return next();
+})
 
 users.plugin(autoincrement,{inc_field:"userId"});
 

@@ -1,9 +1,10 @@
 const userServices=require("../services/userServices");
-
+const jwt=require("jsonwebtoken");
 const createUser=async(req,res)=>{
     try{
         const user=await userServices.createUser(req.body);
-        res.status(200).json(user);
+        const token=jwt.sign({id:user.userId},process.env.SECRET,{expiresIn:"1h"});
+        res.status(200).json({user:user,token:token});
     }
     catch(error){
           res.status(400).json({message:error.message})
