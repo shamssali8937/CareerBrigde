@@ -1,9 +1,13 @@
 const userServices=require("../services/userServices");
 const jwt=require("jsonwebtoken");
+
+const createToken=(user)=>{
+     return jwt.sign({id:user.userId},process.env.SECRET,{expiresIn:"2m"});
+}
 const createUser=async(req,res)=>{
     try{
         const user=await userServices.createUser(req.body);
-        const token=jwt.sign({id:user.userId},process.env.SECRET,{expiresIn:"1h"});
+        const token=createToken(user);
         res.status(200).json({user:user,token:token});
     }
     catch(error){
@@ -27,6 +31,18 @@ const updateUser=async(req,res)=>{
     }
 }
 
+const login=async(req,res)=>{
+    try{
+         const {email,password}=req.body;
+         const user=await userServices.login(email,password);
+          const token=createToken(user);
+         res.status(200).json({user:user,token:token});
+    }
+    catch(error){
+          res.status(400).json({message:error.message})
+    }
+}
+
 const Addseeker=async (req,res)=>{
     try{
         const seeker=await userServices.Addseeker(req.body);
@@ -37,4 +53,4 @@ const Addseeker=async (req,res)=>{
     }
 }
 
-module.exports={createUser,updateUser,Addseeker};
+module.exports={createUser,updateUser,Addseeker,login};
