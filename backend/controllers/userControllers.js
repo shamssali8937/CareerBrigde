@@ -6,9 +6,8 @@ const createToken=(user)=>{
 }
 const createUser=async(req,res)=>{
     try{
-        const user=await userServices.createUser(req.body);
-        const token=createToken(user);
-        res.status(200).json({user:user,token:token});
+        const user=await userServices.createUser(req.body);    
+        res.status(200).json(user);
     }
     catch(error){
           res.status(400).json({message:error.message})

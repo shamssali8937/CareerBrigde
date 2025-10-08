@@ -37,7 +37,8 @@ const job=new Schema({
      screeningQuestions:[String],
      postDate:{
         type:Date,
-        required:true
+        required:true,
+        default:Date.now()
      },
     lastDate:{
         type:Date,

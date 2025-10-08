@@ -1,0 +1,41 @@
+const mongoose=require("mongoose");
+
+const autoincrement=require("mongoose-sequence")(mongoose);
+
+const Schema=mongoose.Schema;
+
+const applyjob=new Schema({
+     apId:{
+        type:Number
+     },
+     seekerId:{
+        type:Number,
+        required:true,
+        ref:"Seeker"
+     },
+     jobId:{
+        type:Number,
+        required:true,
+        ref:"Jobs"
+     },
+     applyDate:{
+        type:Date,
+        required:true,
+        default:Date.now()
+     },
+     screeningAnswers:[String],
+     status:{
+       type: String, 
+       enum: ["Pending", "Accepted", "Rejected"], 
+       default: "Pending"
+     },
+     isViewed:{
+         type: Boolean,
+         default: false 
+     }
+     
+},{timestamps:true});
+applyjob.plugin(autoincrement,{inc_field:"apId"});
+
+
+module.exports=mongoose.model("ApplyJob",applyjob);
