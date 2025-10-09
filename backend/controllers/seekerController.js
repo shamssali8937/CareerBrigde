@@ -1,8 +1,8 @@
-const userServices=require("../services/userServices");
+const seekerServices=require("../services/seekerServices")
 
 const Addseeker=async (req,res)=>{
     try{
-        const seeker=await userServices.Addseeker(req.body);
+        const seeker=await seekerServices.Addseeker(req.body);
           res.status(200).json(seeker);
     } 
     catch(error){
