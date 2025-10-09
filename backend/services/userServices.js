@@ -1,7 +1,13 @@
 const User=require("../models/Users")
 const Seeker=require("../models/Seeker")
 const bcrypt=require("bcryptjs")
+
 const createUser= async(data)=>{
+    const isexisted=await User.findOne({name:data.name,email:data.email});
+    if(isexisted)
+    {
+        throw new Error("Email or name is already registerd");
+    }
     const user= new User(data);
     return await user.save();
 }
@@ -31,9 +37,24 @@ const updateUser=async(userId,data)=>{
 
 }
 
+const deleteUser=async(id)=>{
+     const user=await User.findOne({ userId: id });
+     if(!user){
+        throw new Error("user not exist");
+     }
+     await user.deleteOne();
+     return {user:user,message:"user deleted succesfuly"};
+}
+
+
 const Addseeker=async (data)=>{
+    const isexisted=await Seeker.findOne({userId:data.userId});
+    if(isexisted)
+    {
+        throw new Error("Same profile is already registerd with same userid");
+    }
     const seeker=new Seeker(data);
     return await seeker.save();
 }
 
-module.exports = {createUser,updateUser, Addseeker, login};
+module.exports = {createUser,updateUser, Addseeker, login, deleteUser};

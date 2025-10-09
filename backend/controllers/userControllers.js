@@ -2,15 +2,21 @@ const userServices=require("../services/userServices");
 const jwt=require("jsonwebtoken");
 
 const createToken=(user)=>{
-     return jwt.sign({id:user.userId,role:user.role},process.env.SECRET,{expiresIn:"2m"});
+     return jwt.sign({id:user.userId,role:user.role},process.env.SECRET,{expiresIn:"3m"});
 }
+
+
 const createUser=async(req,res)=>{
     try{
         const user=await userServices.createUser(req.body);    
         res.status(200).json(user);
     }
     catch(error){
-          res.status(400).json({message:error.message})
+        if(error.code===11000){
+          res.status(400).json({message:"email is already taken"})  
+        }else{
+            res.status(400).json({message:error.message})
+        }
     }
 
 };
@@ -30,6 +36,19 @@ const updateUser=async(req,res)=>{
     }
 }
 
+
+const deleteUser=async (req,res)=>{
+    try{
+        const id=req.params.id;
+        const deleted=await userServices.deleteUser(id);
+        res.status(200).json(deleted);
+
+    }catch(error){
+        res.status(400).json({message:error.message});
+    }
+}
+
+
 const login=async(req,res)=>{
     try{
          const {email,password}=req.body;
@@ -42,14 +61,4 @@ const login=async(req,res)=>{
     }
 }
 
-const Addseeker=async (req,res)=>{
-    try{
-        const seeker=await userServices.Addseeker(req.body);
-          res.status(200).json(seeker);
-    } 
-    catch(error){
-          res.status(400).json({message:error.message})
-    }
-}
-
-module.exports={createUser,updateUser,Addseeker,login};
+module.exports={createUser,updateUser,login,deleteUser};
