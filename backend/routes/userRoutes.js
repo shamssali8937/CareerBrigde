@@ -7,6 +7,7 @@ const {auth}=require("../middleware/auth");
 router.post("/createUser",userController.createUser);
 router.post("/Addseeker",seekerController.Addseeker);
 router.post("/Login",userController.login);
+router.get("/getAllUsers",userController.getAllUsers);
 
 //protectedrout
 router.put("/updateUser/:id",auth,userController.updateUser);

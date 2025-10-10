@@ -38,7 +38,7 @@ const provider=new Schema({
         required:true
      }
      
-});
+},{timestamps:true});
 provider.plugin(autoincrement,{inc_field:"providerId"});
 
 

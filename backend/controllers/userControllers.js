@@ -48,6 +48,14 @@ const deleteUser=async (req,res)=>{
     }
 }
 
+const getAllUsers=async(req,res)=>{
+      try{
+        const allUsers=await userServices.getAllUsers();
+        res.status(200).json({users:allUsers});
+      }catch(error){
+        res.status(400).json({message:error.message});
+      }
+}
 
 const login=async(req,res)=>{
     try{
@@ -61,4 +69,4 @@ const login=async(req,res)=>{
     }
 }
 
-module.exports={createUser,updateUser,login,deleteUser};
+module.exports={createUser,updateUser,login,deleteUser,getAllUsers};

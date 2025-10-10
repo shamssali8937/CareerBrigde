@@ -44,7 +44,7 @@ const job=new Schema({
         type:Date,
         required:true
      }
-});
+},{timestamps:true});
 job.plugin(autoincrement,{inc_field:"jobId"});
 
 

@@ -89,7 +89,7 @@ const seeker=new Schema({
         type:String,
         required:true
      }
-});
+},{timestamps:true});
 seeker.plugin(autoincrement,{inc_field:"seekerId"});
 
 

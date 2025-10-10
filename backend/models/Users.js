@@ -29,6 +29,10 @@ const users=new Schema({
     password:{
         type:String,
         required:true
+    },
+    isdelete:{
+        type:Boolean,
+        default:false
     }
 },{timestamps:true})
 

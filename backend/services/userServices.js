@@ -23,6 +23,14 @@ const login=async(email,password)=>{
    return user;
 }
 
+const getAllUsers=async()=>{
+    const allUsers=await User.find({isdelete:false});
+     if(!allUsers){
+         throw new Error("no user existed");
+     }
+     return allUsers;
+}
+
 const updateUser=async(userId,data)=>{
  
     const user=await User.findOne({ userId: userId });
@@ -40,10 +48,12 @@ const deleteUser=async(id)=>{
      if(!user){
         throw new Error("user not exist");
      }
-     await user.deleteOne();
+    //  await user.deleteOne();
+     user.isdelete=true;
+     await user.save();
      return {user:user,message:"user deleted succesfuly"};
 }
 
 
 
-module.exports = {createUser,updateUser, login, deleteUser};
+module.exports = {createUser,updateUser, login, deleteUser, getAllUsers};
