@@ -2,7 +2,7 @@ const User=require("../models/Users")
 const Seeker=require("../models/Seeker")
 
 const Addseeker=async (data)=>{
-    const user=await User.findOne({userId:data.userId});
+    const user=await User.findOne({userId:data.userId,role:"jobseeker"});
     if(user)
     {
         const isexisted=await Seeker.findOne({userId:data.userId});

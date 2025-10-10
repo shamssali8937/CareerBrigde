@@ -1,13 +1,15 @@
 const express=require("express");
 const router=express.Router();
-const userController=require("../controllers/userControllers")
+const userController=require("../controllers/userControllers");
 const seekerController=require("../controllers/seekerController");
+const providerController=require("../controllers/providerController");
 const {auth}=require("../middleware/auth");
 
 router.post("/createUser",userController.createUser);
 router.post("/Addseeker",seekerController.Addseeker);
 router.post("/Login",userController.login);
 router.get("/getAllUsers",userController.getAllUsers);
+router.post("/Addprovider",providerController.addProviderProfile);
 
 //protectedrout
 router.put("/updateUser/:id",auth,userController.updateUser);
