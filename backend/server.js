@@ -1,7 +1,9 @@
 const express = require("express");
 const connectDB = require("./db/connect");
 const userRoutes = require("./routes/userRoutes");
+const authRoutes=require("./routes/authroutes/authRoutes")
 const dotenv = require("dotenv");
+
 
 dotenv.config();
 const app = express();
@@ -14,6 +16,7 @@ connectDB();
 
 // Routes
 app.use("/api/users", userRoutes);
+app.use("/api/users", authRoutes);
 
 app.get("/", (req, res) => {
   res.send("Hello from Express + Mongoose + pnpm 🚀");

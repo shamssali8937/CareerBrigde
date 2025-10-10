@@ -14,11 +14,11 @@ const createUser= async(data)=>{
 const login=async(email,password)=>{
     const user=await User.findOne({email});
      if(!user){
-         throw new Error("user not found");
+         throw new Error("user not found or email is wrong");
      }
      const match=await bcrypt.compare(password,user.password);
      if(!match){
-         throw new Error("Invalid credentials");
+         throw new Error("Invalid credentials password is wrong");
      }
    return user;
 }
