@@ -11,7 +11,7 @@ const createUser=async(req,res)=>{
         if(req.file)
         {
             // req.body.photo=`${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
-            req.body.photo=`uploads/${req.file.originalname}`;
+            req.body.photo=`uploads/${req.file.filename}`;
         }
         const user=await userServices.createUser(req.body);    
         res.status(200).json(user);
