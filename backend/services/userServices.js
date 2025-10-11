@@ -1,5 +1,7 @@
-const User=require("../models/Users")
-const bcrypt=require("bcryptjs")
+const User=require("../models/Users");
+const bcrypt=require("bcryptjs");
+const filesystem=require("fs");
+const path=require("path");
 
 const createUser= async(data)=>{
     const isexisted=await User.findOne({name:data.name,email:data.email});
@@ -31,15 +33,28 @@ const getAllUsers=async()=>{
      return allUsers;
 }
 
-const updateUser=async(userId,data)=>{
+const updateUser=async(userId,data,file)=>{
  
     const user=await User.findOne({ userId: userId });
     if(!user){
         throw new Error("user not found");
     }
-
+    if(file){
+        if(user.photo){
+            try{
+                const oldfile=path.basename(user.photo);
+                const oldpath=path.join(__dirname,"..","uploads",oldfile);
+                if(filesystem.existsSync(oldpath)){
+                    filesystem.unlinkSync(oldpath);
+                }
+            }catch(error){
+                 throw new Error("Failed to remove file:",error);
+            }
+        }
+        data.photo=`uploads/${file.filename}`;
+    }
     Object.assign(user,data);
-     return   await user.save();
+    return   await user.save();
 
 }
 

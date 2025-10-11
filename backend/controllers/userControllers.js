@@ -2,7 +2,7 @@ const userServices=require("../services/userServices");
 const jwt=require("jsonwebtoken");
 
 const createToken=(user)=>{
-     return jwt.sign({id:user.userId,role:user.role},process.env.SECRET,{expiresIn:"5m"});
+     return jwt.sign({id:user.userId,role:user.role},process.env.SECRET,{expiresIn:"5h"});
 }
 
 
@@ -10,7 +10,8 @@ const createUser=async(req,res)=>{
     try{
         if(req.file)
         {
-            req.body.photo=`${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
+            // req.body.photo=`${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
+            req.body.photo=`uploads/${req.file.originalname}`;
         }
         const user=await userServices.createUser(req.body);    
         res.status(200).json(user);
@@ -27,8 +28,9 @@ const createUser=async(req,res)=>{
 
 const updateUser=async(req,res)=>{
     const id=req.params.id;
+    // console.log("FILE:", req.file);
     try{
-         const updateuser=await userServices.updateUser(id,req.body);
+         const updateuser=await userServices.updateUser(id,req.body,req.file);
          if(!updateuser)
          {
            return  res.status(404).json({ message: "User not found" });

@@ -13,8 +13,8 @@ router.get("/getAllUsers",userController.getAllUsers);
 router.post("/Addprovider",providerController.addProviderProfile);
 
 //protectedrout
-router.put("/updateUser/:id",auth,userController.updateUser);
-router.delete("/deleteUser/:id",auth,userController.deleteUser);
+// router.put("/updateUser/:id",auth,userController.updateUser);
+// router.delete("/deleteUser/:id",auth,userController.deleteUser);
 
 
 module.exports = router;

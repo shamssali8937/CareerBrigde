@@ -18,7 +18,7 @@ connectDB();
 // Routes
 app.use("/uploads",express.static(path.join(__dirname,"uploads")));
 app.use("/api/users", userRoutes);
-app.use("/api/users", authRoutes);
+app.use("/api/auth", authRoutes);
 
 app.get("/", (req, res) => {
   res.send("Hello from Express + Mongoose + pnpm 🚀");
