@@ -2,7 +2,7 @@ const userServices=require("../services/userServices");
 const jwt=require("jsonwebtoken");
 
 const createToken=(user)=>{
-     return jwt.sign({id:user.userId,role:user.role},process.env.SECRET,{expiresIn:"3m"});
+     return jwt.sign({id:user.userId,role:user.role},process.env.SECRET,{expiresIn:"5m"});
 }
 
 

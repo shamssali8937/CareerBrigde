@@ -1,12 +1,17 @@
 const express=require("express");
 const router=express.Router();
 const userController=require("../../controllers/userControllers");
+const seekerController=require("../../controllers/seekerController");
 const {auth}=require("../../middleware/auth");
 
 
 //protectedrout
 router.put("/updateUser/:id",auth,userController.updateUser);
 router.delete("/deleteUser/:id",auth,userController.deleteUser);
+
+///seeker update
+router.put("/seekerUpdate",auth,seekerController.updateSeeker);
+
 
 
 module.exports = router;
