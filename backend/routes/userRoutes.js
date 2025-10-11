@@ -4,8 +4,9 @@ const userController=require("../controllers/userControllers");
 const seekerController=require("../controllers/seekerController");
 const providerController=require("../controllers/providerController");
 const {auth}=require("../middleware/auth");
+const upload=require("../middleware/upload");
 
-router.post("/createUser",userController.createUser);
+router.post("/createUser",upload.single("photo"),userController.createUser);
 router.post("/Addseeker",seekerController.Addseeker);
 router.post("/Login",userController.login);
 router.get("/getAllUsers",userController.getAllUsers);

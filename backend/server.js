@@ -1,7 +1,8 @@
 const express = require("express");
 const connectDB = require("./db/connect");
 const userRoutes = require("./routes/userRoutes");
-const authRoutes=require("./routes/authroutes/authRoutes")
+const authRoutes=require("./routes/authroutes/authRoutes");
+const path=require("path");
 const dotenv = require("dotenv");
 
 
@@ -15,6 +16,7 @@ app.use(express.json());
 connectDB();
 
 // Routes
+app.use("/uploads",express.static(path.join(__dirname,"uploads")));
 app.use("/api/users", userRoutes);
 app.use("/api/users", authRoutes);
 
