@@ -53,8 +53,8 @@ const seeker=new Schema({
      seekerId:{
         type:Number
      },
-     userId:{
-        type:Number,
+     user:{
+        type:mongoose.Schema.ObjectId,
         required:true,
         ref:"Users"
      },

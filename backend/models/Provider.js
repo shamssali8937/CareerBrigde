@@ -8,9 +8,9 @@ const provider=new Schema({
      providerId:{
         type:Number
      },
-     userId:{
-        type:Number,
-        required:true,
+     user:{
+        type:mongoose.Schema.ObjectId,
+         required:true,
         ref:"Users"
      },
      contact:{

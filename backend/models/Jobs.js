@@ -8,9 +8,9 @@ const job=new Schema({
      jobId:{
         type:Number
      },
-     providerId:{
-        type:Number,
-        required:true,
+     provider:{
+        type:mongoose.Schema.ObjectId,
+         required:true,
         ref:"Provider"
      },
       title:{

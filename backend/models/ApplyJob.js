@@ -8,8 +8,8 @@ const applyjob=new Schema({
      apId:{
         type:Number
      },
-     seekerId:{
-        type:Number,
+     seeker:{
+        type:mongoose.Schema.ObjectId,
         required:true,
         ref:"Seeker"
      },
