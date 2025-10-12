@@ -11,7 +11,7 @@ router.post("/Addseeker",upload.single("cv"),seekerController.Addseeker);
 router.post("/Login",userController.login);
 router.get("/getAllUsers",userController.getAllUsers);
 router.post("/Addprovider",providerController.addProviderProfile);
-
+router.post("/refreshToken",userController.RefreshToken);
 //protectedrout
 // router.put("/updateUser/:id",auth,userController.updateUser);
 // router.delete("/deleteUser/:id",auth,userController.deleteUser);

@@ -1,8 +1,14 @@
 const userServices=require("../services/userServices");
 const jwt=require("jsonwebtoken");
 
-const createToken=(user)=>{
-     return jwt.sign({id:user.userId,role:user.role},process.env.SECRET,{expiresIn:"5h"});
+const refreshTokens = [];
+
+const createAccessToken=(user)=>{
+     return jwt.sign({id:user.userId,role:user.role},process.env.SECRET,{expiresIn:"3h"});
+}
+
+const createRefreshToken=(user)=>{
+     return jwt.sign({id:user.userId,role:user.role},process.env.REFRESH_SECRET,{expiresIn:"7d"});
 }
 
 
@@ -63,16 +69,41 @@ const getAllUsers=async(req,res)=>{
       }
 }
 
+
+const RefreshToken=async(req,res)=>{
+    const {token}=req.body;
+    if(!token){
+        return res.status(401).json({message:"refresh token is required"});
+    }
+    if(!refreshTokens.includes(token))
+    {
+         return res.status(401).json({message:"refresh token is invalid"});
+    }
+    jwt.verify(token,process.env.REFRESH_SECRET,(err,user)=>{
+        if(err){
+            return res.status(401).json(res.status(403).json({ message: "Invalid or expired refresh token" }))
+
+        }
+        const newAccessToken=createAccessToken({ userId: user.id, role: user.role });
+        res.status(200).json({ accessToken: newAccessToken });
+    })
+}
+
+
 const login=async(req,res)=>{
     try{
          const {email,password}=req.body;
          const user=await userServices.login(email,password);
-          const token=createToken(user);
-         res.status(200).json({user:user,token:token});
+         const accesstoken=createAccessToken(user);
+         const refreshtoken=createRefreshToken(user);
+         refreshTokens.push(refreshtoken);
+         console.log("All Refresh Tokens:", refreshTokens);
+
+         res.status(200).json({user:user,accessToken:accesstoken,refreshToken:refreshtoken});
     }
     catch(error){
           res.status(400).json({message:error.message})
     }
 }
 
-module.exports={createUser,updateUser,login,deleteUser,getAllUsers};
+module.exports={createUser,updateUser,login,deleteUser,getAllUsers,RefreshToken};
