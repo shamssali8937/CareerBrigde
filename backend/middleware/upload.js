@@ -13,7 +13,7 @@ const storage=multer.diskStorage({
     destination:(req,file,cb)=>cb(null,uploadFolder),
     filename:(req,file,cb)=>{
         const extension=path.extname(file.originalname).toLowerCase();
-        cb(null,`file-${Date.now()}${extension}`);
+        cb(null,`${file.originalname}-${Date.now()}${extension}`);
     }
 
 })

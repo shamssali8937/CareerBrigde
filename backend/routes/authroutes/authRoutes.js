@@ -11,7 +11,7 @@ router.put("/updateUser/:id",auth,upload.single("photo"),userController.updateUs
 router.delete("/deleteUser/:id",auth,userController.deleteUser);
 
 ///seeker update
-router.put("/seekerUpdate",auth,seekerController.updateSeeker);
+router.put("/seekerUpdate",auth,upload.single("cv"),seekerController.updateSeeker);
 
 
 

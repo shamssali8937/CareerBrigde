@@ -53,8 +53,11 @@ const updateUser=async(userId,data,file)=>{
         }
         data.photo=`uploads/${file.filename}`;
     }
-    Object.assign(user,data);
-    return   await user.save();
+    // Object.assign(user,data);
+    // return   await user.save();
+    const updateduser=await User.findByIdAndUpdate(user._id,{$set:data},{new:true});
+
+    return updateduser;
 
 }
 

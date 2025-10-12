@@ -7,7 +7,7 @@ const {auth}=require("../middleware/auth");
 const upload=require("../middleware/upload");
 
 router.post("/createUser",upload.single("photo"),userController.createUser);
-router.post("/Addseeker",seekerController.Addseeker);
+router.post("/Addseeker",upload.single("cv"),seekerController.Addseeker);
 router.post("/Login",userController.login);
 router.get("/getAllUsers",userController.getAllUsers);
 router.post("/Addprovider",providerController.addProviderProfile);
