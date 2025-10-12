@@ -1,13 +1,27 @@
 const express = require("express");
+const connectDB = require("./db/connect");
+const userRoutes = require("./routes/userRoutes");
+const authRoutes=require("./routes/authroutes/authRoutes");
+const path=require("path");
+const dotenv = require("dotenv");
+
+
+dotenv.config();
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 app.use(express.json());
 
+// Connect MongoDB
+connectDB();
+
+// Routes
+app.use("/uploads",express.static(path.join(__dirname,"uploads")));
+app.use("/api/users", userRoutes);
+app.use("/api/auth", authRoutes);
+
 app.get("/", (req, res) => {
-  res.send("Hello from Express + pnpm 🚀");
+  res.send("Hello from Express + Mongoose + pnpm 🚀");
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
-});
+app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
