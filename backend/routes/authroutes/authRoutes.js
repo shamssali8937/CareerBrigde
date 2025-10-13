@@ -12,10 +12,10 @@ router.put("/updateUser/:id",auth,upload.single("photo"),userController.updateUs
 router.delete("/deleteUser/:id",auth,userController.deleteUser);
 
 ///seeker update
-router.put("/seekerUpdate",auth,upload.single("cv"),seekerController.updateSeeker);
+router.post("/seekerUpdate",auth,upload.single("cv"),seekerController.updateSeeker);
 
 ///provider
-router.put("/updateProvider",auth,providerController.updateProvider);
+router.post("/updateProvider",auth,providerController.updateProvider);
 
 
 
