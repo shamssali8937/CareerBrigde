@@ -17,4 +17,22 @@ const postJob=async(req,res)=>{
           res.status(400).json({message:error.message})
     }
 }
-module.exports={postJob};
+
+const editJob=async(req,res)=>{
+    try{
+        const isFormdata = req.is('multipart/form-data');
+
+        
+        if (isFormdata) {
+          if (req.body.requirements) req.body.requirements = JSON.parse(req.body.requirements);
+          if (req.body.screeningquestions) req.body.screeningquestions = JSON.parse(req.body.screeningquestions);
+        }
+        const editedJob=await postJobServices.editJob(req.user.id,req.body);
+        res.status(200).json({editedjob:editedJob});
+
+    }catch(error){
+          res.status(400).json({message:error.message})
+    }
+}
+
+module.exports={postJob,editJob};

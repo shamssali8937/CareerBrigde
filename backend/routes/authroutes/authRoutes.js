@@ -20,7 +20,7 @@ router.post("/updateProvider",auth,providerController.updateProvider);
 
 //postjob
 router.post("/postJob",auth,jobController.postJob);
-
+router.put("/editJob",auth,jobController.editJob);
 
 
 
