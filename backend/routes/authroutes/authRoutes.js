@@ -3,6 +3,7 @@ const router=express.Router();
 const providerController=require("../../controllers/providerController");
 const userController=require("../../controllers/userControllers");
 const seekerController=require("../../controllers/seekerController");
+const jobController=require("../../controllers/jobController");
 const {auth}=require("../../middleware/auth");
 const upload=require("../../middleware/upload");
 
@@ -16,6 +17,10 @@ router.post("/seekerUpdate",auth,upload.single("cv"),seekerController.updateSeek
 
 ///provider
 router.post("/updateProvider",auth,providerController.updateProvider);
+
+//postjob
+router.post("/postJob",auth,jobController.postJob);
+
 
 
 

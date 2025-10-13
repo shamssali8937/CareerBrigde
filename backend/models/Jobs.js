@@ -27,7 +27,6 @@ const job=new Schema({
      },
       salary:{
         type:String,
-        required:true
      },
       description:{
         type:String,

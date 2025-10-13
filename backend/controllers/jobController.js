@@ -1,0 +1,20 @@
+const postJobServices=require("../services/postJobServices");
+
+
+const postJob=async(req,res)=>{
+    try{
+        const isFormdata = req.is('multipart/form-data');
+
+        
+        if (isFormdata) {
+          if (req.body.requirements) req.body.requirements = JSON.parse(req.body.requirements);
+          if (req.body.screeningquestions) req.body.screeningquestions = JSON.parse(req.body.screeningquestions);
+        }
+        const postedJob=await postJobServices.postJob(req.user.id,req.body);
+        res.status(200).json({postedjob:postedJob});
+
+    }catch(error){
+          res.status(400).json({message:error.message})
+    }
+}
+module.exports={postJob};
