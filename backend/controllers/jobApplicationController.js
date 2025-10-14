@@ -1,0 +1,19 @@
+const jobApplicationServices=require("../services/jobApplicationServices");
+
+
+const jobApplication=async(req,res)=>{
+    try{
+        const jobId=req.params.id;
+        const isFormdata = req.is('multipart/form-data');
+        
+        if (isFormdata) {
+          if (req.body.screeninganswers) req.body.screeninganswers = JSON.parse(req.body.screeninganswers);
+        }
+        const jobApplication=await jobApplicationServices.jobApplication(req.user.id,jobId,req.body);
+        res.status(200).json({jobApplication:jobApplication});
+
+    }catch(error){
+          res.status(400).json({message:error.message})
+    }
+}
+module.exports={jobApplication};

@@ -13,8 +13,8 @@ const applyjob=new Schema({
         required:true,
         ref:"Seeker"
      },
-     jobId:{
-        type:Number,
+     job:{
+        type:mongoose.Schema.ObjectId,
         required:true,
         ref:"Jobs"
      },
@@ -24,6 +24,10 @@ const applyjob=new Schema({
         default:Date.now()
      },
      screeningAnswers:[String],
+     cv:{
+        type:String,
+        required:true
+     },
      status:{
        type: String, 
        enum: ["Pending", "Accepted", "Rejected"], 

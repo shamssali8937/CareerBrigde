@@ -4,6 +4,7 @@ const providerController=require("../../controllers/providerController");
 const userController=require("../../controllers/userControllers");
 const seekerController=require("../../controllers/seekerController");
 const jobController=require("../../controllers/jobController");
+const jobApplicationController=require("../../controllers/jobApplicationController");
 const {auth}=require("../../middleware/auth");
 const upload=require("../../middleware/upload");
 
@@ -22,6 +23,8 @@ router.post("/updateProvider",auth,providerController.updateProvider);
 router.post("/postJob",auth,jobController.postJob);
 router.put("/editJob",auth,jobController.editJob);
 
+//jobapplication
+router.post("/postJobApplication/:id",auth,jobApplicationController.jobApplication);
 
 
 module.exports = router;
