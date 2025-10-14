@@ -17,6 +17,10 @@ const provider=new Schema({
         type:String,
         required:true
      },
+      companyname:{
+        type:String,
+        required:true
+     },
      goalOfCompany:{
         type:String,
         required:true
