@@ -16,4 +16,6 @@ const jobApplication=async(req,res)=>{
           res.status(400).json({message:error.message})
     }
 }
+
+//change status of job apllication
 module.exports={jobApplication};
