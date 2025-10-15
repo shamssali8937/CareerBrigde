@@ -35,4 +35,7 @@ router.delete("/deleteJobApplication/:id",auth,jobApplicationController.deleteJo
 //getalljobs
 router.get("/allJobs",auth,jobController.getAllJobs);
 
+//getallcompanies
+router.get("/allCompanies",auth,jobController.getAllCompanies);
+
 module.exports = router;

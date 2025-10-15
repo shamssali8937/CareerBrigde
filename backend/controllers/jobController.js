@@ -44,4 +44,15 @@ const getAllJobs=async(req,res)=>{
      }
 }
 
-module.exports={postJob,editJob,getAllJobs};
+
+const getAllCompanies=async(req,res)=>{
+     try{
+           const allCompanies=await postJobServices.getAllCompanies();
+           res.status(200).json({Companies:allCompanies});
+     }catch(error){
+      res.status(404).json({message:error.message});
+     }
+}
+
+
+module.exports={postJob,editJob,getAllJobs,getAllCompanies};
