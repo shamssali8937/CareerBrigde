@@ -59,4 +59,14 @@ const getAllCompanies=async()=>{
    return allCompanies
 }
 
-module.exports={postJob,editJob,getAllJobs,getAllCompanies};
+const getJobsOfSpecificCompany=async(id)=>{
+    const provider=await Provider.findOne({providerId:id});
+    if(!provider){
+      throw new Error("no company found");
+    }
+    const jobs=await Job.find({provider:provider._id}).populate({path:"provider",populate:{path:"user",select: "name email photo role userId"}});
+   return jobs;
+}
+
+
+module.exports={postJob,editJob,getAllJobs,getAllCompanies,getJobsOfSpecificCompany};
