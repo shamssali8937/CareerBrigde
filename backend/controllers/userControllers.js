@@ -33,10 +33,10 @@ const createUser=async(req,res)=>{
 };
 
 const updateUser=async(req,res)=>{
-    const id=req.params.id;
+    // const id=req.params.id;
     // console.log("FILE:", req.file);
     try{
-         const updateuser=await userServices.updateUser(id,req.body,req.file);
+         const updateuser=await userServices.updateUser(req.user.id,req.body,req.file);
          if(!updateuser)
          {
            return  res.status(404).json({ message: "User not found" });

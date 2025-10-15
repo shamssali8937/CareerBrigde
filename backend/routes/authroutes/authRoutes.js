@@ -10,7 +10,7 @@ const upload=require("../../middleware/upload");
 
 
 //protectedrout
-router.put("/updateUser/:id",auth,upload.single("photo"),userController.updateUser);
+router.put("/updateUser",auth,upload.single("photo"),userController.updateUser);
 router.delete("/deleteUser/:id",auth,userController.deleteUser);
 
 ///seeker update
