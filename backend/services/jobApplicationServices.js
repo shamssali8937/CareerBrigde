@@ -3,6 +3,7 @@ const Seeker=require("../models/Seeker");
 const ApplyJob=require("../models/ApplyJob");
 const Job=require("../models/Jobs");
 const User=require("../models/Users");
+const { application } = require("express");
 
 
 const jobApplication=async(uId,jobId,data)=>{
@@ -49,13 +50,25 @@ const getAllJobapplications=async(uId)=>{
         throw new Error("user is not found");
       }
       
-       const jobApplications = await ApplyJob.find({ seeker: seeker._id })
-    .populate({
-      path: "seeker",
-      // populate: { path: "user", select: "name email photo role userId" },
-    })
-    .populate("job");
-    return jobApplications;
+       const jobApplications = await ApplyJob.find({ seeker: seeker._id ,isdelete:false})
+       .populate({
+         path: "seeker",
+         // populate: { path: "user", select: "name email photo role userId" },
+       })
+       .populate("job");
+       return jobApplications;
 }
 
-module.exports={jobApplication,getAllJobapplications};
+const deleteJobApplication=async(aId)=>{
+     const jobApplication=await ApplyJob.findOne({ apId: aId });
+     if(!jobApplication){
+        throw new Error("qpplication not exist");
+     }else if(jobApplication.isdelete===true){
+        throw new Error("Already deleted");
+     }
+     jobApplication.isdelete=true;
+     await jobApplication.save();
+     return {application:jobApplication,message:"Job application deleted succesfuly"};
+}
+
+module.exports={jobApplication,getAllJobapplications,deleteJobApplication};

@@ -27,10 +27,19 @@ const getAllJobapplications=async(req,res)=>{
 
 }
 
+const deleteJobApplication=async(req,res)=>{
+     try{
+           const applicationId=req.params.id
+          const deletedJobApplication=await jobApplicationServices.deleteJobApplication(applicationId);
+          res.status(200).json({application : deletedJobApplication})  
+     }catch(error){
+          res.status(400).json({message:error.message})
+     }
+}
 
 //change status of job apllication
 
 
 
 
-module.exports={jobApplication,getAllJobapplications};
+module.exports={jobApplication,getAllJobapplications,deleteJobApplication};

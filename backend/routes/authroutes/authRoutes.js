@@ -29,5 +29,7 @@ router.post("/postJobApplication/:id",auth,jobApplicationController.jobApplicati
 //getalljobapplication
 router.get("/jobApplications",auth,jobApplicationController.getAllJobapplications);
 
+//deletejobapplication
+router.delete("/deleteJobApplication/:id",auth,jobApplicationController.deleteJobApplication);
 
 module.exports = router;

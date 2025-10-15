@@ -36,6 +36,10 @@ const applyjob=new Schema({
      isViewed:{
          type: Boolean,
          default: false 
+     },
+     isdelete:{
+      type: Boolean,
+      default: false
      }
      
 },{timestamps:true});
