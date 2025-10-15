@@ -43,4 +43,12 @@ const editJob=async(uId,data)=>{
 
 }
 
-module.exports={postJob,editJob};
+const getAllJobs=async()=>{
+   const allJobs=await Job.find().populate({path:"provider"});
+   if(!allJobs){
+    throw new Error("No job is posted yet");
+   }
+   return allJobs;
+}
+
+module.exports={postJob,editJob,getAllJobs};

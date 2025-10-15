@@ -32,4 +32,7 @@ router.get("/jobApplications",auth,jobApplicationController.getAllJobapplication
 //deletejobapplication
 router.delete("/deleteJobApplication/:id",auth,jobApplicationController.deleteJobApplication);
 
+//getalljobs
+router.get("/allJobs",auth,jobController.getAllJobs);
+
 module.exports = router;

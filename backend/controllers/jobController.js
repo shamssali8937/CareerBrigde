@@ -35,4 +35,13 @@ const editJob=async(req,res)=>{
     }
 }
 
-module.exports={postJob,editJob};
+const getAllJobs=async(req,res)=>{
+     try{
+           const allJobs=await postJobServices.getAllJobs();
+           res.status(200).json({jobs:allJobs});
+     }catch(error){
+      res.status(404).json({message:error.message});
+     }
+}
+
+module.exports={postJob,editJob,getAllJobs};
