@@ -17,5 +17,20 @@ const jobApplication=async(req,res)=>{
     }
 }
 
+const getAllJobapplications=async(req,res)=>{
+    try{
+    const jobApplications=await jobApplicationServices.getAllJobapplications(req.user.id);
+     res.status(200).json({ applications: jobApplications })
+    }catch(error){
+          res.status(400).json({message:error.message})
+    }
+
+}
+
+
 //change status of job apllication
-module.exports={jobApplication};
+
+
+
+
+module.exports={jobApplication,getAllJobapplications};

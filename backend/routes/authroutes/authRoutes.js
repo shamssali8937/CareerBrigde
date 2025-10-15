@@ -26,5 +26,8 @@ router.put("/editJob",auth,jobController.editJob);
 //jobapplication
 router.post("/postJobApplication/:id",auth,jobApplicationController.jobApplication);
 
+//getalljobapplication
+router.get("/jobApplications",auth,jobApplicationController.getAllJobapplications);
+
 
 module.exports = router;

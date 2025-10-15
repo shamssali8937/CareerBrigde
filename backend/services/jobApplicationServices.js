@@ -38,5 +38,24 @@ const jobApplication=async(uId,jobId,data)=>{
 
 }
 
+const getAllJobapplications=async(uId)=>{
+       const user=await User.findOne({userId:uId,role:"jobseeker"});
+      if(!user){
+        throw new Error("user is not register with id you logedin");
+      }
 
-module.exports={jobApplication};
+      const seeker=await Seeker.findOne({user:user._id});
+      if(!seeker){
+        throw new Error("user is not found");
+      }
+      
+       const jobApplications = await ApplyJob.find({ seeker: seeker._id })
+    .populate({
+      path: "seeker",
+      // populate: { path: "user", select: "name email photo role userId" },
+    })
+    .populate("job");
+    return jobApplications;
+}
+
+module.exports={jobApplication,getAllJobapplications};
