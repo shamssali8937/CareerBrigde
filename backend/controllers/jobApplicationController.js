@@ -27,9 +27,19 @@ const getAllJobapplications=async(req,res)=>{
 
 }
 
+const applicationsForSpecificJob=async(req,res)=>{
+    try{
+           const jobId=req.params.id
+           const jobSpecificApllications=await jobApplicationServices.applicationsForSpecificJob(jobId);
+           res.status(200).json({application:jobSpecificApllications})
+    }catch(error){
+           res.status(400).json({message:error.message})
+    }
+}
+
 const deleteJobApplication=async(req,res)=>{
      try{
-           const applicationId=req.params.id
+           const applicationId=req.params.id;
           const deletedJobApplication=await jobApplicationServices.deleteJobApplication(applicationId);
           res.status(200).json({application : deletedJobApplication})  
      }catch(error){
@@ -42,4 +52,4 @@ const deleteJobApplication=async(req,res)=>{
 
 
 
-module.exports={jobApplication,getAllJobapplications,deleteJobApplication};
+module.exports={jobApplication,getAllJobapplications,deleteJobApplication,applicationsForSpecificJob};

@@ -71,4 +71,27 @@ const deleteJobApplication=async(aId)=>{
      return {application:jobApplication,message:"Job application deleted succesfuly"};
 }
 
-module.exports={jobApplication,getAllJobapplications,deleteJobApplication};
+
+const applicationsForSpecificJob=async(Id)=>{
+      const job=await Job.findOne({jobId:Id});
+      if(!job){
+        throw new Error("job not found");
+      }
+           
+     const specificApplications=await ApplyJob.find({job:job._id}).populate({
+      path: "job",
+    })
+    .populate({
+      path: "seeker",
+      populate: {
+        path: "user",
+        select: "name email photo role userId"
+      }
+    });
+     if(!specificApplications||specificApplications.length === 0){
+       return [];
+     }
+     return specificApplications;
+}
+
+module.exports={jobApplication,getAllJobapplications,deleteJobApplication,applicationsForSpecificJob};
