@@ -41,15 +41,23 @@ const deleteJobApplication=async(req,res)=>{
      try{
            const applicationId=req.params.id;
           const deletedJobApplication=await jobApplicationServices.deleteJobApplication(applicationId);
-          res.status(200).json({application : deletedJobApplication})  
+          res.status(200).json({application : deletedJobApplication});
      }catch(error){
-          res.status(400).json({message:error.message})
+           res.status(400).json({message:error.message})
      }
 }
 
 //change status of job apllication
 
+const changeApplicationStatus=async(req,res)=>{
+    try{
+          const apId=req.params.id;
+          const updatedApllication=await jobApplicationServices.changeApplicationStatus(req.user.id,apId,req.body);
+           res.status(200).json({application : updatedApllication});  
+    }catch(error){
+          res.status(400).json({message:error.message})
+    }
+}
 
 
-
-module.exports={jobApplication,getAllJobapplications,deleteJobApplication,applicationsForSpecificJob};
+module.exports={jobApplication,getAllJobapplications,deleteJobApplication,applicationsForSpecificJob,changeApplicationStatus};

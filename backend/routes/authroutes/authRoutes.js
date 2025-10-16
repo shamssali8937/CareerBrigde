@@ -46,4 +46,7 @@ router.get("/JobsofSpecifProvider",auth,jobController.getJobOfSepecifProvider);
 //application for specific job
 router.get("/jobSpecificApplications/:id",auth,jobApplicationController.applicationsForSpecificJob);
 
+//change application status
+router.post("/changeApplicationStatus/:id",auth,jobApplicationController.changeApplicationStatus);
+
 module.exports = router;

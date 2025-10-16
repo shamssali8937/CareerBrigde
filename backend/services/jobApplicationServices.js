@@ -94,4 +94,26 @@ const applicationsForSpecificJob=async(Id)=>{
      return specificApplications;
 }
 
-module.exports={jobApplication,getAllJobapplications,deleteJobApplication,applicationsForSpecificJob};
+const changeApplicationStatus=async(uId,apId,data)=>{
+   const user=await User.findOne({userId:uId,role:"jobprovider"});
+      if(!user){
+        throw new Error("user is not register with id you logedin");
+      }
+    const provider=await Provider.findOne({user:user._id});
+     if(!provider){
+        throw new Error("user is not a job provider");
+      }  
+     
+      const application=await ApplyJob.findOne({apId:apId}).populate("job");
+   if(!application){
+    throw new Error("application not found");
+   }else if(application.job.provider.toString() !== provider._id.toString()){
+    throw new Error("u are not authorized to change status");
+   }
+   
+
+   const updatedApllication=await ApplyJob.findByIdAndUpdate(application._id,{...data,isViewed:true},{new:true})
+   return updatedApllication;
+}
+
+module.exports={jobApplication,getAllJobapplications,deleteJobApplication,changeApplicationStatus};
