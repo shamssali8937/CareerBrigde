@@ -14,6 +14,7 @@ const updateSeeker=async(uId,data,file)=>{
 
     if(!seeker){
         // throw new Error("profile not found");
+        data.cv=`uploads/${file.filename}`;
          const seeker=new Seeker({...data,user:user._id});
         return await seeker.save();
     }
