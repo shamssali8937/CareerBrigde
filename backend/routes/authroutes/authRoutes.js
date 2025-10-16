@@ -40,4 +40,7 @@ router.get("/allCompanies",auth,jobController.getAllCompanies);
 //jobs of specific companies
 router.get("/companiesJobs/:id",auth,jobController.getJobsOfSpecificCompany);
 
+//get jobs of specifc provider
+router.get("/JobsofSpecifProvider",auth,jobController.getJobOfSepecifProvider);
+
 module.exports = router;

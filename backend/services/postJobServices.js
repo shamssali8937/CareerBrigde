@@ -69,4 +69,21 @@ const getJobsOfSpecificCompany=async(id)=>{
 }
 
 
-module.exports={postJob,editJob,getAllJobs,getAllCompanies,getJobsOfSpecificCompany};
+const getJobOfSepecifProvider=async(uId)=>{
+        const user=await User.findOne({userId:uId,role:"jobprovider"});
+      if(!user){
+        throw new Error("user is not register with id you logedin");
+      }
+
+      const provider=await Provider.findOne({user:user._id});
+      if(!provider){
+        throw new Error("user is not found");
+      }
+      const populatedjob=await Job.find({provider:provider._id}).populate({path:"provider",populate:{path:"user",select: "name email photo role userId"}});
+      if (!populatedjob||populatedjob.length===0) {
+        return [];
+      }
+      return populatedjob;
+}
+
+module.exports={postJob,editJob,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider};
