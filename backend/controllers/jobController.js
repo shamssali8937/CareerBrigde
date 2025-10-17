@@ -37,7 +37,7 @@ const editJob=async(req,res)=>{
 
 const getAllJobs=async(req,res)=>{
      try{
-           const allJobs=await postJobServices.getAllJobs();
+           const allJobs=await postJobServices.getAllJobs(req.user.id);
            res.status(200).json({jobs:allJobs});
      }catch(error){
       res.status(404).json({message:error.message});

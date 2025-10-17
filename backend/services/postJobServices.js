@@ -1,6 +1,7 @@
 const Provider=require("../models/Provider");
 const Job=require("../models/Jobs");
 const User=require("../models/Users");
+const Seeker=require("../models/Seeker");
 
 
 const postJob=async(uId,data)=>{
@@ -43,12 +44,32 @@ const editJob=async(uId,data)=>{
 
 }
 
-const getAllJobs=async()=>{
+const getAllJobs=async(uId)=>{ 
+   const user = await User.findOne({userId:uId});
+    if (!user) {
+      throw new Error("User not found");
+    }
+    const seeker = await Seeker.findOne({ user: user._id });
+    if (!seeker) {
+      throw new Error("Seeker profile not found");
+    }
+   const seekerSkills = seeker.skills.map(s => s.toLowerCase());
    const allJobs=await Job.find().populate({path:"provider"});
    if(!allJobs){
     throw new Error("No job is posted yet");
    }
-   return allJobs;
+   const matchedJobs = allJobs.filter(job => {
+    const title = job.title?.toLowerCase() || "";
+    const desc = job.description?.toLowerCase() || "";
+    const reqs = (job.requirements || []).map(r => r.toLowerCase().trim());
+
+    return seekerSkills.some(skill =>
+      reqs.some(r => r.includes(skill) || skill.includes(r)) ||
+      title.includes(skill) ||
+      desc.includes(skill)
+    );
+  });
+   return matchedJobs;
 }
 
 const getAllCompanies=async()=>{
