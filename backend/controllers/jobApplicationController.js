@@ -70,5 +70,14 @@ const searchApplicants=async(req,res)=>{
     }
 }
 
+const specificApplicationById=async(req,res)=>{
+       try{
+          const  apId = req.params.id;
+          const application=await jobApplicationServices.specificApplicationById(apId);
+          res.status(200).json({specificApplication:application});
+       }catch(error){
+        res.status(400).json({message:error.message});
+       }
+}
 
-module.exports={jobApplication,getAllJobapplications,deleteJobApplication,applicationsForSpecificJob,changeApplicationStatus,searchApplicants};
+module.exports={jobApplication,getAllJobapplications,deleteJobApplication,applicationsForSpecificJob,changeApplicationStatus,searchApplicants,specificApplicationById};

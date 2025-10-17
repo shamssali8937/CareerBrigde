@@ -150,5 +150,17 @@ const searchApplicants=async(jobId,status,viewed,searchword)=>{
    return applications;
 }
 
+const specificApplicationById=async(apId)=>{
+  const application = await ApplyJob.findOne({ apId: apId })
+    .populate({
+      path: "seeker",
+      populate: { path: "user", select: "name email photo role" },
+    })
+    .populate("job");
+  if(!application){
+    throw new Error("Application Not Found");
+  }
+  return application;
+}
 
-module.exports={jobApplication,getAllJobapplications,deleteJobApplication,changeApplicationStatus,applicationsForSpecificJob,searchApplicants};
+module.exports={jobApplication,getAllJobapplications,deleteJobApplication,changeApplicationStatus,applicationsForSpecificJob,searchApplicants,specificApplicationById};
