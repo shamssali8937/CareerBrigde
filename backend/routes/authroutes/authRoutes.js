@@ -49,4 +49,7 @@ router.get("/jobSpecificApplications/:id",auth,jobApplicationController.applicat
 //change application status
 router.post("/changeApplicationStatus/:id",auth,jobApplicationController.changeApplicationStatus);
 
+//search applicant as provider
+router.get("/searchApplicants",auth,jobApplicationController.searchApplicants);
+
 module.exports = router;

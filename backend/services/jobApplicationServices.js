@@ -116,4 +116,39 @@ const changeApplicationStatus=async(uId,apId,data)=>{
    return updatedApllication;
 }
 
-module.exports={jobApplication,getAllJobapplications,deleteJobApplication,changeApplicationStatus};
+
+const searchApplicants=async(jobId,status,viewed,searchword)=>{
+    const filter={};
+    const job=await Job.findOne({jobId:jobId});
+     if(!job){
+      throw new Error("Can not find the job");
+     }else{
+      filter.job=job._id;
+     }
+    if(status){
+      filter.status=status;
+    }
+    if(viewed!== undefined){
+      filter.isViewed=viewed;
+    }
+   let applications=await ApplyJob.find(filter).populate({path:"seeker",populate:{path:"user",select:"name email photo role"}});
+   if(searchword){
+     const keyword=searchword.toLowerCase();
+     applications=applications.filter((app)=>{
+      const seeker=app.seeker||{};
+      const user=seeker.user||{};
+      const nameMatch=user.name?.toLowerCase().includes(keyword);
+      const skillMatch=seeker.skills?.some((s)=>
+        s.toLowerCase().includes(keyword)
+      );
+      const expMatch = seeker.experience?.some((e) =>
+        e.title.toLowerCase().includes(keyword)
+      );
+      return nameMatch||skillMatch||expMatch;
+     });
+   }
+   return applications;
+}
+
+
+module.exports={jobApplication,getAllJobapplications,deleteJobApplication,changeApplicationStatus,applicationsForSpecificJob,searchApplicants};
