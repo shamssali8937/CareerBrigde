@@ -2,6 +2,7 @@ const Provider=require("../models/Provider");
 const Job=require("../models/Jobs");
 const User=require("../models/Users");
 const Seeker=require("../models/Seeker");
+const ApplyJob=require("../models/ApplyJob");
 
 
 const postJob=async(uId,data)=>{
@@ -107,4 +108,36 @@ const getJobOfSepecifProvider=async(uId)=>{
       return populatedjob;
 }
 
-module.exports={postJob,editJob,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider};
+const deleteJob=async(uId,jobId)=>{
+    const user=await User.findOne({userId:uId,role:"jobprovider"});
+      if(!user){
+        throw new Error("user is not register with id you logedin");
+      }
+
+      const provider=await Provider.findOne({user:user._id});
+      if(!provider){
+        throw new Error("provider not found");
+      }
+
+      const job=await Job.findOne({jobId:jobId,provider:provider._id});
+      if(!job){
+        throw new Error("job is not found  or you didnt posted job");
+      }else if(job.isdelete===true){
+        throw new Error("Already deleted");
+     }
+
+     if(job.provider.toString() !== provider._id.toString())
+      {
+        throw new Error("you are not authourized to delete job"); 
+      }
+
+      job.isdelete=true;
+
+     const deletedjob=await job.save();
+
+     await ApplyJob.updateMany({ job: job._id },{ $set: { isdelete: true } });
+
+     return deletedjob;
+}
+
+module.exports={postJob,editJob,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob};

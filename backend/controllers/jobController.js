@@ -73,4 +73,14 @@ const getJobOfSepecifProvider=async(req,res)=>{
     }
 }
 
-module.exports={postJob,editJob,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider};
+const deleteJob=async(req,res)=>{
+    try{
+          const jobId=req.params.id;
+         const deletedjob=await postJobServices.deleteJob(req.user.id,jobId);
+         res.status(200).json({Job:deletedjob})
+    }catch(error){
+        res.status(404).json({message:error.message});
+    }
+}
+
+module.exports={postJob,editJob,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob};
