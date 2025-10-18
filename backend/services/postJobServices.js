@@ -3,6 +3,7 @@ const Job=require("../models/Jobs");
 const User=require("../models/Users");
 const Seeker=require("../models/Seeker");
 const ApplyJob=require("../models/ApplyJob");
+const Jobs = require("../models/Jobs");
 
 
 const postJob=async(uId,data)=>{
@@ -140,4 +141,31 @@ const deleteJob=async(uId,jobId)=>{
      return deletedjob;
 }
 
-module.exports={postJob,editJob,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob};
+const searchJobs = async (searchword, jobType, salary, location) => {
+  const andConditions = [
+     { isdelete: false }  // Not deleted
+  ];
+
+  if (jobType) andConditions.push({ jobType: { $regex: jobType, $options: "i" } });
+  if (location) andConditions.push({ location: { $regex: location, $options: "i" } });
+  if (salary) andConditions.push({ salary: { $regex: salary, $options: "i" } });
+
+  if (searchword && searchword.trim() !== "") {
+    const keywordRegex = new RegExp(searchword, "i");
+    andConditions.push({ $or: [{ title: keywordRegex }, { description: keywordRegex }, { requirements: keywordRegex }] });
+    // console.log("Received searchword:", keywordRegex);
+  }
+   
+  const jobs = await Jobs.find({ $and: andConditions })
+    .populate({
+      path: "provider",
+      populate: { path: "user", select: "name email photo role" },
+    });
+// console.dir(andConditions, { depth: null });
+
+  return jobs;
+};
+
+
+
+module.exports={postJob,editJob,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob,searchJobs};

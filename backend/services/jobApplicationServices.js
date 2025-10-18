@@ -118,11 +118,14 @@ const changeApplicationStatus=async(uId,apId,data)=>{
 
 
 const searchApplicants=async(jobId,status,viewed,searchword)=>{
-    const filter={};
+    const filter={ isdelete: false};
     const job=await Job.findOne({jobId:jobId});
      if(!job){
       throw new Error("Can not find the job");
-     }else{
+     }else if(job.isdelete==true){
+       throw new Error("job is deleted");
+     }
+      else{
       filter.job=job._id;
      }
     if(status){

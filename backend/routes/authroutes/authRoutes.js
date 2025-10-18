@@ -58,4 +58,7 @@ router.get("/specificApplicationById/:id",auth,jobApplicationController.specific
 //delete job so that all application also deleted
 router.delete("/deleteJob/:id",auth,jobController.deleteJob);
 
+//search jobs
+router.post("/searchJobs",auth,jobController.searchJobs);
+
 module.exports = router;
