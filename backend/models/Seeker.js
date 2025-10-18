@@ -23,7 +23,20 @@ const experience=new Schema({
 });
 
 experience.plugin(autoincrement,{inc_field:"expId"});
-
+const SocialLinks=new Schema({
+    slId:{
+        type:Number
+     },
+     label:{
+        type:String,
+        required:true
+     },
+     link:{
+        type:String,
+        required:true
+     }
+});
+SocialLinks.plugin(autoincrement,{inc_field:"slId"});
 const education=new Schema({
      eduId:{
         type:Number
@@ -85,6 +98,11 @@ const seeker=new Schema({
      skills:[String],
      education:[education],
      experience:[experience],
+     SocialLinks:[SocialLinks],
+     isdelete:{
+        type:Boolean,
+        default:false
+    },
      cv:{
         type:String,
         required:true
