@@ -13,6 +13,9 @@ const upload=require("../../middleware/upload");
 router.put("/updateUser",auth,upload.single("photo"),userController.updateUser);
 router.delete("/deleteUser/:id",auth,userController.deleteUser);
 
+//getspecificuser
+router.get("/specificUser",auth,userController.getSpecificUser);
+
 ///seeker update
 router.post("/seekerUpdate",auth,upload.single("cv"),seekerController.updateSeeker);
 

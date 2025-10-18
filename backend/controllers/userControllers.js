@@ -49,6 +49,16 @@ const updateUser=async(req,res)=>{
 }
 
 
+const getSpecificUser=async(req,res)=>{
+    try{
+        const user=await userServices.getSpecificUser(req.user.id);
+         res.status(200).json({user:user});
+    }
+    catch(error){
+          res.status(400).json({message:error.message})
+    }
+}
+
 const deleteUser=async (req,res)=>{
     try{
         const id=req.params.id;
@@ -106,4 +116,4 @@ const login=async(req,res)=>{
     }
 }
 
-module.exports={createUser,updateUser,login,deleteUser,getAllUsers,RefreshToken};
+module.exports={createUser,updateUser,login,deleteUser,getAllUsers,RefreshToken,getSpecificUser};
