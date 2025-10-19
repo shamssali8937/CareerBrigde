@@ -10,4 +10,14 @@ const updateProvider=async(req,res)=>{
           res.status(400).json({message:error.message})
     }
 }
-module.exports={updateProvider};
+
+const getProviderProfile=async(req,res)=>{
+  try{
+       const provider=await providerServices.getProviderProfile(req.user.id);
+       res.status(200).json({provider:provider});
+  }catch(error){
+     res.status(400).json({message:error.message});
+  }
+}
+
+module.exports={updateProvider,getProviderProfile};

@@ -27,4 +27,17 @@ const updateProvider=async(uId,data)=>{
       return updatedprovider;
 }
 
-module.exports={updateProvider};
+const getProviderProfile=async(uId)=>{
+    const user=await User.findOne({userId:uId,role:"jobprovider"});
+    if(!user){
+        throw new Error("user not found with id you loged in")
+    }
+    const seeker=await Provider.findOne({user:user._id}).populate("user");
+    if(!seeker){
+        throw new Error("Profile not found");
+    }
+    return seeker;
+    
+}
+
+module.exports={updateProvider,getProviderProfile};

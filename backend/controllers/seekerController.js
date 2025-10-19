@@ -22,4 +22,13 @@ const updateSeeker=async(req,res)=>{
     }
 }
 
-module.exports={updateSeeker};
+const getSeekerProfile=async(req,res)=>{
+  try{
+       const seeker=await seekerServices.getSeekerProfile(req.user.id);
+       res.status(200).json({seeker:seeker});
+  }catch(error){
+     res.status(400).json({message:error.message});
+  }
+}
+
+module.exports={updateSeeker,getSeekerProfile};

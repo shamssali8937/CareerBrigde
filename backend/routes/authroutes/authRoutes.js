@@ -64,4 +64,11 @@ router.delete("/deleteJob/:id",auth,jobController.deleteJob);
 //search jobs
 router.post("/searchJobs",auth,jobController.searchJobs);
 
+//get seekerprofile
+router.get("/seekerProfile",auth,seekerController.getSeekerProfile);
+
+//getproviderProfile
+router.get("/providerProfile",auth,providerController.getProviderProfile);
+
+
 module.exports = router;

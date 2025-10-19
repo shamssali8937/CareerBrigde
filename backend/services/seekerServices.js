@@ -42,4 +42,17 @@ const updateSeeker=async(uId,data,file)=>{
    return updatedseeker;
 }
 
-module.exports = { updateSeeker };
+const getSeekerProfile=async(uId)=>{
+    const user=await User.findOne({userId:uId,role:"jobseeker"});
+    if(!user){
+        throw new Error("user not found with id you loged in")
+    }
+    const seeker=await Seeker.findOne({user:user._id}).populate("user");
+    if(!seeker){
+        throw new Error("Profile not found");
+    }
+    return seeker;
+    
+}
+
+module.exports = { updateSeeker, getSeekerProfile };
