@@ -1,0 +1,171 @@
+const Provider=require("../models/Provider");
+const Job=require("../models/Jobs");
+const User=require("../models/Users");
+const Seeker=require("../models/Seeker");
+const ApplyJob=require("../models/ApplyJob");
+const Jobs = require("../models/Jobs");
+
+
+const postJob=async(uId,data)=>{
+      const user=await User.findOne({userId:uId,role:"jobprovider"});
+      if(!user){
+        throw new Error("user is not register with id you logedin");
+      }
+
+      const provider=await Provider.findOne({user:user._id});
+      if(!provider){
+        throw new Error("user is not found");
+      }
+      
+      const newjob= new Job({...data,provider:provider._id});
+      const savedjob=await newjob.save();
+      const populatedjob=await Job.findById(savedjob._id).populate({path:"provider",populate:{path:"user",select: "name email photo role userId"}});
+      return populatedjob;
+
+}
+
+const editJob=async(uId,data)=>{
+      const user=await User.findOne({userId:uId,role:"jobprovider"});
+      if(!user){
+        throw new Error("user is not register with id you logedin");
+      }
+
+      const provider=await Provider.findOne({user:user._id});
+      if(!provider){
+        throw new Error("user is not found");
+      }
+
+      const job=await Job.findOne({jobId:data.jobId,provider:provider._id});
+      if(!job){
+       throw new Error("job with the id u are sending doent exist or u didnt posted job"); 
+      }
+      
+      const editedjob=await Job.findByIdAndUpdate(job._id,data,{new:true});
+      const populatedjob=await Job.findById(editedjob._id).populate({path:"provider",populate:{path:"user",select: "name email photo role userId"}});
+      return populatedjob;
+
+}
+
+const getAllJobs=async(uId)=>{ 
+   const user = await User.findOne({userId:uId});
+    if (!user) {
+      throw new Error("User not found");
+    }
+    const seeker = await Seeker.findOne({ user: user._id });
+    if (!seeker) {
+      throw new Error("Seeker profile not found");
+    }
+   const seekerSkills = seeker.skills.map(s => s.toLowerCase());
+   const allJobs=await Job.find().populate({path:"provider"});
+   if(!allJobs){
+    throw new Error("No job is posted yet");
+   }
+   const matchedJobs = allJobs.filter(job => {
+    const title = job.title?.toLowerCase() || "";
+    const desc = job.description?.toLowerCase() || "";
+    const reqs = (job.requirements || []).map(r => r.toLowerCase().trim());
+
+    return seekerSkills.some(skill =>
+      reqs.some(r => r.includes(skill) || skill.includes(r)) ||
+      title.includes(skill) ||
+      desc.includes(skill)
+    );
+  });
+   return matchedJobs;
+}
+
+const getAllCompanies=async()=>{
+  const allCompanies=await Provider.find().populate({path:"user", select: "name photo email"});
+   if(!allCompanies){
+    throw new Error("No Company found");
+   }
+   return allCompanies
+}
+
+const getJobsOfSpecificCompany=async(id)=>{
+    const provider=await Provider.findOne({providerId:id});
+    if(!provider){
+      throw new Error("no company found");
+    }
+    const jobs=await Job.find({provider:provider._id}).populate({path:"provider",populate:{path:"user",select: "name email photo role userId"}});
+   return jobs;
+}
+
+
+const getJobOfSepecifProvider=async(uId)=>{
+        const user=await User.findOne({userId:uId,role:"jobprovider"});
+      if(!user){
+        throw new Error("user is not register with id you logedin");
+      }
+
+      const provider=await Provider.findOne({user:user._id});
+      if(!provider){
+        throw new Error("user is not found");
+      }
+      const populatedjob=await Job.find({provider:provider._id}).populate({path:"provider",populate:{path:"user",select: "name email photo role userId"}});
+      if (!populatedjob||populatedjob.length===0) {
+        return [];
+      }
+      return populatedjob;
+}
+
+const deleteJob=async(uId,jobId)=>{
+    const user=await User.findOne({userId:uId,role:"jobprovider"});
+      if(!user){
+        throw new Error("user is not register with id you logedin");
+      }
+
+      const provider=await Provider.findOne({user:user._id});
+      if(!provider){
+        throw new Error("provider not found");
+      }
+
+      const job=await Job.findOne({jobId:jobId,provider:provider._id});
+      if(!job){
+        throw new Error("job is not found  or you didnt posted job");
+      }else if(job.isdelete===true){
+        throw new Error("Already deleted");
+     }
+
+     if(job.provider.toString() !== provider._id.toString())
+      {
+        throw new Error("you are not authourized to delete job"); 
+      }
+
+      job.isdelete=true;
+
+     const deletedjob=await job.save();
+
+     await ApplyJob.updateMany({ job: job._id },{ $set: { isdelete: true } });
+
+     return deletedjob;
+}
+
+const searchJobs = async (searchword, jobType, salary, location) => {
+  const andConditions = [
+     { isdelete: false }  // Not deleted
+  ];
+
+  if (jobType) andConditions.push({ jobType: { $regex: jobType, $options: "i" } });
+  if (location) andConditions.push({ location: { $regex: location, $options: "i" } });
+  if (salary) andConditions.push({ salary: { $regex: salary, $options: "i" } });
+
+  if (searchword && searchword.trim() !== "") {
+    const keywordRegex = new RegExp(searchword, "i");
+    andConditions.push({ $or: [{ title: keywordRegex }, { description: keywordRegex }, { requirements: keywordRegex }] });
+    // console.log("Received searchword:", keywordRegex);
+  }
+   
+  const jobs = await Jobs.find({ $and: andConditions })
+    .populate({
+      path: "provider",
+      populate: { path: "user", select: "name email photo role" },
+    });
+// console.dir(andConditions, { depth: null });
+
+  return jobs;
+};
+
+
+
+module.exports={postJob,editJob,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob,searchJobs};

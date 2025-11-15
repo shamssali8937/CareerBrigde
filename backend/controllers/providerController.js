@@ -1,14 +1,6 @@
 const providerServices=require("../services/providerServices");
 
-const addProviderProfile=async (req,res)=>{
-    try{
-        const provider=await providerServices.addProviderProfile(req.body);
-          res.status(200).json({userDetail:provider});
-    } 
-    catch(error){
-          res.status(400).json({message:error.message})
-    }
-}
+
 const updateProvider=async(req,res)=>{
     try{
         const providerupdated=await providerServices.updateProvider(req.user.id,req.body);
@@ -18,4 +10,14 @@ const updateProvider=async(req,res)=>{
           res.status(400).json({message:error.message})
     }
 }
-module.exports={addProviderProfile,updateProvider};
+
+const getProviderProfile=async(req,res)=>{
+  try{
+       const provider=await providerServices.getProviderProfile(req.user.id);
+       res.status(200).json({provider:provider});
+  }catch(error){
+     res.status(400).json({message:error.message});
+  }
+}
+
+module.exports={updateProvider,getProviderProfile};

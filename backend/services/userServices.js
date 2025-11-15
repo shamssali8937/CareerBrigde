@@ -25,6 +25,14 @@ const login=async(email,password)=>{
    return user;
 }
 
+const getSpecificUser=async(uId)=>{
+    const user=await User.findOne({userId:uId});
+     if(!user){
+         throw new Error("no user existed");
+     }
+     return user;
+}
+
 const getAllUsers=async()=>{
     const allUsers=await User.find({isdelete:false});
      if(!allUsers){
@@ -74,4 +82,4 @@ const deleteUser=async(id)=>{
 
 
 
-module.exports = {createUser,updateUser, login, deleteUser, getAllUsers};
+module.exports = {createUser,updateUser, login, deleteUser, getAllUsers, getSpecificUser};

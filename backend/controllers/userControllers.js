@@ -4,7 +4,7 @@ const jwt=require("jsonwebtoken");
 const refreshTokens = [];
 
 const createAccessToken=(user)=>{
-     return jwt.sign({id:user.userId,role:user.role},process.env.SECRET,{expiresIn:"3h"});
+     return jwt.sign({id:user.userId,role:user.role},process.env.SECRET,{expiresIn:"1h"});
 }
 
 const createRefreshToken=(user)=>{
@@ -33,10 +33,10 @@ const createUser=async(req,res)=>{
 };
 
 const updateUser=async(req,res)=>{
-    const id=req.params.id;
+    // const id=req.params.id;
     // console.log("FILE:", req.file);
     try{
-         const updateuser=await userServices.updateUser(id,req.body,req.file);
+         const updateuser=await userServices.updateUser(req.user.id,req.body,req.file);
          if(!updateuser)
          {
            return  res.status(404).json({ message: "User not found" });
@@ -48,6 +48,16 @@ const updateUser=async(req,res)=>{
     }
 }
 
+
+const getSpecificUser=async(req,res)=>{
+    try{
+        const user=await userServices.getSpecificUser(req.user.id);
+         res.status(200).json({user:user});
+    }
+    catch(error){
+          res.status(400).json({message:error.message})
+    }
+}
 
 const deleteUser=async (req,res)=>{
     try{
@@ -106,4 +116,4 @@ const login=async(req,res)=>{
     }
 }
 
-module.exports={createUser,updateUser,login,deleteUser,getAllUsers,RefreshToken};
+module.exports={createUser,updateUser,login,deleteUser,getAllUsers,RefreshToken,getSpecificUser};

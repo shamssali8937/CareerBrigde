@@ -17,6 +17,10 @@ const provider=new Schema({
         type:String,
         required:true
      },
+      companyname:{
+        type:String,
+        required:true
+     },
      goalOfCompany:{
         type:String,
         required:true
@@ -36,7 +40,11 @@ const provider=new Schema({
      aboutCompany:{
         type:String,
         required:true
-     }
+     },
+     isdelete:{
+        type:Boolean,
+        default:false
+    }
      
 },{timestamps:true});
 provider.plugin(autoincrement,{inc_field:"providerId"});

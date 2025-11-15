@@ -27,7 +27,6 @@ const job=new Schema({
      },
       salary:{
         type:String,
-        required:true
      },
       description:{
         type:String,
@@ -43,7 +42,11 @@ const job=new Schema({
     lastDate:{
         type:Date,
         required:true
-     }
+     },
+     isdelete:{
+        type:Boolean,
+        default:false
+    }
 },{timestamps:true});
 job.plugin(autoincrement,{inc_field:"jobId"});
 
