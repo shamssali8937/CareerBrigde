@@ -6,13 +6,20 @@ import { useDispatch,useSelector } from "react-redux";
 import { setEmail } from "../../Redux/Slice/signupSlice";
 import { useState } from "react";
 import { FaGoogle } from "react-icons/fa";
+import axios from 'axios';
+import CustomizedSnackbars from "../../components/CustomizedSnackbars"; 
 
 function Login() {
 
   const [clicked,setclicked]=useState({});
   const statedata=useSelector((state)=>state.signup);
-   const dispatch=useDispatch();
-   const [data,setdata]=useState({
+  const dispatch=useDispatch();
+  const [opensnackbar,setopensackbar]=useState(false);
+  const [snackbarmessage,setsnackbarmessage]=useState("");
+  const [snackbarseverity,setsnackbarseverity]=useState("success");
+  const [redirectPath, setRedirectPath] = useState("#");
+  const [canGo,SetCanGo]=useState(false);
+  const [data,setdata]=useState({
     email:statedata.email,
     password:""
    });
@@ -35,6 +42,34 @@ function Login() {
       e.preventDefault();
       return;
     }
+    axios.post("http://localhost:4321/api/users/Login",data).then((response)=>{
+        if(response.status===200){
+           const accessToken = response.data.accessToken;
+           const refreshToken = response.data.refreshToken;
+          localStorage.setItem("token",accessToken);
+          localStorage.setItem("refreshtoken",refreshToken);
+          console.log(response.data);
+          
+             axios.defaults.headers.common['Authorization']=`Bearer ${accessToken}`;
+             if(response.data.user.role==="jobprovider"){
+                setRedirectPath("/providerpage");
+             }
+             else
+             {
+              setRedirectPath("/Homepage");
+             }
+               SetCanGo(true); 
+          
+        }else{
+          setsnackbarmessage("Invalid Credentials");
+          setsnackbarseverity("error");
+          setopensackbar(true);
+        }
+      }).catch((error)=>{
+          setsnackbarmessage("Invalid Credentials");
+          setsnackbarseverity("error");
+          setopensackbar(true);
+    })
       dispatch(setEmail(data.email));
       console.log(statedata);
    }
@@ -61,7 +96,7 @@ function Login() {
         fullWidth
         onClick={handlesignin}
         component={Link}
-        to="/Homepage"
+        to={canGo ? redirectPath : "#"}
         sx={{ background: "#956fe2", mt: 3, py: 1.5, fontSize: "16px", width: "70%" }}
       >
         Sign In
@@ -100,7 +135,14 @@ function Login() {
           signup
         </Link>
       </p>
+        <CustomizedSnackbars
+              open={opensnackbar}
+              message={snackbarmessage}
+              severity={snackbarseverity}
+              onClose={() => setopensackbar(false)}
+            />       
     </Layout>
+    
   );
 }
 
