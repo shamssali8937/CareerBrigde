@@ -4,14 +4,14 @@ const userRoutes = require("./routes/userRoutes");
 const authRoutes=require("./routes/authroutes/authRoutes");
 const path=require("path");
 const dotenv = require("dotenv");
-
+const cors=require("cors");
 
 dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(express.json());
-
+app.use(cors());
 // Connect MongoDB
 connectDB();
 
