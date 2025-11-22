@@ -8,10 +8,11 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setDetails } from "../../Redux/Slice/signupSlice";
+import axios from "axios";
 
 function SignUpDetail() {
   
-  const location = useLocation();
+
   const [clicked,setclicked]=useState({});
   const [isValid, setIsValid] = useState(false);
   const dispatch=useDispatch();
@@ -36,12 +37,18 @@ function SignUpDetail() {
   
   const handleImageChange = (file) => {
     const url = URL.createObjectURL(file);
-       setdata((prev) => ({ ...prev, img: url }));
-       
+     //  setdata((prev) => ({ ...prev, img: url }));
+       setdata((prev) => ({
+         ...prev,
+         img: url, 
+         file: file   
+       })); 
      };
      
      const handleback=()=>{
       dispatch(setDetails({
+      //  email:statedata.email,
+      //  role:statedata.role,
        name:data.name,
       //  phone:data.phone,
        img:data.img
@@ -58,7 +65,28 @@ function SignUpDetail() {
         })
        if(data.name&&data.password&&data.password2&&data.img&&data.password===data.password2)
     {
+           const User = new FormData();
+           User.append("name", data.name);
+           User.append("email", statedata.email);
+           User.append("role", statedata.role);
+           User.append("password", data.password);
+           User.append("photo", data.file);
+           axios.post("http://localhost:4321/api/users/createUser",User).then((response)=>{
+            if(response.status===200)
+            {
+              console.log("user created",User)
+            }
+            else
+            {
+              console.log("Erorr in creating user")
+            }
+           }).catch((err) => console.log(err));
+
+      
+
       dispatch(setDetails({
+      //  email:statedata.email,
+      //  role:statedata.role,
        name:data.name,
       //  phone:data.phone,
        img:data.img
