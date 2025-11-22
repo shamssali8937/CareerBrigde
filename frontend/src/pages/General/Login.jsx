@@ -1,6 +1,6 @@
 import { Button, Typography } from "@mui/material";
 import TextInput from "../../components/TextInput";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Layout from "../../Layouts/Layout";
 import { useDispatch,useSelector } from "react-redux";
 import { setEmail } from "../../Redux/Slice/signupSlice";
@@ -19,6 +19,7 @@ function Login() {
   const [snackbarseverity,setsnackbarseverity]=useState("success");
   const [redirectPath, setRedirectPath] = useState("#");
   const [canGo,SetCanGo]=useState(false);
+  const navigate=useNavigate();
   const [data,setdata]=useState({
     email:statedata.email,
     password:""
@@ -52,13 +53,15 @@ function Login() {
           
              axios.defaults.headers.common['Authorization']=`Bearer ${accessToken}`;
              if(response.data.user.role==="jobprovider"){
-                setRedirectPath("/providerpage");
+                //setRedirectPath("/providerpage");
+                navigate("/providerpage");
              }
              else
              {
-              setRedirectPath("/Homepage");
+              //setRedirectPath("/Homepage");
+              navigate("/Homepage");
              }
-               SetCanGo(true); 
+              // SetCanGo(true); 
           
         }else{
           setsnackbarmessage("Invalid Credentials");
@@ -95,8 +98,8 @@ function Login() {
         color="primary"
         fullWidth
         onClick={handlesignin}
-        component={Link}
-        to={canGo ? redirectPath : "#"}
+        // component={Link}
+        // to={canGo ? redirectPath : "#"}
         sx={{ background: "#956fe2", mt: 3, py: 1.5, fontSize: "16px", width: "70%" }}
       >
         Sign In

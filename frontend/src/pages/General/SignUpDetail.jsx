@@ -5,18 +5,20 @@ import { Link,useLocation } from "react-router-dom";
 import Layout from "../../Layouts/Layout";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import { useState } from "react";
+import { useState,useNavigate } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setDetails } from "../../Redux/Slice/signupSlice";
+import axios from "axios";
 
 function SignUpDetail() {
   
-  const location = useLocation();
+
   const [clicked,setclicked]=useState({});
   const [isValid, setIsValid] = useState(false);
   const dispatch=useDispatch();
   const statedata=useSelector((state)=>state.signup);
   const role=statedata.role;
+  const navigate=useNavigate();
   const [data,setdata]=useState({
     name:statedata.details.name,
     phone:statedata.details.phone,
@@ -36,12 +38,18 @@ function SignUpDetail() {
   
   const handleImageChange = (file) => {
     const url = URL.createObjectURL(file);
-       setdata((prev) => ({ ...prev, img: url }));
-       
+     //  setdata((prev) => ({ ...prev, img: url }));
+       setdata((prev) => ({
+         ...prev,
+         img: url, 
+         file: file   
+       })); 
      };
      
      const handleback=()=>{
       dispatch(setDetails({
+      //  email:statedata.email,
+      //  role:statedata.role,
        name:data.name,
       //  phone:data.phone,
        img:data.img
@@ -58,7 +66,33 @@ function SignUpDetail() {
         })
        if(data.name&&data.password&&data.password2&&data.img&&data.password===data.password2)
     {
+           const User = new FormData();
+           User.append("name", data.name);
+           User.append("email", statedata.email);
+           User.append("role", statedata.role);
+           User.append("password", data.password);
+           User.append("photo", data.file);
+           axios.post("http://localhost:4321/api/users/createUser",User).then((response)=>{
+            if(response.status===200)
+            {
+              console.log("user created",User);
+             if (role === "jobseeker") {
+               navigate("/signupseeker");
+             } else {
+               navigate("/signupprovider");
+             }
+            }
+            else
+            {
+              console.log("Erorr in creating user")
+            }
+           }).catch((err) => console.log(err));
+
+      
+
       dispatch(setDetails({
+      //  email:statedata.email,
+      //  role:statedata.role,
        name:data.name,
       //  phone:data.phone,
        img:data.img
@@ -76,7 +110,7 @@ function SignUpDetail() {
 
   return (
      <Layout rightImage="/login.svg">
-       <form className="flex flex-col items-center w-full mt-6">
+       <form onSubmit={handlesubmit} className="flex flex-col items-center w-full mt-6">
           
            <div className="flex flex-col items-center">
             <ProfileAvatar file={data.img} onChange={handleImageChange} />
@@ -112,13 +146,13 @@ function SignUpDetail() {
              </Button>    
 
             <Button
-                
+                type="submit"
                  variant="contained"
                  color="primary"
                  endIcon={<ArrowForwardIcon/>}
-                 component={Link}
-                 to={isValid?(role==="jobseeker"?"/signupseeker":"/signupprovider"):""}
-                 onClick={handlesubmit}
+                //  component={Link}
+                //  to={isValid?(role==="jobseeker"?"/signupseeker":"/signupprovider"):""}
+                //  onClick={handlesubmit}
                  sx={{
                    background: "#956fe2",
                    py: 1.5,
