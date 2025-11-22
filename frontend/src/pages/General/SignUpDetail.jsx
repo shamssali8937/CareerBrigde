@@ -5,7 +5,7 @@ import { Link,useLocation } from "react-router-dom";
 import Layout from "../../Layouts/Layout";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import { useState } from "react";
+import { useState,useNavigate } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setDetails } from "../../Redux/Slice/signupSlice";
 import axios from "axios";
@@ -18,6 +18,7 @@ function SignUpDetail() {
   const dispatch=useDispatch();
   const statedata=useSelector((state)=>state.signup);
   const role=statedata.role;
+  const navigate=useNavigate();
   const [data,setdata]=useState({
     name:statedata.details.name,
     phone:statedata.details.phone,
@@ -74,7 +75,16 @@ function SignUpDetail() {
            axios.post("http://localhost:4321/api/users/createUser",User).then((response)=>{
             if(response.status===200)
             {
+<<<<<<< HEAD
               console.log("user created",User)
+=======
+              console.log("user created",User);
+             if (role === "jobseeker") {
+               navigate("/signupseeker");
+             } else {
+               navigate("/signupprovider");
+             }
+>>>>>>> 43eeae4cb4ea7ef42fc88c3be01c3b579c402976
             }
             else
             {
@@ -104,7 +114,7 @@ function SignUpDetail() {
 
   return (
      <Layout rightImage="/login.svg">
-       <form className="flex flex-col items-center w-full mt-6">
+       <form onSubmit={handlesubmit} className="flex flex-col items-center w-full mt-6">
           
            <div className="flex flex-col items-center">
             <ProfileAvatar file={data.img} onChange={handleImageChange} />
@@ -140,13 +150,13 @@ function SignUpDetail() {
              </Button>    
 
             <Button
-                
+                type="submit"
                  variant="contained"
                  color="primary"
                  endIcon={<ArrowForwardIcon/>}
-                 component={Link}
-                 to={isValid?(role==="jobseeker"?"/signupseeker":"/signupprovider"):""}
-                 onClick={handlesubmit}
+                //  component={Link}
+                //  to={isValid?(role==="jobseeker"?"/signupseeker":"/signupprovider"):""}
+                //  onClick={handlesubmit}
                  sx={{
                    background: "#956fe2",
                    py: 1.5,
