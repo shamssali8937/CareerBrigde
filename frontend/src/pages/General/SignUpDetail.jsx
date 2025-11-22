@@ -18,6 +18,7 @@ function SignUpDetail() {
   const dispatch=useDispatch();
   const statedata=useSelector((state)=>state.signup);
   const role=statedata.role;
+
   const [data,setdata]=useState({
     name:statedata.details.name,
     phone:statedata.details.phone,
@@ -140,7 +141,7 @@ function SignUpDetail() {
              </Button>    
 
             <Button
-                
+                type="submit"
                  variant="contained"
                  color="primary"
                  endIcon={<ArrowForwardIcon/>}
