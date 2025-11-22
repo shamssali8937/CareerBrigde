@@ -19,8 +19,9 @@ const createUser=async(req,res)=>{
             // req.body.photo=`${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
             req.body.photo=`uploads/${req.file.filename}`;
         }
-        const user=await userServices.createUser(req.body);    
-        res.status(200).json(user);
+        const user=await userServices.createUser(req.body);   
+        const accessToken=createAccessToken(user); 
+        res.status(200).json({user:user,accessToken:accessToken});
     }
     catch(error){
         if(error.code===11000){

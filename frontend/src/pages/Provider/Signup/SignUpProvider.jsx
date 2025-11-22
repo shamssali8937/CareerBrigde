@@ -2,13 +2,41 @@ import Layout from "../../../Layouts/Layout";
 import ProviderForm from "../../../components/ProviderForm";
 import { useDispatch } from "react-redux";
 import { setProviderInfo } from "../../../Redux/Slice/signupSlice";
+import axios from "axios";
 
 function SignUpProvider() {
   const dispatch = useDispatch();
 
-  const handleFinish = (data) => {
+  const handleFinish = async (data) => {
     // 🔹 You can use this to update Redux (if needed again)
-    dispatch(setProviderInfo(data));
+    const token = localStorage.getItem("accessToken");
+    console.log(token);
+  if (token) {
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  }
+
+  try {
+    const provider={
+    contact: data.companycontact,
+    companyname:data.comapnyname,
+    goalOfCompany:data.goalofcompany,
+    address: data.addressofcompany,
+    positionInCompany: data.position,
+    tenureTimePeriod:data.tenuretimeperiod,
+    aboutCompany:data.aboutcompany
+    }
+    console.log("before post",provider);
+    const response = await axios.post("http://localhost:4321/api/auth/updateProvider",provider);
+    if (response.status === 200) {
+      console.log("Profile updated", response.data);
+      dispatch(setProviderInfo(data));  // Only dispatch after success
+    } else {
+      console.log("Error in profile updation");
+    }
+  } catch (err) {
+    console.log("Axios error:", err);
+  }
+    //dispatch(setProviderInfo(data));
     console.log("Final provider data:", data);
   };
 

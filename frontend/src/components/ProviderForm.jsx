@@ -17,13 +17,13 @@ function ProviderForm({
 
   const [clicked, setClicked] = useState({});
   const [data, setData] = useState({
-    comapnyname: statedata.providerInfo.comapnyname,
-    companycontact: statedata.providerInfo.companycontact,
-    goalofcompany: statedata.providerInfo.goalofcompany,
-    aboutcompany: statedata.providerInfo.aboutcompany,
-    addressofcompany: statedata.providerInfo.addressofcompany,
-    position:statedata.providerInfo.position,
-    tenuretimeperiod:statedata.providerInfo.tenuretimeperiod
+    comapnyname: statedata.providerInfo.comapnyname||"",
+    companycontact: statedata.providerInfo.companycontact||"",
+    goalofcompany: statedata.providerInfo.goalofcompany||"",
+    aboutcompany: statedata.providerInfo.aboutcompany||"",
+    addressofcompany: statedata.providerInfo.addressofcompany||"",
+    position:statedata.providerInfo.position||"",
+    tenuretimeperiod:statedata.providerInfo.tenuretimeperiod||""
   });
 
   const handleChange = (e) => {

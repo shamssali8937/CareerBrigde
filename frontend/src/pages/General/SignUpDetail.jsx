@@ -75,7 +75,8 @@ function SignUpDetail() {
            axios.post("http://localhost:4321/api/users/createUser",User).then((response)=>{
             if(response.status===200)
             {
-              console.log("user created",User)
+              console.log("user created",response.data.user)
+              localStorage.setItem("accessToken",response.data.accessToken);
             }
             else
             {
