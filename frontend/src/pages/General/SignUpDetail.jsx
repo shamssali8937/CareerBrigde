@@ -105,7 +105,7 @@ function SignUpDetail() {
 
   return (
      <Layout rightImage="/login.svg">
-       <form className="flex flex-col items-center w-full mt-6">
+       <form  className="flex flex-col items-center w-full mt-6">
           
            <div className="flex flex-col items-center">
             <ProfileAvatar file={data.img} onChange={handleImageChange} />
