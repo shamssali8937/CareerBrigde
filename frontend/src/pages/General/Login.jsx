@@ -8,6 +8,7 @@ import { useState } from "react";
 import { FaGoogle } from "react-icons/fa";
 import axios from 'axios';
 import CustomizedSnackbars from "../../components/CustomizedSnackbars"; 
+import { setUser } from "../../Redux/Slice/userDetailSlice";
 
 function Login() {
 
@@ -55,6 +56,7 @@ function Login() {
              if(response.data.user.role==="jobprovider"){
                 //setRedirectPath("/providerpage");
                 navigate("/providerpage");
+                dispatch(setUser(response.data.user));
              }
              else
              {

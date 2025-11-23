@@ -39,14 +39,18 @@ function HomeProvider() {
     const [jobs,setjobs]=useState([]);
     const [editingjob,seteditigjob]=useState(null);
     const [clicked,setclicked]=useState({});
-     const statedata=useSelector((state)=>state.signup);
+    const statedata=useSelector((state)=>state.signup);
+    const stateUserdata=useSelector((state)=>state.userDetail.user);
+    const backendUrl = "http://localhost:4321/";
     const dispatch=useDispatch();
 
     const handlesccordionshange = (panel) => (event,isExpanded) => {
     setexpanded(isExpanded ? panel : false);
    };
 
-   const imgpath=statedata.details.img;
+   
+
+   const imgpath=statedata.details.img||`${backendUrl}${stateUserdata.photo}`;
   
     const handlechange=(e)=>{
       const {name,value}=e.target;
