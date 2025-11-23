@@ -3,14 +3,18 @@ import { createSlice } from "@reduxjs/toolkit";
 const userDetailSlice=createSlice({
     name:"userDetail",
     initialState:{
-        user:{}
+        user:{},
+        provider:{}
     },
     reducers:{
         setUser:(state,action)=>{
+            state.user=action.payload
+        },
+        setProviderDetail:(state,action)=>{
             state.user=action.payload
         }
     }
 });
 
-export const { setUser } = userDetailSlice.actions;
+export const { setUser, setProviderDetail } = userDetailSlice.actions;
 export default userDetailSlice.reducer;

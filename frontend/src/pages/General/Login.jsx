@@ -8,7 +8,7 @@ import { useState } from "react";
 import { FaGoogle } from "react-icons/fa";
 import axios from 'axios';
 import CustomizedSnackbars from "../../components/CustomizedSnackbars"; 
-import { setUser } from "../../Redux/Slice/userDetailSlice";
+import { setProviderDetail, setUser } from "../../Redux/Slice/userDetailSlice";
 
 function Login() {
 
@@ -55,8 +55,9 @@ function Login() {
              axios.defaults.headers.common['Authorization']=`Bearer ${accessToken}`;
              if(response.data.user.role==="jobprovider"){
                 //setRedirectPath("/providerpage");
-                navigate("/providerpage");
                 dispatch(setUser(response.data.user));
+                navigate("/providerpage");
+               
              }
              else
              {
