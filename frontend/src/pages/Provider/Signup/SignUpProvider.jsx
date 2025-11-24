@@ -8,7 +8,6 @@ function SignUpProvider() {
   const dispatch = useDispatch();
 
   const handleFinish = async (data) => {
-    // 🔹 You can use this to update Redux (if needed again)
     const token = localStorage.getItem("accessToken");
     console.log(token);
   if (token) {
@@ -29,7 +28,7 @@ function SignUpProvider() {
     const response = await axios.post("http://localhost:4321/api/auth/updateProvider",provider);
     if (response.status === 200) {
       console.log("Profile updated", response.data);
-      dispatch(setProviderInfo(data));  // Only dispatch after success
+      dispatch(setProviderInfo(data));
     } else {
       console.log("Error in profile updation");
     }

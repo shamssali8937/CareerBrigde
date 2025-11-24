@@ -1,7 +1,7 @@
 import { Button, Typography, Radio, RadioGroup, FormControlLabel } from "@mui/material";
 import TextInput from "../../components/TextInput";
 import ProfileAvatar from "../../components/ProfileAvatar";
-import { Link,useLocation } from "react-router-dom";
+import { Link,useLocation, useNavigate } from "react-router-dom";
 import Layout from "../../Layouts/Layout";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
@@ -16,6 +16,7 @@ function SignUpDetail() {
   const [clicked,setclicked]=useState({});
   const [isValid, setIsValid] = useState(false);
   const dispatch=useDispatch();
+  const navigate=useNavigate();
   const statedata=useSelector((state)=>state.signup);
   const role=statedata.role;
 
@@ -38,7 +39,6 @@ function SignUpDetail() {
   
   const handleImageChange = (file) => {
     const url = URL.createObjectURL(file);
-     //  setdata((prev) => ({ ...prev, img: url }));
        setdata((prev) => ({
          ...prev,
          img: url, 
@@ -47,19 +47,13 @@ function SignUpDetail() {
      };
      
      const handleback=()=>{
-      dispatch(setDetails({
-      //  email:statedata.email,
-      //  role:statedata.role,
-       name:data.name,
-      //  phone:data.phone,
-       img:data.img
-      }));
+      dispatch(setDetails({name:data.name,img:data.img}));
      }
      
-     const handlesubmit=()=>{
+     const handlesubmit=(e)=>{
+      e.preventDefault();
       setclicked({
           name:true,
-          // phone:true,
           password:true,
           password2:true,
           img:true
@@ -82,31 +76,23 @@ function SignUpDetail() {
             {
               console.log("Erorr in creating user")
             }
-           }).catch((err) => console.log(err));
-
-      
-
-      dispatch(setDetails({
-      //  email:statedata.email,
-      //  role:statedata.role,
-       name:data.name,
-      //  phone:data.phone,
-       img:data.img
-      }));
+          }).catch((err) => console.log(err));
+       
+      dispatch(setDetails({name:data.name,img:data.img}));
+      if (role === "jobseeker") {
+      navigate("/signupseeker");
+      } else {
+        navigate("/signupprovider");
+      }
       console.log(statedata.details);
-     setIsValid(true);
+    //  setIsValid(true);
       
-    }
-    else
-    {
-       setIsValid(false);
-      return
     }
    }
 
   return (
      <Layout rightImage="/login.svg">
-       <form  className="flex flex-col items-center w-full mt-6">
+       <form onSubmit={handlesubmit} className="flex flex-col items-center w-full mt-6">
           
            <div className="flex flex-col items-center">
             <ProfileAvatar file={data.img} onChange={handleImageChange} />
@@ -119,7 +105,6 @@ function SignUpDetail() {
             }
            </div>
             <TextInput label="Name" id="name" name="name" type="text" value={data.name} required onChange={handlechange} error={clicked.name&&!data.name} helperText={clicked.name&&!data.name?"Name is required":""} />
-            {/* <TextInput label="Contact Info" name="phone" id="phone"  type="text" value={data.phone} onChange={handlechange} error={clicked.phone&&!data.phone} helperText={clicked.phone&&!data.phone?"Phone is required":""}/> */}
             <TextInput label="Password" name="password" type="password" value={data.password} required onChange={handlechange} error={clicked.password&&!data.password} helperText={clicked.password&&!data.password?"Password is required":""}/> 
             <TextInput label="Confirm Password" name="password2" type="password" value={data.password2} required onChange={handlechange} error={clicked.password2&&!data.password2} helperText={clicked.password2&&!data.password2?"Password is required":clicked.password2&&data.password2!==data.password?"Password do not match":""}/>     
          
@@ -146,9 +131,9 @@ function SignUpDetail() {
                  variant="contained"
                  color="primary"
                  endIcon={<ArrowForwardIcon/>}
-                 component={Link}
-                 to={isValid?(role==="jobseeker"?"/signupseeker":"/signupprovider"):""}
-                 onClick={handlesubmit}
+                //  component={Link}
+                //  to={isValid?(role==="jobseeker"?"/signupseeker":"/signupprovider"):""}
+                //  onClick={handlesubmit}
                  sx={{
                    background: "#956fe2",
                    py: 1.5,
