@@ -14,16 +14,17 @@ function ProviderForm({
 }) {
   const dispatch = useDispatch();
   const statedata = useSelector((state) => state.signup);
+   const stateProviderData=useSelector((state)=>state.userDetail.provider);
 
   const [clicked, setClicked] = useState({});
   const [data, setData] = useState({
-    comapnyname: statedata.providerInfo.comapnyname||"",
-    companycontact: statedata.providerInfo.companycontact||"",
-    goalofcompany: statedata.providerInfo.goalofcompany||"",
-    aboutcompany: statedata.providerInfo.aboutcompany||"",
-    addressofcompany: statedata.providerInfo.addressofcompany||"",
-    position:statedata.providerInfo.position||"",
-    tenuretimeperiod:statedata.providerInfo.tenuretimeperiod||""
+    comapnyname: statedata.providerInfo.comapnyname||stateProviderData.companyname||"",
+    companycontact: statedata.providerInfo.companycontact||stateProviderData.contact||"",
+    goalofcompany: statedata.providerInfo.goalofcompany||stateProviderData.goalOfCompany||"",
+    aboutcompany: statedata.providerInfo.aboutcompany||stateProviderData.aboutCompany||"",
+    addressofcompany: statedata.providerInfo.addressofcompany||stateProviderData.address||"",
+    position:statedata.providerInfo.position||stateProviderData.positionInCompany||"",
+    tenuretimeperiod:statedata.providerInfo.tenuretimeperiod||stateProviderData.tenureTimePeriod||""
   });
 
   const handleChange = (e) => {
