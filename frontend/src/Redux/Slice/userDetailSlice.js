@@ -11,7 +11,7 @@ const userDetailSlice=createSlice({
             state.user=action.payload
         },
         setProviderDetail:(state,action)=>{
-            state.user=action.payload
+            state.provider=action.payload
         }
     }
 });

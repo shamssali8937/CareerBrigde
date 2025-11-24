@@ -21,6 +21,7 @@ function Login() {
   const [redirectPath, setRedirectPath] = useState("#");
   const [canGo,SetCanGo]=useState(false);
   const navigate=useNavigate();
+  const stateProviderData=useSelector((state)=>state.userDetail.provider);
   const [data,setdata]=useState({
     email:statedata.email,
     password:""
@@ -34,51 +35,66 @@ function Login() {
      }))
    };  
 
-   const handlesignin=(e)=>{
-    setclicked({
-      email:true,
-      password:true,
-    })
-    if(!data.password||!data.email)
-    {
-      e.preventDefault();
-      return;
-    }
-    axios.post("http://localhost:4321/api/users/Login",data).then((response)=>{
-        if(response.status===200){
-           const accessToken = response.data.accessToken;
-           const refreshToken = response.data.refreshToken;
-          localStorage.setItem("token",accessToken);
-          localStorage.setItem("refreshtoken",refreshToken);
-          console.log(response.data);
-          
-             axios.defaults.headers.common['Authorization']=`Bearer ${accessToken}`;
-             if(response.data.user.role==="jobprovider"){
-                //setRedirectPath("/providerpage");
-                dispatch(setUser(response.data.user));
-                navigate("/providerpage");
-               
-             }
-             else
-             {
-              //setRedirectPath("/Homepage");
-              navigate("/Homepage");
-             }
-              // SetCanGo(true); 
-          
-        }else{
-          setsnackbarmessage("Invalid Credentials");
-          setsnackbarseverity("error");
-          setopensackbar(true);
+ const handlesignin = async (e) => {
+  e.preventDefault();
+
+  setclicked({
+    email: true,
+    password: true,
+  });
+
+  if (!data.email || !data.password) {
+    return;
+  }
+
+  try {
+    const response = await axios.post("http://localhost:4321/api/users/Login",data);
+    if (response.status === 200) {
+      const accessToken = response.data.accessToken;
+      const refreshToken = response.data.refreshToken;
+
+      localStorage.setItem("token", accessToken);
+      localStorage.setItem("refreshtoken", refreshToken);
+
+      axios.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
+
+      dispatch(setUser(response.data.user));
+      console.log(response.data.user);
+
+      if (response.data.user.role === "jobprovider") {
+        try {
+          const providerRes = await axios.get(
+            "http://localhost:4321/api/auth/providerProfile"
+          );
+
+          if (providerRes.status === 200) {
+            dispatch(setProviderDetail(providerRes.data.provider));
+            console.log("Provider",providerRes.data.provider);
+          }
+        } catch (err) {
+          console.log("Provider fetch error:", err);
         }
-      }).catch((error)=>{
-          setsnackbarmessage("Invalid Credentials");
-          setsnackbarseverity("error");
-          setopensackbar(true);
-    })
-      dispatch(setEmail(data.email));
-      console.log(statedata);
-   }
+
+      navigate("/providerpage");
+      } else {
+        navigate("/Homepage");
+      }
+
+    } else {
+      setsnackbarmessage("Invalid Credentials");
+      setsnackbarseverity("error");
+      setopensackbar(true);
+    }
+  } catch (error) {
+    console.log(error);
+    setsnackbarmessage("Invalid Credentials");
+    setsnackbarseverity("error");
+    setopensackbar(true);
+  }
+
+  dispatch(setEmail(data.email));
+};
+
    
   return (
     <Layout rightImage="/login.svg">
