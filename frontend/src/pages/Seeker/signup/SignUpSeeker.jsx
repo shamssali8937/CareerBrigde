@@ -2,13 +2,45 @@ import Layout from "../../../Layouts/Layout";
 import { useDispatch, useSelector } from "react-redux";
 import { setDetails, setSeekerInfo } from "../../../Redux/Slice/signupSlice";
 import SeekerForm from "../../../components/SeekerForm";
+import axios from "axios";
+import { useState } from "react";
+import { setSeekerDetail } from "../../../Redux/Slice/userDetailSlice";
 
 function SignUpSeeker() {
   const dispatch = useDispatch();
   const statedata = useSelector((state) => state.signup);
+  const [data,setData]=useState({});
+  const handleFinish =async (formData) => {
 
-  const handleFinish = (formData) => {
-    dispatch(setDetails({ ...statedata.details }));
+    try{
+      const token=localStorage.getItem("accessToken");
+       console.log(token);
+       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+        const data = new FormData();
+           data.append("headline", formData.headline);
+           data.append("about", formData.about);
+           data.append("city", formData.city);
+           data.append("phone", formData.phone);
+           data.append("country", formData.country);
+           data.append("skills", JSON.stringify(formData.skills));
+           data.append("education", JSON.stringify(formData.education));
+           data.append("experience", JSON.stringify(formData.experience));
+           data.append("SocialLinks", JSON.stringify(formData.socialLinks));
+            data.append("cv", formData.cv.file);
+          
+    for (let [key, value] of data.entries()) {
+  console.log(key, value);
+}
+
+       const response=await axios.post("http://localhost:4321/api/auth/seekerUpdate",data);
+
+       dispatch(setSeekerDetail(response.data.seeker));
+       setData(response.data.seeker);
+       console.log("Seeker Updated",response.data.seeker)
+    }catch(err){
+      console.log(err);
+    }
+ dispatch(setDetails({ ...statedata.details }));
     dispatch(
       setSeekerInfo({
         headline: formData.headline,
@@ -20,8 +52,8 @@ function SignUpSeeker() {
         skills: formData.skills,
         education: formData.education,
         experience: formData.experience,
-         socialLinks: formData.socialLinks,
-        cv: formData.cv,
+        socialLinks: formData.socialLinks,
+        cv: formData.cv.name,
       })
     );
     console.log(formData)

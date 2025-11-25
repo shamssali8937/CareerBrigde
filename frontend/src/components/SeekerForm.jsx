@@ -65,10 +65,10 @@ function SeekerForm({
     setnewexperience(null);
   };
   const addSocial = () => {
-    setNewSocial({ label: "", url: "" });
+    setNewSocial({ label: "", link: "" });
   };
   const saveSocial = () => {
-    if (!newSocial.label.trim() || !newSocial.url.trim()) return;
+    if (!newSocial.label.trim() || !newSocial.link.trim()) return;
     setSocialLinks((prev) => [
       ...prev,
       { id: Date.now(), ...newSocial },
@@ -518,9 +518,9 @@ const handleBackClick = () => {
             />
             <TextField
               label="URL"
-              value={newSocial.url}
+              value={newSocial.link}
               onChange={(e) =>
-                setNewSocial({ ...newSocial, url: e.target.value })
+                setNewSocial({ ...newSocial, link: e.target.value })
               }
               fullWidth
               className="!mb-3"
@@ -542,7 +542,7 @@ const handleBackClick = () => {
             <div>
               <Typography className="font-medium">{link.label}</Typography>
               <Typography variant="body2" color="text.secondary">
-                <a href={link.url} target="_blank" className="text-blue-600 underline">{link.url}</a>
+                <a href={link.link} target="_blank" className="text-blue-600 underline">{link.link}</a>
               </Typography>
             </div>
             <IconButton onClick={() => removeSocial(link.id)}>
