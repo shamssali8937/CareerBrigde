@@ -3,7 +3,7 @@ import TextInput from "../../components/TextInput";
 import { Link, useNavigate } from "react-router-dom";
 import Layout from "../../Layouts/Layout";
 import { useDispatch,useSelector } from "react-redux";
-import { setEmail } from "../../Redux/Slice/signupSlice";
+import { setEmail, setRole } from "../../Redux/Slice/signupSlice";
 import { useState } from "react";
 import { FaGoogle } from "react-icons/fa";
 import axios from 'axios';
@@ -55,6 +55,7 @@ function Login() {
 
       localStorage.setItem("token", accessToken);
       localStorage.setItem("refreshtoken", refreshToken);
+      dispatch(setRole(response.data.user.role));
 
       axios.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
 
