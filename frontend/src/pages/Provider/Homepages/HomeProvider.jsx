@@ -154,7 +154,8 @@ function HomeProvider() {
       if(data.title&&data.location&&data.postDate&&data.lastDate&&data.description&&requirements.length>=3)
       {
         if(editingjob){
-          setjobs(jobs.map((j)=>j._id===editingjob._id?{...data,requirements,screeningQuestions}:j))
+          //setjobs(jobs.map((j)=>j._id===editingjob._id?{...data,requirements,screeningQuestions}:j))
+          editJobInDb(editingjob);
           setSnackbarMessage("Job Edited successfully!");
           setSnackbarSeverity("success");
           setSnackbarOpen(true);
@@ -197,7 +198,7 @@ function HomeProvider() {
 
           if(response.status===200)
           {
-             console.log("job",response.data.jobsOfSpecificProvider)
+            //  console.log("job",response.data.jobsOfSpecificProvider)
             setjobs(response.data.jobsOfSpecificProvider);
           }else{
             console.log("error",response.status);
@@ -208,10 +209,37 @@ function HomeProvider() {
       }
     }
 
+    const editJobInDb=async(editingjobData)=>{
+      try{
+        const token=localStorage.getItem("token");
+
+          axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+
+          const payload={jobId: editingjob.jobId ,...data,requirements,screeningQuestions}
+
+          console.log("editingjobbefore",editingjobData);
+
+          const response=await axios.put("http://localhost:4321/api/auth/editJob",payload);
+
+          if(response.status===200)
+          {
+             console.log("job edited succesfull",response.data.editedjob)
+            //  setjobs(jobs.map((j)=>j._id===editingjob._id?{...data,requirements,screeningQuestions}:j))
+          }else{
+            console.log("error",response.status);
+          }     
+      }catch(err){
+         console.log(err);
+      }
+    }
 
     useEffect(()=>{
       fetchJobsFromDb();
-    },[])
+    },[]);
+
+    useEffect(()=>{
+      fetchJobsFromDb();
+    },[editJobInDb])
 
 
 
