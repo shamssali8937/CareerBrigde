@@ -27,7 +27,8 @@ function Login() {
     password:""
    });
    
-     const handlechange=(e)=>{
+   //handle and reflect change in the fields email and password
+     const handleFieldDataChange=(e)=>{
      const {name,value}=e.target;
      setdata((previous)=>({
        ...previous,
@@ -35,6 +36,7 @@ function Login() {
      }))
    };  
 
+ // manage login for user and redirects to homage based on role  
  const handlesignin = async (e) => {
   e.preventDefault();
 
@@ -103,8 +105,8 @@ function Login() {
         Welcome Back!
       </h2>
 
-      <TextInput label="Email" type="email" name="email" value={data.email} onChange={handlechange} required error={clicked.email&&!data.email} helperText={clicked.email&&!data.email?"Please Eneter email":""} />
-      <TextInput label="Password" type="password" name="password" value={data.password} required onChange={handlechange} error={clicked.password&&!data.password} helperText={clicked.password&&!data.password?"Password is required":""}/>
+      <TextInput label="Email" type="email" name="email" value={data.email} onChange={handleFieldDataChange} required error={clicked.email&&!data.email} helperText={clicked.email&&!data.email?"Please Eneter email":""} />
+      <TextInput label="Password" type="password" name="password" value={data.password} required onChange={handleFieldDataChange} error={clicked.password&&!data.password} helperText={clicked.password&&!data.password?"Password is required":""}/>
        
         <div className="flex justify-right mt-5">
         <a href="#" className="text-[#956fe2] font-bold font-medium text-sm underline">
