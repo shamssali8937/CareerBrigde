@@ -10,10 +10,14 @@ import {
 } from "@mui/material";
 import Logout from '@mui/icons-material/Logout';
 import ListItemIcon from '@mui/material/ListItemIcon';
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { setUser } from "../Redux/Slice/userDetailSlice";
+import { useEffect } from "react";
+import axios from "axios";
 
 export default function AccountMenu({ onProfileClick }) {
   
+  const dispatch=useDispatch();
   const statedata=useSelector((state)=>state.signup);
   const stateUserdata=useSelector((state)=>state.userDetail.user);
   const backendUrl = "http://localhost:4321/";
@@ -31,6 +35,26 @@ export default function AccountMenu({ onProfileClick }) {
     handleClose();
     if (onProfileClick) onProfileClick(); // trigger drawer open
   };
+
+  const fetchUserForPhoto=async()=>{   /// fetching use and disapcting data in redux store so on every reload using useEffect to load image or profile photo
+     try {
+          const token=localStorage.getItem("token");
+
+          axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+
+          const response = await axios.get("http://localhost:4321/api/auth/specificUser");
+
+          if (response.status === 200) {
+            dispatch(setUser(response.data.user));
+          }
+        } catch (err) {
+          console.log("Provider fetch error:", err);
+        }
+  }
+
+  useEffect(()=>{
+   fetchUserForPhoto();
+  },[])
 
   return (
     <React.Fragment>

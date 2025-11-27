@@ -12,6 +12,7 @@ import ProfileAvatar from "../../../components/ProfileAvatar";
 import { setDetails, setProviderInfo } from "../../../Redux/Slice/signupSlice";
 import CustomizedSnackbars from "../../../components/CustomizedSnackbars"; 
 import axios from "axios";
+import { setProviderDetail } from "../../../Redux/Slice/userDetailSlice";
 function HomeProvider() {
 
   //for notification bar that appear on top right
@@ -270,9 +271,35 @@ function HomeProvider() {
       }
     }
 
+    const fetchProviderDetailFromDb=async()=>{
+      try{
+          const token=localStorage.getItem("token");
+
+          axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+
+          const response=await axios.get("http://localhost:4321/api/auth/providerProfile");
+
+          if(response.status===200)
+          {
+             console.log("job",response.data.provider);
+            dispatch(setProviderDetail(response.data.provider));
+          }else{
+            console.log("error",response.status);
+          }
+
+      }catch(err){
+        console.log(err);
+      }
+    }
 
     useEffect(()=>{
-      fetchJobsFromDb();
+      fetchProviderDetailFromDb();
+      if(!stateProviderData){
+          return;
+      }
+      else{
+           fetchJobsFromDb();
+      }
     },[]);
 
     // useEffect(()=>{
