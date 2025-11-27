@@ -47,6 +47,7 @@ function HomeProvider() {
     const stateProviderData=useSelector((state)=>state.userDetail.provider);
 
     const backendUrl = "http://localhost:4321/";
+
     const dispatch=useDispatch();
 
     //handles expansion of job 
@@ -154,13 +155,12 @@ function HomeProvider() {
       if(data.title&&data.location&&data.postDate&&data.lastDate&&data.description&&requirements.length>=3)
       {
         if(editingjob){
-          //setjobs(jobs.map((j)=>j._id===editingjob._id?{...data,requirements,screeningQuestions}:j))
-          editJobInDb(editingjob);
+          editJobInDb(editingjob);//edit and save job in db and also in the local object jobs
           setSnackbarMessage("Job Edited successfully!");
           setSnackbarSeverity("success");
           setSnackbarOpen(true);
         }else{
-          setjobs([...jobs,{...data,requirements,screeningQuestions}]);
+          postJob(data);//save job in db and also in the local object jobs
           setSnackbarMessage("Job Added successfully!");
           setSnackbarSeverity("success");
           setSnackbarOpen(true);
@@ -180,11 +180,30 @@ function HomeProvider() {
     };
 
 
-    const deletejob=(job)=>{
-      setjobs(jobs.filter((j)=>j.title!==job.title))
-      setSnackbarMessage("Job Deleted successfully!");
-        setSnackbarSeverity("error");
-        setSnackbarOpen(true);
+    const deletejob=async (job)=>{
+        try{
+          console.log(job);
+          const  jobToDelete=job.jobId;
+   
+          const token=localStorage.getItem("token");
+
+          axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+          
+          const response=await axios.delete(`http://localhost:4321/api/auth/deleteJob/${jobToDelete}`);
+
+          if(response.status===200)
+          {
+             console.log("job is deleted",response.data.Job);
+             setjobs(jobs.filter((j)=>j._id!==job._id))      
+             setSnackbarMessage("Job Deleted successfully!");
+             setSnackbarSeverity("error");
+             setSnackbarOpen(true);
+          }else{
+            console.log("error in deleting job");
+          }
+      }catch(err){
+         console.log(err);
+      }
     }
 
     const fetchJobsFromDb=async(e)=>{  ///fetching the jobs of specific user and set jobs object
@@ -211,7 +230,7 @@ function HomeProvider() {
 
     const editJobInDb=async(editingjobData)=>{
       try{
-        const token=localStorage.getItem("token");
+          const token=localStorage.getItem("token");
 
           axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 
@@ -224,7 +243,7 @@ function HomeProvider() {
           if(response.status===200)
           {
              console.log("job edited succesfull",response.data.editedjob)
-            //  setjobs(jobs.map((j)=>j._id===editingjob._id?{...data,requirements,screeningQuestions}:j))
+              setjobs(jobs.map((j)=>j._id===editingjob._id?{...data,requirements,screeningQuestions}:j))
           }else{
             console.log("error",response.status);
           }     
@@ -233,13 +252,32 @@ function HomeProvider() {
       }
     }
 
+    const postJob=async(jobData)=>{
+      try{
+          const  payload={...data,requirements,screeningQuestions};
+          
+          const response=await axios.post("http://localhost:4321/api/auth/postJob",payload);
+
+          if(response.status===200)
+          {
+             console.log("job is posted",response.data.postedjob);
+             setjobs([...jobs,{...data,requirements,screeningQuestions}]);
+          }else{
+            console.log("error in posting job");
+          }
+      }catch(err){
+         console.log(err);
+      }
+    }
+
+
     useEffect(()=>{
       fetchJobsFromDb();
     },[]);
 
-    useEffect(()=>{
-      fetchJobsFromDb();
-    },[editJobInDb])
+    // useEffect(()=>{
+    //   fetchJobsFromDb();
+    // },[editJobInDb])
 
 
 
@@ -299,7 +337,7 @@ function HomeProvider() {
                       </>
                     ):(
                       jobs.map((job)=>(
-                        <>
+                      
                         <Accordion key={job._id} expanded={expanded===job._id} onChange={handlesAccordionshange(job._id)} sx={{borderRadius:"12px", boxShadow:"none",border: "1px solid #e5e7eb"}}>
                          <AccordionSummary expandIcon={<ExpandMoreIcon className="texxt-blue-600"/>}>
                             <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between">
@@ -319,7 +357,7 @@ function HomeProvider() {
                              </div>
                         </AccordionDetails>
                         </Accordion>
-                        </>
+                        
                       ))
                     )
                   }

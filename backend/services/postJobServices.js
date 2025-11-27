@@ -102,7 +102,7 @@ const getJobOfSepecifProvider=async(uId)=>{
       if(!provider){
         throw new Error("user is not found");
       }
-      const populatedjob=await Job.find({provider:provider._id}).populate({path:"provider",populate:{path:"user",select: "name email photo role userId"}});
+      const populatedjob=await Job.find({provider:provider._id,isdelete:false}).populate({path:"provider",populate:{path:"user",select: "name email photo role userId"}});
       if (!populatedjob||populatedjob.length===0) {
         return [];
       }
