@@ -57,7 +57,8 @@ function HomeProvider() {
    };
 
    
-
+  //  console.log(URL.createObjectURL(statedata.details.img))
+  //  const imgpath=URL.createObjectURL(statedata.details.img)||`${backendUrl}${stateUserdata.photo}`;
    const imgpath=statedata.details.img||`${backendUrl}${stateUserdata.photo}`;
   
     const handlechange=(e)=>{
@@ -68,18 +69,53 @@ function HomeProvider() {
       }));
     }
 
-      const handleupdate = (data) => {
-        dispatch(setProviderInfo(data));
-        dispatch(setDetails({
-          ...statedata.details,
-          img: userimg || statedata.details.img,
-        }));
-        // alert("succesfully updated");
-        setSnackbarMessage("Profile updated successfully!");
-        setSnackbarSeverity("success");
-        setSnackbarOpen(true);
-        setopendrawerleft(false);
-        console.log("Final provider data from home:", data);
+      const updateProviderProfile =async (data) => {
+         try {
+             const provider={
+             contact: data.companycontact,
+             companyname:data.comapnyname,
+             goalOfCompany:data.goalofcompany,
+             address: data.addressofcompany,
+             positionInCompany: data.position,
+             tenureTimePeriod:data.tenuretimeperiod,
+             aboutCompany:data.aboutcompany
+             }
+             console.log("before post",provider);
+              const token=localStorage.getItem("token");
+              console.log(token);
+              axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+
+             const response = await axios.post("http://localhost:4321/api/auth/updateProvider",provider);
+             if (response.status === 200) {
+               console.log("Profile updated", response.data);
+               dispatch(setProviderInfo(data));
+                // if(userimg){
+                //    const User = new FormData();
+                // User.append("photo", userimg);
+                // const userUpdateResponse=await axios.put("http://localhost:4321/api/auth/updateUser",User)
+                //   if(response===200){
+                //      console.log("photo is also updated");
+                //   }
+                // }
+                 dispatch(setDetails({
+                    ...statedata.details,
+                    // img: URL.createObjectURL(userimg) || URL.createObjectURL(statedata.details.img),
+                    img: userimg || statedata.details.img,
+                  }));
+                setSnackbarMessage("Profile updated successfully!");
+                setSnackbarSeverity("success");
+                setSnackbarOpen(true);
+                setopendrawerleft(false);
+             } else {
+               console.log("Error in profile updation");
+               setSnackbarMessage("Profile updation Unsuccessfull!");
+                setSnackbarSeverity("error");
+                setSnackbarOpen(true);
+                setopendrawerleft(false);
+             }
+           } catch (err) {
+             console.log("Axios error:", err);
+           }
       };
 
       const handleeditbtn=()=>{
@@ -88,10 +124,13 @@ function HomeProvider() {
 
     
     
-          const handleImageChange = (file) => {
-          const url = URL.createObjectURL(file);
-           setuserimg(url);
+    //       const handleImageChange = (file) => {
+    //        setuserimg(file);
        
+    //  };
+      const handleImageChange = (file) => {
+         const url = URL.createObjectURL(file);
+           setuserimg(url);
      };
  
     
@@ -554,20 +593,16 @@ function HomeProvider() {
                <div className="flex-1 m-5 p-4 w-[310px] sm:w-[500px]  bg-[#faf4ff] flex flex-col shadow-lg">
                 <div className="flex flex-col items-center p-6 m-8 border-b border-gray-400">
                   
-                      <ProfileAvatar file={imgpath||userimg} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
+                      {/* <ProfileAvatar file={imgpath||URL.createObjectURL(userimg)} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" /> */}
+                         <ProfileAvatar file={imgpath||userimg} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
                     
                   <Typography variant="h6" className="!font-sans text-center">Edit Profile</Typography>
                 </div>
-                    <ProviderForm finishLabel="update" finishPath="/providerpage"  onFinish={handleupdate}/>
+                    <ProviderForm finishLabel="update" finishPath="/providerpage"  onFinish={updateProviderProfile}/>
                 </div>
             </Drawer>
          
-         <CustomizedSnackbars
-        open={snackbarOpen}
-        message={snackbarMessage}
-        severity={snackbarSeverity}
-        onClose={() => setSnackbarOpen(false)}
-      />
+      <CustomizedSnackbars open={snackbarOpen} message={snackbarMessage} severity={snackbarSeverity} onClose={() => setSnackbarOpen(false)}/>
        
  
     </>

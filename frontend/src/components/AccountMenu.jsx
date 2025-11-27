@@ -69,7 +69,8 @@ export default function AccountMenu({ onProfileClick }) {
             aria-expanded={open ? "true" : undefined}
           >
             <Avatar
-             src={statedata.details.img||`${backendUrl}${stateUserdata.photo}`||""} 
+            //  src={URL.createObjectURL(statedata.details.img)||`${backendUrl}${stateUserdata.photo}`||""} 
+             src={statedata.details.img||`${backendUrl}${stateUserdata.photo}`||""}
              alt="Profile" 
             sx={{ width: 32, height: 32 }}>M</Avatar>
           </IconButton>
