@@ -70,5 +70,7 @@ router.get("/seekerProfile",auth,seekerController.getSeekerProfile);
 //getproviderProfile
 router.get("/providerProfile",auth,providerController.getProviderProfile);
 
+router.get("/jobsWithApplication",auth,jobApplicationController.applicationsForJobOfSpecificProvider);
+
 
 module.exports = router;

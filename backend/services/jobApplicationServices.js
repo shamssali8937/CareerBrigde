@@ -166,4 +166,35 @@ const specificApplicationById=async(apId)=>{
   return application;
 }
 
-module.exports={jobApplication,getAllJobapplications,deleteJobApplication,changeApplicationStatus,applicationsForSpecificJob,searchApplicants,specificApplicationById};
+const applicationsForJobOfSpecificProvider=async(apId)=>{
+
+    const provider = await Provider.findOne({ providerId:apId,isdelete: false });
+  if (!provider) {
+    throw new Error("No company found");
+  }
+
+  // Find all jobs posted by this provider
+  const jobs = await Job.find({ provider: provider._id,isdelete: false}).populate({
+    path: "provider",
+    populate: { path: "user", select: "name email photo role userId" }
+  });
+
+  // Attach applications to each job
+  const jobsWithApplications = [];
+  for (const job of jobs) {
+    const applications = await ApplyJob.find({ job: job._id, isdelete: false })
+      .populate({
+        path: "seeker",
+        populate: { path: "user", select: "name email photo role userId" }
+      });
+    
+    jobsWithApplications.push({
+      ...job.toObject(),
+      applications
+    });
+  }
+
+  return jobsWithApplications;
+}
+
+module.exports={jobApplication,getAllJobapplications,deleteJobApplication,changeApplicationStatus,applicationsForSpecificJob,searchApplicants,specificApplicationById,applicationsForJobOfSpecificProvider};

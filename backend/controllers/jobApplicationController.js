@@ -80,4 +80,13 @@ const specificApplicationById=async(req,res)=>{
        }
 }
 
-module.exports={jobApplication,getAllJobapplications,deleteJobApplication,applicationsForSpecificJob,changeApplicationStatus,searchApplicants,specificApplicationById};
+const applicationsForJobOfSpecificProvider=async(req,res)=>{
+       try{
+    const jobApplications=await jobApplicationServices.applicationsForJobOfSpecificProvider(req.user.id);
+     res.status(200).json({ jobsWithApplication: jobApplications })
+    }catch(error){
+          res.status(400).json({message:error.message})
+    }
+}
+
+module.exports={jobApplication,getAllJobapplications,deleteJobApplication,applicationsForSpecificJob,changeApplicationStatus,searchApplicants,specificApplicationById,applicationsForJobOfSpecificProvider};
