@@ -1,9 +1,12 @@
 import Navbar from "../../../components/Navbar";
 import { Card, CardContent, Typography, Button, Drawer, Modal, Box, IconButton, Chip, Menu, MenuItem, TextField,InputAdornment, Select, FormControl, InputLabel, } from "@mui/material";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {  FaMapMarkerAlt, FaMoneyBillWave, FaUserTie, FaCalendarAlt, FaFileAlt, FaQuestionCircle, FaBriefcase, FaGraduationCap, FaTasks, FaTools, FaSearch } from "react-icons/fa";
 import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from '@mui/icons-material/Search';
+import axios from 'axios';
+import { useDispatch } from "react-redux";
+import { setRole } from "../../../Redux/Slice/signupSlice";
 function JobApplicants() {
   
       const [openpopup,setopenpopup]=useState(false);
@@ -17,6 +20,8 @@ function JobApplicants() {
       const [searchterm,setsearchterm]=useState("");
       const [filterstatus,setfilterstatus]=useState("All");
       const [filterview,setfilterview]=useState("All");
+
+      const dispatch=useDispatch();
       
        
   const [jobs, setjobs] = useState([
@@ -384,6 +389,24 @@ function JobApplicants() {
           return matchsearch&&matchstatus&&matchview;
         })||[];
 
+        const fetchJobsFromDB=async()=>{
+             try{
+                 const token=localStorage.getItem("token");
+                 axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+                 const response=await axios.get("http://localhost:4321/api/auth/jobsWithApplication");
+                 if(response.status===200){
+                    console.log(response.data.jobsWithApplication);
+                    dispatch(setRole(response.data.jobsWithApplication[0].provider.user.role));
+                 }
+             }catch(err){
+              console.log(err);
+             }
+        }
+
+        useEffect(()=>{
+         fetchJobsFromDB();
+        },[])
+  
   
   return (
     <>
