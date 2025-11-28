@@ -187,11 +187,12 @@ const applicationsForJobOfSpecificProvider=async(apId)=>{
         path: "seeker",
         populate: { path: "user", select: "name email photo role userId" }
       });
-    
-    jobsWithApplications.push({
-      ...job.toObject(),
-      applications
-    });
+   if (applications.length > 0) {
+      jobsWithApplications.push({
+        ...job.toObject(),
+        applications
+      });
+    }
   }
 
   return jobsWithApplications;
