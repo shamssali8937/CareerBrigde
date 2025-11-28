@@ -532,11 +532,11 @@ function HomeProvider() {
                     }
                        <div className="flex item-center gap-2">
                          <FaCalendarAlt className="!mt-1  text-orange-500"/>
-                         <span className="font-medium">Posted: {formatDateForInput(data.postDate)}</span>
+                         <span className="font-medium">Posted: {formatDateForInput(editingjob.postDate)}</span>
                       </div>
                       <div className="flex item-center gap-2">
                          <FaCalendarAlt className="!mt-1  text-red-500"/>
-                         <span className="font-medium">Last Date: {formatDateForInput(data.lastDate)}</span>
+                         <span className="font-medium">Last Date: {formatDateForInput(editingjob.lastDate)}</span>
                       </div>
                    </div>
                    <div>
