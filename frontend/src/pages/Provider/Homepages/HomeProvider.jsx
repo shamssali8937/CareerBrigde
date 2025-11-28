@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ProviderForm from "../../../components/ProviderForm";
 import ProfileAvatar from "../../../components/ProfileAvatar";
-import { setDetails, setProviderInfo } from "../../../Redux/Slice/signupSlice";
+import { setDetails, setProviderInfo, setRole } from "../../../Redux/Slice/signupSlice";
 import CustomizedSnackbars from "../../../components/CustomizedSnackbars"; 
 import axios from "axios";
 import { setProviderDetail } from "../../../Redux/Slice/userDetailSlice";
@@ -20,7 +20,7 @@ function HomeProvider() {
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const [snackbarSeverity, setSnackbarSeverity] = useState("success");
 
-    const [userimg,setuserimg]=useState("")
+    const [userimg,setuserimg]=useState({})
     const [data,setdata]=useState({
       title:"",
       jobType:"Remote",
@@ -50,16 +50,13 @@ function HomeProvider() {
     const backendUrl = "http://localhost:4321/";
 
     const dispatch=useDispatch();
+    const imgpath=statedata.details.img||`${backendUrl}${stateUserdata.photo}`;
 
     //handles expansion of job 
     const handlesAccordionshange = (panel) => (event,isExpanded) => {
     setexpanded(isExpanded ? panel : false);
    };
 
-   
-  //  console.log(URL.createObjectURL(statedata.details.img))
-  //  const imgpath=URL.createObjectURL(statedata.details.img)||`${backendUrl}${stateUserdata.photo}`;
-   const imgpath=statedata.details.img||`${backendUrl}${stateUserdata.photo}`;
   
     const handlechange=(e)=>{
       const {name,value}=e.target;
@@ -89,18 +86,17 @@ function HomeProvider() {
              if (response.status === 200) {
                console.log("Profile updated", response.data);
                dispatch(setProviderInfo(data));
-                // if(userimg){
-                //    const User = new FormData();
-                // User.append("photo", userimg);
-                // const userUpdateResponse=await axios.put("http://localhost:4321/api/auth/updateUser",User)
-                //   if(response===200){
-                //      console.log("photo is also updated");
-                //   }
-                // }
+                if(userimg){
+                   const User = new FormData();
+                User.append("photo", userimg.file);
+                const userUpdateResponse=await axios.put("http://localhost:4321/api/auth/updateUser",User)
+                  if(userUpdateResponse===200){
+                     console.log("photo is also updated");
+                  }
+                }
                  dispatch(setDetails({
                     ...statedata.details,
-                    // img: URL.createObjectURL(userimg) || URL.createObjectURL(statedata.details.img),
-                    img: userimg || statedata.details.img,
+                    img: userimg.url || statedata.details.img,
                   }));
                 setSnackbarMessage("Profile updated successfully!");
                 setSnackbarSeverity("success");
@@ -123,14 +119,12 @@ function HomeProvider() {
       }
 
     
-    
-    //       const handleImageChange = (file) => {
-    //        setuserimg(file);
-       
-    //  };
-      const handleImageChange = (file) => {
-         const url = URL.createObjectURL(file);
-           setuserimg(url);
+        const handleImageChange = (file) => {
+        //  const url = URL.createObjectURL(file);
+           setuserimg({
+          file: file, //the real image file
+          url: URL.createObjectURL(file) //preview link for UI
+        });
      };
  
     
@@ -320,8 +314,9 @@ function HomeProvider() {
 
           if(response.status===200)
           {
-             console.log("job",response.data.provider);
+            //  console.log("job",response.data.provider);
             dispatch(setProviderDetail(response.data.provider));
+             dispatch(setRole(response.data.provider.user.role))
           }else{
             console.log("error",response.status);
           }
@@ -341,9 +336,6 @@ function HomeProvider() {
       }
     },[]);
 
-    // useEffect(()=>{
-    //   fetchJobsFromDb();
-    // },[editJobInDb])
 
 
 
@@ -593,8 +585,7 @@ function HomeProvider() {
                <div className="flex-1 m-5 p-4 w-[310px] sm:w-[500px]  bg-[#faf4ff] flex flex-col shadow-lg">
                 <div className="flex flex-col items-center p-6 m-8 border-b border-gray-400">
                   
-                      {/* <ProfileAvatar file={imgpath||URL.createObjectURL(userimg)} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" /> */}
-                         <ProfileAvatar file={imgpath||userimg} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
+                         <ProfileAvatar file={imgpath||userimg.url} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
                     
                   <Typography variant="h6" className="!font-sans text-center">Edit Profile</Typography>
                 </div>
