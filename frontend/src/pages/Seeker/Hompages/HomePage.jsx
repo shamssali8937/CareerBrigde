@@ -12,13 +12,16 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { FaMapMarkerAlt, FaClock, FaMoneyBillWave, FaCalendarAlt, FaListUl,  FaUserTie, FaBuilding, FaFileUpload } from "react-icons/fa"
 import SeekerForm from "../../../components/SeekerForm";
 import { useDispatch, useSelector } from "react-redux";
-import { setDetails, setSeekerInfo } from "../../../Redux/Slice/signupSlice";
+import { setDetails, setRole, setSeekerInfo } from "../../../Redux/Slice/signupSlice";
 import ProfileAvatar from "../../../components/ProfileAvatar";
 import { addAppliedJobs } from "../../../Redux/Slice/appliedJobSlice";
 import { FaEdit, FaInfoCircle } from "react-icons/fa";
 import SearchIcon from '@mui/icons-material/Search';
 import InputAdornment from "@mui/material/InputAdornment";
 import CustomizedSnackbars from "../../../components/CustomizedSnackbars";
+import axios from "axios";
+import { useEffect } from "react";
+import { setUser } from "../../../Redux/Slice/userDetailSlice";
 
 function HomePage() {
 
@@ -37,7 +40,10 @@ function HomePage() {
      const alreadyapplied=appliedJobs.some((application)=>application.job.id===selectedjob?.id)    
      const dispatch=useDispatch();
      const statedata=useSelector((state)=>state.signup);
+     const stateUserdata=useSelector((state)=>state.userDetail.user);
      const [searchword,setsearchword]=useState("");
+
+      const backendUrl = "http://localhost:4321/";
     //  console.log("Seeker Info:", statedata.seekerInfo);
 
 
@@ -45,7 +51,8 @@ function HomePage() {
       setopendrawerleft(true);
     }
 
-     const [imgpath,setimgpath]=useState(statedata.details?.img);
+     const imgpath=statedata.details?.img||`${backendUrl}${stateUserdata.photo}`;
+
      const handleupdate=(formdata)=>{
       dispatch(setDetails({...statedata.details,name:formdata.name,img:imgpath}))
       dispatch(setSeekerInfo({
@@ -347,6 +354,28 @@ function HomePage() {
           );
         })
 
+
+        const fetchSeekerDetails=async()=>{
+          try{
+            const token=localStorage.getItem("token");
+            axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+            const response=await axios.get("http://localhost:4321/api/auth/seekerProfile");
+            if(response.status===200){
+                console.log("seeker",response.data.seeker);
+                dispatch(setRole(response.data.seeker.user.role))
+                dispatch(setUser(response.data.seeker.user));
+                dispatch(setDetails({...response.data.seeker.user,img:response.data.seeker.user.photo}));
+                dispatch(setSeekerInfo({...response.data.seeker,socialLinks:response.data.seeker.SocialLinks}))
+            }
+          }catch(err){
+            console.log("error in fectging seeker",err)
+          }
+        }
+
+        useEffect(()=>{
+           fetchSeekerDetails();
+        },[]);
+
     return(
            <>
            <Navbar onProfileClick={()=>setopendrawerleft(true)}/>
@@ -368,10 +397,10 @@ function HomePage() {
                         <Typography variant="h5" className="font-sans text-gray-900 text-sm font-semibold">
                        {statedata.details.name}
                         </Typography>
-                       <Typography variant="body1" className="!mt-2 !mb-2 text-gray-600">
+                       <Typography variant="body1" className="!mt-2 !mb-2 text-gray-600 text-justify">
                           {statedata.seekerInfo.experience[0].title} - {statedata.seekerInfo.experience[0].company}
                        </Typography>
-                        <Typography variant="body1" className=" text-gray-600">
+                        <Typography variant="body1" className=" text-gray-600 text-justify">
                           {statedata.seekerInfo.experience[0].description}
                        </Typography>
                         </>
@@ -404,16 +433,16 @@ function HomePage() {
                       {
                         statedata?.details?.name?(
                           <>
-                        <Typography variant="h6" className="text-gray-900 text-sm font-semibold">
+                        <Typography variant="h6" className="text-gray-900 text-sm font-semibold text-justify">
                         {statedata.seekerInfo.headline}
                       </Typography>
-                      <Typography variant="h6" className="text-gray-600 text-xs">
+                      <Typography variant="body1" className="text-gray-600 text-xs text-justify">
                         {statedata.seekerInfo.education[0].degree}
                       </Typography>
-                      <Typography variant="h6" className="text-gray-600 text-xs">
+                      <Typography variant="body1" className="text-gray-600 text-xs text-justify">
                         {statedata.seekerInfo.education[0].year}
                       </Typography>
-                       <Typography variant="h6" className="text-gray-600 text-xs">
+                       <Typography variant="body1" className="text-gray-600 text-xs text-justify">
                         {statedata.seekerInfo.education[0].description}
                       </Typography>
                           </>
@@ -764,7 +793,8 @@ function HomePage() {
                <div className="flex-1 m-5 p-4 w-[310px] sm:w-[500px]  bg-[#faf4ff] flex flex-col shadow-lg">
                 <div className="flex flex-col items-center p-6 m-8 border-b border-gray-400">
                   
-                      <ProfileAvatar file={imgpath||statedata.details?.img} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
+                    <ProfileAvatar file={`${backendUrl}${statedata.details?.img}`||imgpath} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
+                        {/* <ProfileAvatar file={statedata.details?.img||imgpath} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" /> */}
                     
                   <Typography variant="h6" className="!font-sans text-center">Edit Profile</Typography>
                 </div>

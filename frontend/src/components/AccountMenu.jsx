@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Box,
   Avatar,
@@ -14,10 +14,13 @@ import { useDispatch, useSelector } from "react-redux";
 import { setUser } from "../Redux/Slice/userDetailSlice";
 import { useEffect } from "react";
 import axios from "axios";
+import { resetSignup } from "../Redux/Slice/signupSlice";
+import { resetUserDetail } from "../Redux/Slice/userDetailSlice";
 
 export default function AccountMenu({ onProfileClick }) {
   
   const dispatch=useDispatch();
+  const navigate=useNavigate();
   const statedata=useSelector((state)=>state.signup);
   const stateUserdata=useSelector((state)=>state.userDetail.user);
   const backendUrl = "http://localhost:4321/";
@@ -51,6 +54,12 @@ export default function AccountMenu({ onProfileClick }) {
           console.log("Provider fetch error:", err);
         }
   }
+  const handleLogout = () => {
+    localStorage.removeItem("token"); 
+    dispatch(resetSignup()); 
+    dispatch(resetUserDetail()); 
+    navigate("/signin"); 
+  };
 
   useEffect(()=>{
    fetchUserForPhoto();
@@ -70,7 +79,8 @@ export default function AccountMenu({ onProfileClick }) {
           >
             <Avatar
             //  src={URL.createObjectURL(statedata.details.img)||`${backendUrl}${stateUserdata.photo}`||""} 
-             src={statedata.details.img||`${backendUrl}${stateUserdata.photo}`||""}
+            //  src={statedata.details.img||`${backendUrl}${stateUserdata.photo}`||""}
+            src={stateUserdata?.photo ? `${backendUrl}${stateUserdata.photo}` : (statedata.details?.img || "")}
              alt="Profile" 
             sx={{ width: 32, height: 32 }}>M</Avatar>
           </IconButton>
@@ -94,7 +104,7 @@ export default function AccountMenu({ onProfileClick }) {
         }}
       >
         <MenuItem onClick={handleProfile}> <Avatar sx={{ width: 24, height: 24, fontSize: 14, mr: 1 }}/> Profile</MenuItem>
-        <MenuItem component={Link} to="/signin">
+        <MenuItem onClick={handleLogout}>
         <ListItemIcon>
             <Logout fontSize="small" />
           </ListItemIcon>

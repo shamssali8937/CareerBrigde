@@ -16,9 +16,14 @@ const userDetailSlice=createSlice({
         },
         setSeekerDetail:(state,action)=>{
             state.seeker=action.payload
-        }
+        },
+        resetUserDetail: (state) => {
+         state.user = {};
+         state.provider = {};
+         state.seeker = {};
+       }
     }
 });
 
-export const { setUser, setProviderDetail, setSeekerDetail } = userDetailSlice.actions;
+export const { setUser, setProviderDetail, setSeekerDetail, resetUserDetail} = userDetailSlice.actions;
 export default userDetailSlice.reducer;
