@@ -56,7 +56,7 @@ const getAllJobs=async(uId)=>{
       throw new Error("Seeker profile not found");
     }
    const seekerSkills = seeker.skills.map(s => s.toLowerCase());
-   const allJobs=await Job.find().populate({path:"provider"});
+   const allJobs=await Job.find({isdelete:false}).populate({path:"provider"});
    if(!allJobs){
     throw new Error("No job is posted yet");
    }
@@ -87,7 +87,7 @@ const getJobsOfSpecificCompany=async(id)=>{
     if(!provider){
       throw new Error("no company found");
     }
-    const jobs=await Job.find({provider:provider._id}).populate({path:"provider",populate:{path:"user",select: "name email photo role userId"}});
+    const jobs=await Job.find({provider:provider._id,isdelete:false}).populate({path:"provider",populate:{path:"user",select: "name email photo role userId"}});
    return jobs;
 }
 
