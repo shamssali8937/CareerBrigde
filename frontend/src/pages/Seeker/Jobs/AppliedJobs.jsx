@@ -157,7 +157,7 @@ function AppliedJobs() {
                                     </>
                                   ):(
                                     <>
-                                    <span className="text-xs text-gray-700">CV:{application.cv.name}</span>
+                                    <span className="text-xs text-gray-700">CV:{selectedapplication.cv.name}</span>
                                     </>
                                   )
                                 }  
