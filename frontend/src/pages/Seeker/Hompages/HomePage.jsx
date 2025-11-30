@@ -42,44 +42,87 @@ function HomePage() {
      const statedata=useSelector((state)=>state.signup);
      const stateUserdata=useSelector((state)=>state.userDetail.user);
      const [searchword,setsearchword]=useState("");
-
-      const backendUrl = "http://localhost:4321/";
-    //  console.log("Seeker Info:", statedata.seekerInfo);
+     const backendUrl = "http://localhost:4321/";
+     const [img,setImg]=useState({});
+     const imgpath=statedata.details.img||`${backendUrl}${stateUserdata.photo}`;
 
 
     const handledraweropen=()=>{
       setopendrawerleft(true);
     }
 
-     const imgpath=statedata.details?.img||`${backendUrl}${stateUserdata.photo}`;
+    const handleImageChange = (file) => {
+           setImg({
+          file: file, //the real image file
+          url: URL.createObjectURL(file) //preview link for UI
+        });
+     };
 
-     const handleupdate=(formdata)=>{
-      dispatch(setDetails({...statedata.details,name:formdata.name,img:imgpath}))
-      dispatch(setSeekerInfo({
-        headline:formdata.headline,
-        city:formdata.city,
-        address:formdata.address,
-        about:formdata.about,
-        skills:formdata.skills,
-        education:formdata.education,
-        experience:formdata.experience,
-        socialLinks: formdata.socialLinks,
-        cv:formdata.cv
-      }));
-      console.log("img ",statedata.details.img);
-      console.log(formdata);
-      // alert("Updated");
-      setsnackbarmessage("Profile Updated Successfully");
-      setsnackbarseverity("success");
-      setopensackbar(true);
-      setopendrawerleft(false)
+
+    const handleupdate=async (formdata)=>{
+      try{
+        dispatch(setDetails({...statedata.details,name:formdata.name,img:imgpath}));
+        dispatch(setSeekerInfo({
+          headline:formdata.headline,
+          city:formdata.city,
+          address:formdata.address,
+          phone:formdata.phone,
+          country:formdata.country,
+          about:formdata.about,
+          skills:formdata.skills,
+          education:formdata.education,
+          experience:formdata.experience,
+          socialLinks: formdata.socialLinks,
+          cv:formdata.cv
+        }));
+         console.log("cv before",formdata.cv)
+            const data = new FormData();
+               data.append("headline", formdata.headline);
+               data.append("about", formdata.about);
+               data.append("city", formdata.city);
+               data.append("phone", formdata.phone);
+               data.append("country", formdata.country);
+               data.append("skills", JSON.stringify(formdata.skills));
+               data.append("education", JSON.stringify(formdata.education));
+               data.append("experience", JSON.stringify(formdata.experience));
+               data.append("SocialLinks", JSON.stringify(formdata.socialLinks));
+              //  data.append("cv", formdata.cv.file);
+               if (formdata.cv) {
+                if (formdata.cv.file instanceof File) {
+                  data.append("cv", formdata.cv.file);
+                } 
+              }
+               for (let [key, value] of data.entries()) {
+                 console.log(key, value);
+               }
+       
+              const token=localStorage.getItem("token");
+              console.log(token);
+              axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+
+             const response = await axios.post("http://localhost:4321/api/auth/seekerUpdate",data);
+             if (response.status === 200) {
+               console.log("Profile updated", response.data.seeker);
+               dispatch(setSeekerInfo({...response.data.seeker,socialLinks:response.data.seeker.SocialLinks}));
+                if(img){
+                   const User = new FormData();
+                   User.append("photo", img.file);
+                  const userUpdateResponse=await axios.put("http://localhost:4321/api/auth/updateUser",User)
+                  if(userUpdateResponse===200){
+                     console.log("photo is also updated");
+                     dispatch(setUser(response.data.seeker.user))
+                  }
+                }
+              }
+        setsnackbarmessage("Profile Updated Successfully");
+        setsnackbarseverity("success");
+        setopensackbar(true);
+        setopendrawerleft(false)
+      }catch(err){
+        console.log("err in updating",err)
+      }
      }
       
-        const handleImageChange = (file) => {
-    const url = URL.createObjectURL(file);
-       setimgpath(url);
-       
-     };
  
       const handleApplySubmit = () => {
           if (!selectedjob) return;
@@ -372,7 +415,11 @@ function HomePage() {
           }
         }
 
-        useEffect(()=>{
+        // useEffect(()=>{
+        //    fetchSeekerDetails();
+        // },[opendrawerleft]);
+
+           useEffect(()=>{
            fetchSeekerDetails();
         },[]);
 
@@ -745,10 +792,10 @@ function HomePage() {
                  <Box className="absolute top-1/2 left-1/2 w-[90%] max-w-md -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-xl shadow-lg space-y-4">
                      <Typography variant="h6" className="!mb-2 font-bold !font-sans text-gray-800 text-center">Apply for {selectedjob?.title}</Typography> 
                      <TextField label="Full Name" name="name" value={statedata.details?.name} variant="outlined" fullWidth size="small" className="!mb-2"/>
-                     <TextField label="Email" name="email" value={statedata?.email} variant="outlined" fullWidth size="small" className="!mb-2"/>
+                     <TextField label="Email" name="email" value={statedata?.details.email} variant="outlined" fullWidth size="small" className="!mb-2"/>
                      <div className="flex items-center gap-2 border p-2 rounded-md cursor-pointer hover:bg-gray-50">
                       <FaFileUpload className="text-blue-600"/>
-                       <a href={statedata.seekerInfo?.cv?.url||"#"} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{statedata.seekerInfo?.cv?.name||"your profile has no cv"}</a>
+                       <a href={statedata.seekerInfo?.cv||"#"} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{statedata.seekerInfo?.cv||"your profile has no cv"}</a>
                      </div>
                      <Button
                        variant="contained"
@@ -793,7 +840,7 @@ function HomePage() {
                <div className="flex-1 m-5 p-4 w-[310px] sm:w-[500px]  bg-[#faf4ff] flex flex-col shadow-lg">
                 <div className="flex flex-col items-center p-6 m-8 border-b border-gray-400">
                   
-                    <ProfileAvatar file={`${backendUrl}${statedata.details?.img}`||imgpath} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
+                    <ProfileAvatar file={`${backendUrl}${imgpath}`||img.url} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
                         {/* <ProfileAvatar file={statedata.details?.img||imgpath} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" /> */}
                     
                   <Typography variant="h6" className="!font-sans text-center">Edit Profile</Typography>
