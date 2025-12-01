@@ -37,7 +37,7 @@ router.delete("/deleteJobApplication/:id",auth,jobApplicationController.deleteJo
 
 //getalljobs
 router.get("/allJobs",auth,jobController.getAllJobs);
-
+router.get("/allJobsForSeeker",auth,jobController.allJobs);
 //getallcompanies
 router.get("/allCompanies",auth,jobController.getAllCompanies);
 //jobs of specific companies

@@ -74,13 +74,53 @@ const getAllJobs=async(uId)=>{
    return matchedJobs;
 }
 
-const getAllCompanies=async()=>{
-  const allCompanies=await Provider.find().populate({path:"user", select: "name photo email"});
-   if(!allCompanies){
+const allJobs=async()=>{
+  const alljobs=await Jobs.find({isdelete:false}).populate({
+      path: "provider",
+      populate: { path: "user", select: "name email photo role userId" }
+    });
+
+   if(!alljobs){
     throw new Error("No Company found");
    }
-   return allCompanies
+   return alljobs
 }
+
+const getAllCompanies = async () => {
+  const providers = await Provider.find()
+    .populate({
+      path: "user",
+      select: "name photo email"
+    });
+
+  if (!providers || providers.length === 0) {
+    throw new Error("No Company found");
+  }
+
+  const companies = [];
+
+  for (const provider of providers) {
+    // Jobs of this provider
+    const jobs = await Job.find({
+      provider: provider._id,
+      isdelete: false
+    }).populate({
+      path: "provider",
+      populate: { path: "user", select: "name email photo role userId" }
+    });
+
+
+    // Push formatted company object
+    companies.push({
+     ...provider.toObject(), 
+      jobs  
+    });
+  }
+
+  return companies;
+};
+
+
 
 const getJobsOfSpecificCompany=async(id)=>{
     const provider=await Provider.findOne({providerId:id});
@@ -168,4 +208,4 @@ const searchJobs = async (searchword, jobType, salary, location) => {
 
 
 
-module.exports={postJob,editJob,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob,searchJobs};
+module.exports={postJob,editJob,allJobs,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob,searchJobs};
