@@ -8,7 +8,7 @@ const appliedJobSlice=createSlice({
     },
     reducers:{
         addAppliedJobs:(state,action)=>{
-          state.applications.push(action.payload);
+         state.applications = action.payload;
         },
         resetJobs:(state)=>{
           state.applications=[];

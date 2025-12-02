@@ -14,7 +14,7 @@ import SeekerForm from "../../../components/SeekerForm";
 import { useDispatch, useSelector } from "react-redux";
 import { setDetails, setRole, setSeekerInfo } from "../../../Redux/Slice/signupSlice";
 import ProfileAvatar from "../../../components/ProfileAvatar";
-import { addAppliedJobs } from "../../../Redux/Slice/appliedJobSlice";
+import { addAppliedJobs, resetJobs } from "../../../Redux/Slice/appliedJobSlice";
 import { FaEdit, FaInfoCircle } from "react-icons/fa";
 import SearchIcon from '@mui/icons-material/Search';
 import InputAdornment from "@mui/material/InputAdornment";
@@ -46,9 +46,13 @@ function HomePage() {
      const [selectedjob,setselectedjob]=useState(null);
      const [selectedcompany,setselectedcompany]=useState(null);
      const [fileurl, setfileurl] = useState(null);
+     const [screeningAnswers,setScreeningAnswers]=useState([]);
 
      const appliedJobs = useSelector((state) => state.appliedJobs.applications);
-     const alreadyapplied=appliedJobs.some((application)=>application.job.id===selectedjob?.id)    
+     const alreadyapplied=appliedJobs.some((application)=>application.job._id===selectedjob?._id)  
+    //  console.log("alreadyapplied",alreadyapplied);
+    //  console.log("statealreadyapplied",appliedJobs);
+
      const [searchword,setsearchword]=useState("");
      const backendUrl = "http://localhost:4321/";
      const [img,setImg]=useState({});
@@ -65,6 +69,13 @@ function HomePage() {
           url: URL.createObjectURL(file) //preview link for UI
         });
      };
+
+     const handleScreeningQuestionAnswerchange=(index, value)=>{
+      setScreeningAnswers(prev => ({
+        ...prev,
+       [index]: value
+      }));
+     }
 
 
     const handleupdate=async (formdata)=>{
@@ -134,23 +145,24 @@ function HomePage() {
  
       const handleApplySubmit = () => {
           if (!selectedjob) return;
-          const company = companies.find(c => c.id === selectedjob.companyId);
-          const application = {
-            job:{
-            ...selectedjob,
-            company:company,
-            },  
-            cv: {
-              name:statedata.seekerInfo?.cv?.name || "No CV uploaded",
-              url:statedata.seekerInfo?.cv?.url||null,
-            },
-            appliedDate: new Date().toISOString(),
-            appliedID: crypto.randomUUID(),
-            ishide:false
-          };
+        //   const company = companies.find(c => c._id === selectedjob.provider._id);
+        //   const application = {
+        //     job:{
+        //     ...selectedjob,
+        //     company:company,
+        //     },  
+        //     cv: {
+        //       name:statedata.seekerInfo?.cv|| "No CV uploaded",
+        //       // url:statedata.seekerInfo?.cv?.url||null,
+        //     },
+        //     appliedDate: new Date().toISOString(),
+        //     appliedID: crypto.randomUUID(),
+        //     ishide:false
+        //   };
         
-          dispatch(addAppliedJobs(application));
-          console.log(application)
+        // //  dispatch(addAppliedJobs(application));
+        //   console.log(application)
+          postApplicationForJob(selectedjob);
           setapply(false);
           setsnackbarmessage("Application Submitted Successfully");
           setsnackbarseverity("success");
@@ -203,210 +215,6 @@ function HomePage() {
         const day = String(date.getDate()).padStart(2, "0");
         return `${year}-${month}-${day}`;
       };
-
-       
-
-      //  const companies = [
-      //    {
-      //      id: "c1",
-      //      name: "Evergreen PvtLtd.",
-      //      logo: "/login.svg",
-      //      representative: "Ali Khan",
-      //      position: "HR Manager",
-      //      jobs: [
-      //        { id: "panel1", title: "Frontend Developer", location: "Karachi" },
-      //        { id: "panel5", title: "Data Scientist", location: "Karachi" },
-      //      ],
-      //    },
-      //    {
-      //      id: "c2",
-      //      name: "TechBridge Solutions",
-      //      logo: "/icon.svg",
-      //      representative: "Sara Ahmed",
-      //      position: "CTO",
-      //      jobs: [
-      //        { id: "panel2", title: "Backend Engineer", location: "Lahore" },
-      //        { id: "panel3", title: "UI/UX Designer", location: "Islamabad" },
-      //      ],
-      //    },
-      //    {
-      //      id: "c3",
-      //      name: "CloudNova Technologies",
-      //      logo: "/vite.svg",
-      //      representative: "Bilal Hussain",
-      //      position: "Engineering Manager",
-      //      jobs: [
-      //        { id: "panel6", title: "DevOps Engineer", location: "Karachi" },
-      //        { id: "panel7", title: "Mobile App Developer", location: "Lahore" },
-      //      ],
-      //    },
-      //    {
-      //      id: "c4",
-      //      name: "NextGen Innovations",
-      //      logo: "/cube.svg",
-      //      representative: "Hina Raza",
-      //      position: "Head of Product",
-      //      jobs: [
-      //        { id: "panel8", title: "AI Research Engineer", location: "Islamabad" },
-      //        { id: "panel9", title: "Product Manager", location: "Karachi" },
-      //      ],
-      //    },
-      //  ];
-
-        // const jobs = [
-        //   {
-        //     id: "panel1",
-        //     title: "Frontend Developer",
-        //     location: "Karachi · Full-time",
-        //     jobtype: "Remote",
-        //     salary: "$2500",
-        //     companyId: "c1",
-        //     description:
-        //       "We are looking for a passionate Frontend Developer who can create modern, responsive, and user-friendly interfaces using React, Tailwind CSS, and Material-UI. You will collaborate with designers and backend engineers to deliver scalable applications.",
-        //     requirements: [
-        //       "Proficiency in React.js and modern JavaScript (ES6+)",
-        //       "Experience with Tailwind CSS and Material-UI",
-        //       "Understanding of Git workflows and CI/CD pipelines",
-        //       "Ability to write clean, reusable, and testable code",
-        //       "Good communication and teamwork skills",
-        //     ],
-        //     postedDate: "2025-09-20",
-        //     lastDate: "2025-10-05",
-        //   },
-        //   {
-        //     id: "panel2",
-        //     title: "Backend Engineer",
-        //     location: "Lahore · Full-time",
-        //     jobtype: "On-site",
-        //     salary: "$3200",
-        //     companyId: "c2",
-        //     description:
-        //       "Join our backend team to design and build scalable APIs and microservices. You’ll work closely with the frontend and DevOps teams to ensure seamless integration, performance, and reliability of our core applications.",
-        //     requirements: [
-        //       "Strong knowledge of Node.js and Express.js",
-        //       "Experience with databases (PostgreSQL, MongoDB, or MySQL)",
-        //       "Familiarity with RESTful APIs and GraphQL",
-        //       "Knowledge of Docker, Kubernetes, or cloud platforms (AWS/Azure)",
-        //       "Problem-solving and debugging skills",
-        //     ],
-        //     postedDate: "2025-09-18",
-        //     lastDate: "2025-10-10",
-        //   },
-        //   {
-        //     id: "panel3",
-        //     title: "UI/UX Designer",
-        //     location: "Islamabad · Contract",
-        //     jobtype: "Hybrid",
-        //     salary: "$2000",
-        //     companyId: "c2",
-        //     description:
-        //       "We are seeking a creative UI/UX Designer to design beautiful, intuitive, and user-centered digital experiences. You will collaborate with product managers and developers to bring concepts to life.",
-        //     requirements: [
-        //       "Proficiency in Figma, Adobe XD, or Sketch",
-        //       "Strong understanding of user-centered design principles",
-        //       "Experience conducting user research and usability testing",
-        //       "Ability to create wireframes, prototypes, and design systems",
-        //       "Portfolio showcasing design projects",
-        //     ],
-        //     postedDate: "2025-09-22",
-        //     lastDate: "2025-10-07",
-        //   },
-        //   {
-        //     id: "panel5",
-        //     title: "Data Scientist",
-        //     location: "Karachi · Full-time",
-        //     jobtype: "On-site",
-        //     salary: "$4000",
-        //     companyId: "c1",
-        //     description:
-        //       "We are looking for a Data Scientist to analyze large datasets, build predictive models, and provide actionable insights. You will collaborate with engineers and stakeholders to shape product and business decisions.",
-        //     requirements: [
-        //       "Strong skills in Python, R, or Julia",
-        //       "Experience with data visualization tools (Tableau, PowerBI, matplotlib)",
-        //       "Knowledge of machine learning libraries (scikit-learn, TensorFlow, PyTorch)",
-        //       "Familiarity with SQL and big data tools (Hadoop, Spark)",
-        //       "Excellent analytical and problem-solving abilities",
-        //     ],
-        //     postedDate: "2025-09-25",
-        //     lastDate: "2025-10-15",
-        //   },
-        //   {
-        //     id: "panel6",
-        //     title: "DevOps Engineer",
-        //     location: "Karachi · Full-time",
-        //     jobtype: "Hybrid",
-        //     salary: "$3500",
-        //     companyId: "c3",
-        //     description:
-        //       "We are looking for a DevOps Engineer to automate deployments, manage CI/CD pipelines, and optimize cloud infrastructure for performance and reliability.",
-        //     requirements: [
-        //       "Proficiency with Docker, Kubernetes, and Jenkins",
-        //       "Hands-on experience with AWS, GCP, or Azure",
-        //       "Strong scripting skills in Bash, Python, or Go",
-        //       "Experience in monitoring tools like Prometheus or Grafana",
-        //       "Knowledge of networking and security best practices",
-        //     ],
-        //     postedDate: "2025-09-21",
-        //     lastDate: "2025-10-12",
-        //   },
-        //   {
-        //     id: "panel7",
-        //     title: "Mobile App Developer",
-        //     location: "Lahore · Full-time",
-        //     jobtype: "Remote",
-        //     salary: "$2800",
-        //     companyId: "c3",
-        //     description:
-        //       "We are seeking a Mobile App Developer with expertise in React Native or Flutter to build cross-platform mobile applications.",
-        //     requirements: [
-        //       "Strong knowledge of React Native or Flutter",
-        //       "Experience with mobile app deployment (App Store/Google Play)",
-        //       "Knowledge of REST APIs and GraphQL integration",
-        //       "Familiarity with Firebase or AWS Amplify",
-        //       "UI/UX awareness for mobile platforms",
-        //     ],
-        //     postedDate: "2025-09-24",
-        //     lastDate: "2025-10-14",
-        //   },
-        //   {
-        //     id: "panel8",
-        //     title: "AI Research Engineer",
-        //     location: "Islamabad · Full-time",
-        //     jobtype: "On-site",
-        //     salary: "$5000",
-        //     companyId: "c4",
-        //     description:
-        //       "We are looking for an AI Research Engineer to develop and optimize machine learning models for NLP and computer vision projects.",
-        //     requirements: [
-        //       "Strong foundation in ML/DL frameworks (TensorFlow, PyTorch)",
-        //       "Experience with large language models and transformers",
-        //       "Background in NLP and computer vision",
-        //       "Proficiency in Python and related libraries",
-        //       "Strong mathematical/statistical understanding",
-        //     ],
-        //     postedDate: "2025-09-23",
-        //     lastDate: "2025-10-20",
-        //   },
-        //   {
-        //     id: "panel9",
-        //     title: "Product Manager",
-        //     location: "Karachi · Contract",
-        //     jobtype: "Hybrid",
-        //     salary: "$4200",
-        //     companyId: "c4",
-        //     description:
-        //       "We are hiring a Product Manager to oversee product development, coordinate with teams, and ensure timely delivery of product roadmaps.",
-        //     requirements: [
-        //       "Strong understanding of Agile/Scrum methodologies",
-        //       "Experience in stakeholder management",
-        //       "Ability to create and manage product roadmaps",
-        //       "Excellent communication and leadership skills",
-        //       "Prior experience in tech product management",
-        //     ],
-        //     postedDate: "2025-09-26",
-        //     lastDate: "2025-10-18",
-        //   },
-        // ];
 
         const searchedjobs=allJobs.filter((job)=>{
           const company=companies.find((c)=>c._id===job.provider._id);
@@ -463,6 +271,43 @@ function HomePage() {
           }
         }
 
+        const fetchAlreadyAppliedJobs=async()=>{
+          try{
+            const token=localStorage.getItem("token");
+            axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+             const response=await axios.get("http://localhost:4321/api/auth/jobApplications");
+             if(response.status===200){
+              // console.log("applied jobs",response.data.applications);
+              dispatch(addAppliedJobs(response.data.applications))
+             }
+          }catch(error){
+            console.log("eror in fetching already applied jobs",error);
+          }
+        }
+
+        const postApplicationForJob=async(jobApplication)=>{
+          try{
+            console.log("job application",jobApplication)
+            console.log("answers",{screeningAnswers:screeningAnswers});
+            let answersToSend = [];
+            if (jobApplication.screeningQuestions && jobApplication.screeningQuestions.length > 0) {
+              answersToSend = jobApplication.screeningQuestions.map((_, index) => {
+                return screeningAnswers[index] || ""; 
+              });
+            }
+            const token = localStorage.getItem("token");
+            axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+            const response=await axios.post(`http://localhost:4321/api/auth/postJobApplication/${jobApplication.jobId}`,{screeningAnswers:answersToSend});
+            if(response.status===200)
+            {
+              console.log("job appliction is posted",response.data.jobApplication);
+              dispatch(resetJobs());
+            }
+          }catch(error){
+            console.log(error)
+          }
+        }
+
         // useEffect(()=>{
         //    fetchSeekerDetails();
         // },[opendrawerleft]);
@@ -471,6 +316,7 @@ function HomePage() {
            fetchSeekerDetails();
            fetchJobsForSeeker();
            fetchCompanies();
+           fetchAlreadyAppliedJobs();
         },[]);
 
     return(
@@ -630,8 +476,8 @@ function HomePage() {
                                    >
                                      Details
                                    </Button>
-                                   {/* {
-                                    appliedJobs.some((application)=>application.job.id===job.id)&&(
+                                    {
+                                    appliedJobs.some((application)=>application.job._id===job._id)&&(
                                       <Button
                                         variant="contained"
                                         disabled
@@ -640,7 +486,7 @@ function HomePage() {
                                         Applied
                                       </Button>
                                     )
-                                   } */}
+                                   } 
                                  </AccordionDetails>
                                </Accordion>
                                   </>
@@ -703,8 +549,8 @@ function HomePage() {
                                    >
                                      Details
                                    </Button>
-                                   {/* {
-                                    appliedJobs.some((application)=>application.job.id===job.id)&&(
+                                    {
+                                    appliedJobs.some((application)=>application.job._id===job._id)&&(
                                       <Button
                                         variant="contained"
                                         disabled
@@ -713,7 +559,7 @@ function HomePage() {
                                         Applied
                                       </Button>
                                     )
-                                   } */}
+                                   } 
                                  </AccordionDetails>
                                </Accordion>
                           )
@@ -837,7 +683,7 @@ function HomePage() {
                     </div>
                     </div>
                     <div className="p-6 border-t border-gray-200">
-                      {/* {alreadyapplied ? (
+                       {alreadyapplied ? (
                           <Button
                             variant="contained"
                             disabled
@@ -853,15 +699,14 @@ function HomePage() {
                           >
                             Easy Apply
                           </Button>
-                        )}
-                           */}
-                           <Button
+                        )}                           
+                           {/* <Button
                             variant="contained"
                             onClick={handleapply}
                             className="bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-md w-full"
                           >
                             Easy Apply
-                          </Button>
+                          </Button> */}
                     </div>
                   
                   </div>
@@ -883,13 +728,9 @@ function HomePage() {
                              {selectedjob.screeningQuestions.map((q, index) => (
                                <TextField
                                  key={index}
-                                 label={q.question}
-                                //  value={q.answer || ""}
-                                //  onChange={(e) => {
-                                //    const updatedQuestions = [...selectedjob.screeningQuestions];
-                                //    updatedQuestions[index].answer = e.target.value;
-                                //    setselectedjob({ ...selectedjob, screeningQuestions: updatedQuestions });
-                                //  }}
+                                 label={q}
+                                 value={screeningAnswers[index]|| ""}
+                                 onChange={(e) => handleScreeningQuestionAnswerchange(index, e.target.value)}
                                  variant="outlined"
                                  fullWidth
                                  size="small"
