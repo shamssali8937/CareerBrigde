@@ -53,9 +53,18 @@ const getAllJobapplications=async(uId)=>{
        const jobApplications = await ApplyJob.find({ seeker: seeker._id ,isdelete:false})
        .populate({
          path: "seeker",
-         // populate: { path: "user", select: "name email photo role userId" },
+         populate: { path: "user", select: "name email photo role userId" },
        })
-       .populate("job");
+       .populate({
+      path: "job", 
+      populate: {
+        path: "provider", 
+        populate: { 
+            path: "user", 
+            select: "name email photo role userId" 
+        } 
+      }
+    });
        return jobApplications;
 }
 

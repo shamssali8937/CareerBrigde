@@ -1,9 +1,11 @@
 import Navbar from "../../../components/Navbar";
 import { Card, CardContent, Typography, Button, Drawer, Chip, colors} from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaCalendarAlt, FaFileAlt, FaMapMarkerAlt, FaClock, FaMoneyBillWave, FaListUl, FaUserTie} from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { addAppliedJobs, hideJob } from "../../../Redux/Slice/appliedJobSlice";
+import axios from "axios";
+import { setRole } from "../../../Redux/Slice/signupSlice";
 
 function AppliedJobs() {
 
@@ -11,11 +13,45 @@ function AppliedJobs() {
    const [opendrawer,setopendrawer]=useState(false);
    const stateapplications=useSelector((state)=>state.appliedJobs);
    const dispatch = useDispatch();
+
+    const backendUrl = "http://localhost:4321/";
+
+    const getStatusColor = (status) => {
+    switch (status) {
+      case "Accepted":
+        return "!bg-green-600"; 
+      case "Rejected":
+        return "!bg-red-600";   
+      case "Shortlisted":
+        return "!bg-orange-600";   
+      default:
+        return "!bg-blue-700"; 
+    }
+  };
    
    const handleviewdetails=(application)=>{
     setseleectedapplication(application);
     setopendrawer(true);
    }
+
+    const fetchAlreadyAppliedJobs=async()=>{
+             try{
+               const token=localStorage.getItem("token");
+               axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+                const response=await axios.get("http://localhost:4321/api/auth/jobApplications");
+                if(response.status===200){
+                 // console.log("applied jobs",response.data.applications);
+                 dispatch(addAppliedJobs(response.data.applications))
+                 dispatch(setRole(response.data.applications[0].seeker.user.role))
+                }
+             }catch(error){
+               console.log("eror in fetching already applied jobs",error);
+             }
+           }
+
+           useEffect(()=>{
+            fetchAlreadyAppliedJobs();
+           })
 
   return (
     <>
@@ -39,25 +75,31 @@ function AppliedJobs() {
                            </div>
                            <Typography variant="h6" className="!font-sans text-sm text-gray-800 flex items-center gap-2 mt-2">
                             <FaMapMarkerAlt className="text-blue-600"/>
-                            {application.job.location} | {application.job.jobtype}</Typography>
-                           <Typography variant="h6" className="!font-sans  text-sm text-gray-800 flex items-center gap-2 mt-2">
-                            <FaMoneyBillWave className="text-green-600" />
-                            Salary: {application.job.salary}</Typography>
+                            {application.job.location} | {application.job.jobType}</Typography>
+                            {
+                              application.job.salary&&(
+                                <>
+                                <Typography variant="h6" className="!font-sans  text-sm text-gray-800 flex items-center gap-2 mt-2">
+                                <FaMoneyBillWave className="text-green-600" />
+                                Salary: {application.job.salary}</Typography>
+                               </> 
+                              )  
+                            }
                             <Typography variant="h6" className="!font-sans  text-sm text-gray-800 flex items-center gap-2 mt-2">
                             <FaCalendarAlt className="text-orange-600" />
-                            Applied on: {new Date(application.appliedDate).toLocaleDateString()}</Typography>
+                            Applied on: {new Date(application.applyDate).toLocaleDateString()}</Typography>
                              
                              <div className="font-sans mt-4 p-2 bg-gray-100 rounded-md flex items-center gap-2">
                                 <FaFileAlt className="text-blue-600"/>
                                 {
-                                  application.cv.url?(
+                                  application.cv?(
                                     <>
-                                    <a href={application.cv.url} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{application.cv.name}</a>
+                                    <a href={`${backendUrl}${application.cv}`} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{application.cv}</a>
                                     </>
                                   ):(
                                     <>
                                      <span className="text-xs text-gray-700">
-                                         CV:{application.cv.name}   
+                                         CV: No Cv   
                                      </span>
                                     </>
                                   )
@@ -95,15 +137,15 @@ function AppliedJobs() {
                    <div className="p-6 border-b border-gray-200">
                        <Typography variant="h6" className="!font-sans !mb-3 text-gray-900">{selectedapplication.job.title}</Typography>
                        {
-                        selectedapplication.job.company&&(
+                        selectedapplication.job.provider&&(
                           <>
                           <div className="flex items-center gap-3 mb-3">
-                             <img src={selectedapplication.job.company.logo} alt="company-logo" className="w-12 h-12 rounded-full"/>
+                             <img src={`${backendUrl}${selectedapplication.job.provider.user.photo}`} alt="company-logo" className="w-12 h-12 rounded-full"/>
                              <div>
-                                <Typography className="text-gray-900 text-sm !font-sans">{selectedapplication.job.company.name}</Typography>
+                                <Typography className="text-gray-900 text-sm !font-sans">{selectedapplication.job.provider.companyname}</Typography>
                                 <Typography className="text-gray-900 text-sm !font-sans flex items-center gap-1">
                                   <FaUserTie className="mr-2"/>
-                                  {selectedapplication.job.company.representative}</Typography>
+                                  {selectedapplication.job.provider.user.name}</Typography>
                              </div>
                           </div>
                           </>
@@ -112,18 +154,23 @@ function AppliedJobs() {
                            <FaMapMarkerAlt className="text-blue-600"/>
                            <span>{selectedapplication.job.location}</span>
                            <FaClock className="text-green-600"/>
-                           <span>{selectedapplication.job.jobtype}</span>                                                          
+                           <span>{selectedapplication.job.jobType}</span>                                                          
                         </div>
                       </div>
                       <div className="flex-1 overflow-y-auto p-6 space-y-4">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-700">
-                             <div className="flex items-center gap-2">
-                               <FaMoneyBillWave className="text-green-500"/>
-                               <span className="font-sans">Salary: {selectedapplication.job.salary}</span>
-                             </div>
+                             {selectedapplication.job.salary&&(
+                              <>
+                              <div className="flex items-center gap-2">
+                               <FaMoneyBillWave className="text-green-500" /> 
+                               <span className="font-medium">Salary: {selectedapplication.job.salary}</span>
+                              </div>
+                              </>
+                              )}
+                              
                              <div className="flex items-center gap-2">
                               <FaCalendarAlt className="text-orange-600" />
-                              <span className="font-sans">Applied on: {new Date(selectedapplication.appliedDate).toLocaleDateString()}</span> 
+                              <span className="font-sans">Applied on: {new Date(selectedapplication.applyDate).toLocaleDateString()}</span> 
                              </div>
                           </div>
                            {
@@ -145,19 +192,40 @@ function AppliedJobs() {
                               </>
                             )}
                             <div>
+                             {
+                                selectedapplication.job.screeningQuestions&&(
+                                 <>
+                                 <div>
+                                 <div className="flex items-center gap-2 mb-2">
+                                   <FaListUl className="text-purple-600"/>
+                                  <Typography className="mt-4 font-semibold text-gray-800">Screening Questions: </Typography>
+                                 </div>
+                                 <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
+                                  {
+                                   selectedapplication.job.screeningQuestions.map((scq,i)=>(
+                                     <li key={i}>{scq}</li>
+                                   ))
+                                  }
+                                 </ul>
+                             </div>
+                                 </>
+                                )
+                             }
+                            </div>
+                            <div>
                                <Typography variant="h6" className="!font-sans text-gray-900 !mb-4">Job Description</Typography>
                                <Typography  className="!font-sans text-gray-700 leading-relaxed">{selectedapplication.job.description}</Typography>
                             </div>
                             <div className="mt-4 p-2 bg-gray-100 rounded-md flex items-center gap-2">
                                 <FaFileAlt className="text-blue-600"/>
                                 {
-                                  selectedapplication.cv.url?(
+                                  selectedapplication.cv?(
                                     <>
-                                    <a href={selectedapplication.cv.url} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{selectedapplication.cv.name}</a>
+                                    <a href={`${backendUrl}${selectedapplication.cv}`} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{selectedapplication.cv}</a>
                                     </>
                                   ):(
                                     <>
-                                    <span className="text-xs text-gray-700">CV:{selectedapplication.cv.name}</span>
+                                    <span className="text-xs text-gray-700">CV: No Cv</span>
                                     </>
                                   )
                                 }  
@@ -165,7 +233,7 @@ function AppliedJobs() {
                              
                       </div>
                              <div className="p-6 border-t border-gray-200">
-                                <Chip label="Pending"  className="!font-sans !bg-blue-700 !text-white w-full !rounded-none justify-center"/>      
+                                <Chip label={selectedapplication.status || "Pending"} className={`... ${getStatusColor(selectedapplication.status)} !font-sans  !text-white w-full !rounded-none justify-center`}/>      
                              </div>
                 </div>
               </>
