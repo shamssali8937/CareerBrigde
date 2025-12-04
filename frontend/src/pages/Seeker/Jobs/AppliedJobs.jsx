@@ -49,9 +49,26 @@ function AppliedJobs() {
              }
            }
 
+
+           const setIsdeleteToHideJobApplication=async(applicationId)=>{
+               try{
+                console.log(applicationId);
+                const token=localStorage.getItem("token");
+               axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+                  const response=await axios.delete(`http://localhost:4321/api/auth/deleteJobApplication/${applicationId}`);
+                if(response.status===200){
+                    dispatch(hideJob(applicationId)); 
+                    setseleectedapplication(null);
+                    setopendrawer(false);
+                }
+               }catch(error){
+                console.log("error",error)
+               }
+           }
+
            useEffect(()=>{
             fetchAlreadyAppliedJobs();
-           })
+           },[])
 
   return (
     <>
@@ -67,8 +84,8 @@ function AppliedJobs() {
               <>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {
-                      stateapplications.applications.filter(app => !app.ishide).map((application,index)=>(
-                        <Card key={index} className="!rounded-2xl shadow-md border border-gray-200 hover:shadow-lg transition">
+                      stateapplications.applications.filter(app => !app.isdelete).map((application)=>(
+                        <Card key={application._id} className="!rounded-2xl shadow-md border border-gray-200 hover:shadow-lg transition">
                          <CardContent>
                            <div className="mb-4 border-b text-gray-600">
                             <Typography variant="h6" className="!font-sans text-center !mb-2 text-gray-900">{application.job.title}</Typography>
@@ -109,13 +126,17 @@ function AppliedJobs() {
                              <Button size="small" variant="outlined" onClick={()=>handleviewdetails(application)} className="!mt-4 text-blue-600 border-blue-600 hover:bg-blue-50">
                                View Details
                              </Button>
-                             <Button size="small" variant="outlined" color="error" className="!mt-4 !ml-4 text-red-600 border-red-600 hover:bg-red-50"
+                             {/* <Button size="small" variant="outlined" color="error" className="!mt-4 !ml-4 text-red-600 border-red-600 hover:bg-red-50"
                                onClick={()=>{
-                                dispatch(hideJob(application.appliedID)); 
+                                dispatch(hideJob(application._id)); 
                                 setseleectedapplication(null);
                                 setopendrawer(false);
                                 
                                }}>
+                               Hide
+                             </Button> */}
+                             <Button size="small" variant="outlined" color="error" className="!mt-4 !ml-4 text-red-600 border-red-600 hover:bg-red-50"
+                               onClick={()=>setIsdeleteToHideJobApplication(application.apId)}>
                                Hide
                              </Button>
                              </div>
