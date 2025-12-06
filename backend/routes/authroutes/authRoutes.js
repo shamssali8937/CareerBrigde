@@ -7,6 +7,7 @@ const jobController=require("../../controllers/jobController");
 const jobApplicationController=require("../../controllers/jobApplicationController");
 const {auth}=require("../../middleware/auth");
 const upload=require("../../middleware/upload");
+const mailController = require("../../controllers/mailController");
 
 
 //protectedrout
@@ -71,6 +72,8 @@ router.get("/seekerProfile",auth,seekerController.getSeekerProfile);
 router.get("/providerProfile",auth,providerController.getProviderProfile);
 
 router.get("/jobsWithApplication",auth,jobApplicationController.applicationsForJobOfSpecificProvider);
+
+router.post("/sendMail",mailController.sendMailController)
 
 
 module.exports = router;
