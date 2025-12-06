@@ -20,6 +20,7 @@ function JobApplicants() {
       const [searchterm,setsearchterm]=useState("");
       const [filterstatus,setfilterstatus]=useState("All");
       const [filterview,setfilterview]=useState("All");
+      // const  [mailMessage,setMailMessage]=useState("");
 
       const dispatch=useDispatch();
 
@@ -86,17 +87,15 @@ function JobApplicants() {
         const updatedCurrentJob = updatedjob.find((job) => job._id === selectedjob._id);
         setselectedjob(updatedCurrentJob);
         setanchorEl(null);
-        let mail="";
-        if(status==="Rejected")
-        {
-          mail=`Dear ${selectedapplicant.seeker.user.name},\n\nThank you for applying for the position of ${selectedjob.title} at ${selectedjob.provider.user.name}. Unfortunately, we will not be moving forward with your application.\n\nWe wish you the best in your job search.\n\nRegards,\n${selectedjob.provider.positionInCompany}`;
-        }
-        else if(status==="Hired"){
-          mail= `Congratulations ${selectedapplicant.seeker.user.name}!\n\nWe are pleased to offer you the position of ${selectedjob.title} at ${selectedjob.provider.user.name}. Our HR team will contact you shortly with further details.\n\nWelcome to the team!\n\nRegards,\n${selectedjob.provider.positionInCompany}`;
-        }
-        else if(status==="Shortlisted")
-        {
-          mail = `Dear ${selectedapplicant.seeker.user.name},\n\nWe are pleased to inform you that you have been shortlisted for the position of ${selectedjob.title} at ${selectedjob.provider.user.name}.\n\nInterview Details:\nDate: 2025-10-05\nTime: 11:00 AM\nVenue: Google Meet (link will be shared) OR Head Office, ${selectedjob.location}\n\nRegards,\n${selectedjob.provider.positionInCompany}`;
+         let mail="";
+        if (status === "Rejected") {
+          mail = `Dear ${selectedapplicant.seeker.user.name},\n\nThank you for applying for the position of ${selectedjob.title} at ${selectedjob.provider.companyname}. Unfortunately, we will not be moving forward with your application.\n\nWe wish you the best in your job search.\n\nRegards,\n${selectedjob.provider.user.name}`;
+        } 
+        else if (status === "Hired") {
+          mail = `Congratulations ${selectedapplicant.seeker.user.name}!\n\nWe are pleased to offer you the position of ${selectedjob.title} at ${selectedjob.provider.companyname}. Our HR team will contact you shortly with further details. You can also be reached directly from ${selectedjob.provider.user.email} for further procedure.\n\nWelcome to the team!\n\nRegards,\n${selectedjob.provider.user.name}`;
+        } 
+        else if (status === "Shortlisted") {
+          mail = `Dear ${selectedapplicant.seeker.user.name},\n\nWe are pleased to inform you that you have been shortlisted for the position of ${selectedjob.title} at ${selectedjob.provider.companyname}.\n\nInterview Details:\nDate: 2025-10-05\nTime: 11:00 AM\nVenue: Google Meet (link will be shared) OR Head Office, ${selectedjob.location}\n\nYou can also be contacted from ${selectedjob.provider.user.email} for further procedure.\n\nRegards,\n${selectedjob.provider.user.name}`;
         }else if(status==="Pending"){
           return;
         }
@@ -113,9 +112,25 @@ function JobApplicants() {
           }
         };
 
-        const handlemailsend=()=>{
+        const handlemailsend=async()=>{
+          try{
+
+              let mailMessage={
+              to:selectedapplicant.seeker.user.email,
+              subject:`Update of your Job Application for ${selectedjob.title}`,
+              message:mailmessage
+             }
+             const response=await axios.post("http://localhost:4321/api/auth/sendMail",mailMessage);
+             if(!response.status===200){
+                 console.log("failed to send mail");
+             }
+                console.log("succesfully send mail");
+            setmailpopup(false);
+          }catch(err){
+            console.log("error",err)
+          }
           // handleviewapplicants(selectedjob);
-          setmailpopup(false);
+          
         }
 
         const filterdapplicants=selectedjob?.applications?.filter((applicant)=>{
@@ -337,7 +352,7 @@ function JobApplicants() {
                       <div className="flex justify-center">
                          <div className="text-sm text-gray-700 flex items-center gap-2">
                           <FaCalendarAlt className="text-orange-600"/>
-                          <Typography variant="body2" className="!font-sans font-semibold">Applied On {new Date(selectedapplicant.appliedDate).toLocaleDateString()}</Typography>
+                          <Typography variant="body2" className="!font-sans font-semibold">Applied On {new Date(selectedapplicant.applyDate).toLocaleDateString()}</Typography>
                          </div>
                       </div>
                        
