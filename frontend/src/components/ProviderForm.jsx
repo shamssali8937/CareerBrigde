@@ -172,7 +172,7 @@ function ProviderForm({
           </Button>
         )}
 
-        {finishPath && (
+        
           <Button
             type="submit"           
             component={Link}
@@ -183,7 +183,7 @@ function ProviderForm({
           >
             {finishLabel}
           </Button>
-        )}
+        
         {/* {finishPath && (
   <Link to={finishPath}>
     <Button

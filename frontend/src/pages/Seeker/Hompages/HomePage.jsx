@@ -55,7 +55,7 @@ function HomePage() {
 
      const [searchword,setsearchword]=useState("");
      const backendUrl = "http://localhost:4321/";
-     const [img,setImg]=useState({});
+     const [img,setImg]=useState(null);
      const imgpath=statedata.details.img||`${backendUrl}${stateUserdata.photo}`;
 
 
@@ -123,7 +123,7 @@ function HomePage() {
              if (response.status === 200) {
                console.log("Profile updated", response.data.seeker);
                dispatch(setSeekerInfo({...response.data.seeker,socialLinks:response.data.seeker.SocialLinks}));
-                if(img){
+                if(img!==null){
                    const User = new FormData();
                    User.append("photo", img.file);
                   const userUpdateResponse=await axios.put("http://localhost:4321/api/auth/updateUser",User)

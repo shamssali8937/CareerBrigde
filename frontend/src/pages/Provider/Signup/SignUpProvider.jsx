@@ -3,9 +3,11 @@ import ProviderForm from "../../../components/ProviderForm";
 import { useDispatch } from "react-redux";
 import { setProviderInfo } from "../../../Redux/Slice/signupSlice";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 function SignUpProvider() {
   const dispatch = useDispatch();
+  const navigate=useNavigate();
 
   const handleFinish = async (data) => {
     const token = localStorage.getItem("accessToken");
@@ -29,6 +31,7 @@ function SignUpProvider() {
     if (response.status === 200) {
       console.log("Profile updated", response.data);
       dispatch(setProviderInfo(data));
+      navigate("/signin")
     } else {
       console.log("Error in profile updation");
     }
@@ -45,7 +48,7 @@ function SignUpProvider() {
         <div className="w-full max-w-4xl">
           <ProviderForm
             backPath="/signupdetail"
-            finishPath="/providerpage"
+            // finishPath="/providerpage"
             backLabel="Back"
             finishLabel="Finish"
             onFinish={handleFinish}

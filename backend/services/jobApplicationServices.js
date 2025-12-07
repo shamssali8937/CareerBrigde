@@ -176,8 +176,12 @@ const specificApplicationById=async(apId)=>{
 }
 
 const applicationsForJobOfSpecificProvider=async(apId)=>{
+  const user=await User.findOne({userId:apId,role:"jobprovider"});
+      if(!user){
+        throw new Error("user is not register with id you logedin");
+      }
 
-    const provider = await Provider.findOne({ providerId:apId,isdelete: false });
+    const provider = await Provider.findOne({ user:user._id,isdelete: false });
   if (!provider) {
     throw new Error("No company found");
   }

@@ -5,11 +5,15 @@ import SeekerForm from "../../../components/SeekerForm";
 import axios from "axios";
 import { useState } from "react";
 import { setSeekerDetail } from "../../../Redux/Slice/userDetailSlice";
+import { useNavigate } from "react-router-dom";
 
 function SignUpSeeker() {
   const dispatch = useDispatch();
   const statedata = useSelector((state) => state.signup);
   const [data,setData]=useState({});
+
+  const navigate=useNavigate();
+
   const handleFinish =async (formData) => {
 
     try{
@@ -19,6 +23,7 @@ function SignUpSeeker() {
         const data = new FormData();
            data.append("headline", formData.headline);
            data.append("about", formData.about);
+           data.append("address",formData.address)
            data.append("city", formData.city);
            data.append("phone", formData.phone);
            data.append("country", formData.country);
@@ -33,10 +38,14 @@ function SignUpSeeker() {
 }
 
        const response=await axios.post("http://localhost:4321/api/auth/seekerUpdate",data);
-
-       dispatch(setSeekerDetail(response.data.seeker));
-       setData(response.data.seeker);
-       console.log("Seeker Updated",response.data.seeker)
+        if(response.status=200){
+          dispatch(setSeekerDetail(response.data.seeker));
+          setData(response.data.seeker);
+          console.log("Seeker Updated",response.data.seeker)
+          navigate("/signin");
+        }else{
+          console.log("error",response.status);
+        }
     }catch(err){
       console.log(err);
     }
@@ -67,7 +76,7 @@ function SignUpSeeker() {
           onFinish={handleFinish}
           backButtonPath="/signupdetail"   
           backButtonLabel="Back"
-           finishButtonPath="/Homepage"       
+          // finishButtonPath="/Homepage"       
           finishButtonLabel="Finish"
         />
       </div>
