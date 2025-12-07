@@ -296,6 +296,7 @@ function HomeProvider() {
           {
              console.log("job is posted",response.data.postedjob);
              setjobs([...jobs,{...data,requirements,screeningQuestions}]);
+             await fetchJobsFromDb();
           }else{
             console.log("error in posting job");
           }
