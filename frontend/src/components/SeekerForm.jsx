@@ -65,10 +65,10 @@ function SeekerForm({
     setnewexperience(null);
   };
   const addSocial = () => {
-    setNewSocial({ label: "", url: "" });
+    setNewSocial({ label: "", link: "" });
   };
   const saveSocial = () => {
-    if (!newSocial.label.trim() || !newSocial.url.trim()) return;
+    if (!newSocial.label.trim() || !newSocial.link.trim()) return;
     setSocialLinks((prev) => [
       ...prev,
       { id: Date.now(), ...newSocial },
@@ -87,13 +87,13 @@ function SeekerForm({
   const addeducation = () => {
     setneweducation({
       degree: "",
-      institution: "",
+      institute: "",
       year: "",
       description: "",
     });
   };
   const saveeducation = () => {
-    if (!neweducation.degree.trim()) return;
+    if (!neweducation.degree.trim() || !neweducation.institute.trim()) return;
     seteducations((edu) => [
       ...edu,
       { id: Date.now(), ...neweducation },
@@ -185,7 +185,13 @@ const handleFileChange = (e) => {
       onFinish({
         ...data,
         skills,
-        education: educations,
+        education:  educations.map(e => ({
+         id: e.id,
+         degree: e.degree,
+         institute: e.institute || e.institution,  
+         year: e.year,
+         description: e.description,
+       })),
         experience: experiences,
         socialLinks,
         cv: data.cv,
@@ -427,11 +433,11 @@ const handleBackClick = () => {
             />
             <TextField
               label="Institution"
-              value={neweducation.institution}
+              value={neweducation.institute}
               onChange={(e) =>
                 setneweducation({
                   ...neweducation,
-                  institution: e.target.value,
+                  institute: e.target.value,
                 })
               }
               fullWidth
@@ -476,7 +482,7 @@ const handleBackClick = () => {
               <div>
                 <Typography className="font-medium">{ed.degree}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {ed.institution} — {ed.year}
+                  {ed.institute} — {ed.year}
                 </Typography>
                 <Typography variant="body2">{ed.description}</Typography>
               </div>
@@ -518,9 +524,9 @@ const handleBackClick = () => {
             />
             <TextField
               label="URL"
-              value={newSocial.url}
+              value={newSocial.link}
               onChange={(e) =>
-                setNewSocial({ ...newSocial, url: e.target.value })
+                setNewSocial({ ...newSocial, link: e.target.value })
               }
               fullWidth
               className="!mb-3"
@@ -542,7 +548,7 @@ const handleBackClick = () => {
             <div>
               <Typography className="font-medium">{link.label}</Typography>
               <Typography variant="body2" color="text.secondary">
-                <a href={link.url} target="_blank" className="text-blue-600 underline">{link.url}</a>
+                <a href={link.link} target="_blank" className="text-blue-600 underline">{link.link}</a>
               </Typography>
             </div>
             <IconButton onClick={() => removeSocial(link.id)}>

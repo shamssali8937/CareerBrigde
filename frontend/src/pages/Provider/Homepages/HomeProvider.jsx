@@ -5,27 +5,29 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { FaEdit, FaInfoCircle } from "react-icons/fa";
 import { FaMapMarkerAlt, FaClock, FaMoneyBillWave, FaCalendarAlt, FaListUl,  FaUserTie, FaBuilding, FaFileUpload } from "react-icons/fa"
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ProviderForm from "../../../components/ProviderForm";
 import ProfileAvatar from "../../../components/ProfileAvatar";
-import { setDetails, setProviderInfo } from "../../../Redux/Slice/signupSlice";
+import { setDetails, setProviderInfo, setRole } from "../../../Redux/Slice/signupSlice";
 import CustomizedSnackbars from "../../../components/CustomizedSnackbars"; 
+import axios from "axios";
+import { setProviderDetail } from "../../../Redux/Slice/userDetailSlice";
 function HomeProvider() {
 
-  
+  //for notification bar that appear on top right
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const [snackbarSeverity, setSnackbarSeverity] = useState("success");
 
-    const [userimg,setuserimg]=useState("")
+    const [userimg,setuserimg]=useState({})
     const [data,setdata]=useState({
       title:"",
-      jobtype:"",
+      jobType:"Remote",
       location:"",
       salary:"",
-      postdate:"",
-      lastdate:"",
+      postDate:"",
+      lastDate:"",
       description:"",
     });
     const [expanded, setexpanded] = useState(false);
@@ -33,20 +35,28 @@ function HomeProvider() {
     const [opendrawer,setopendrawer]=useState(false);
     const [opendrawerleft,setopendrawerleft]=useState(false);
     const [requirements,setrequirements]=useState([]);
-    const [screeningquestions,setscreeningquestions]=useState([]);
+    const [screeningQuestions,setscreeningQuestions]=useState([]);
     const [newrequirement,setnewrequirement]=useState("");
     const [newscreeningques,setnewscreeningques]=useState("");
     const [jobs,setjobs]=useState([]);
     const [editingjob,seteditigjob]=useState(null);
     const [clicked,setclicked]=useState({});
-     const statedata=useSelector((state)=>state.signup);
-    const dispatch=useDispatch();
 
-    const handlesccordionshange = (panel) => (event,isExpanded) => {
+    //fetching data from redux store
+    const statedata=useSelector((state)=>state.signup);
+    const stateUserdata=useSelector((state)=>state.userDetail.user);
+    const stateProviderData=useSelector((state)=>state.userDetail.provider);
+
+    const backendUrl = "http://localhost:4321/";
+
+    const dispatch=useDispatch();
+    const imgpath=statedata.details.img||`${backendUrl}${stateUserdata.photo}`;
+
+    //handles expansion of job 
+    const handlesAccordionshange = (panel) => (event,isExpanded) => {
     setexpanded(isExpanded ? panel : false);
    };
 
-   const imgpath=statedata.details.img;
   
     const handlechange=(e)=>{
       const {name,value}=e.target;
@@ -56,18 +66,52 @@ function HomeProvider() {
       }));
     }
 
-      const handleupdate = (data) => {
-        dispatch(setProviderInfo(data));
-        dispatch(setDetails({
-          ...statedata.details,
-          img: userimg || statedata.details.img,
-        }));
-        // alert("succesfully updated");
-        setSnackbarMessage("Profile updated successfully!");
-        setSnackbarSeverity("success");
-        setSnackbarOpen(true);
-        setopendrawerleft(false);
-        console.log("Final provider data from home:", data);
+      const updateProviderProfile =async (data) => {
+         try {
+             const provider={
+             contact: data.companycontact,
+             companyname:data.comapnyname,
+             goalOfCompany:data.goalofcompany,
+             address: data.addressofcompany,
+             positionInCompany: data.position,
+             tenureTimePeriod:data.tenuretimeperiod,
+             aboutCompany:data.aboutcompany
+             }
+             console.log("before post",provider);
+              const token=localStorage.getItem("token");
+              console.log(token);
+              axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+
+             const response = await axios.post("http://localhost:4321/api/auth/updateProvider",provider);
+             if (response.status === 200) {
+               console.log("Profile updated", response.data);
+               dispatch(setProviderInfo(data));
+                if(userimg){
+                   const User = new FormData();
+                User.append("photo", userimg.file);
+                const userUpdateResponse=await axios.put("http://localhost:4321/api/auth/updateUser",User)
+                  if(userUpdateResponse===200){
+                     console.log("photo is also updated");
+                  }
+                }
+                 dispatch(setDetails({
+                    ...statedata.details,
+                    img: userimg.url || statedata.details.img,
+                  }));
+                setSnackbarMessage("Profile updated successfully!");
+                setSnackbarSeverity("success");
+                setSnackbarOpen(true);
+                setopendrawerleft(false);
+             } else {
+               console.log("Error in profile updation");
+               setSnackbarMessage("Profile updation Unsuccessfull!");
+                setSnackbarSeverity("error");
+                setSnackbarOpen(true);
+                setopendrawerleft(false);
+             }
+           } catch (err) {
+             console.log("Axios error:", err);
+           }
       };
 
       const handleeditbtn=()=>{
@@ -75,11 +119,12 @@ function HomeProvider() {
       }
 
     
-    
-          const handleImageChange = (file) => {
-          const url = URL.createObjectURL(file);
-           setuserimg(url);
-       
+        const handleImageChange = (file) => {
+        //  const url = URL.createObjectURL(file);
+           setuserimg({
+          file: file, //the real image file
+          url: URL.createObjectURL(file) //preview link for UI
+        });
      };
  
     
@@ -88,21 +133,21 @@ function HomeProvider() {
         seteditigjob(job);
         setdata(job);
         setrequirements(job.requirements);
-        setscreeningquestions(job.screeningquestions);
+        setscreeningQuestions(job.screeningQuestions);
       }else
       {
         seteditigjob(null);
         setdata({
           title:"",
-          jobtype:"Remote",
+          jobType:"Remote",
           location:"",
           salary:"",
-          postdate:"",
-          lastdate:"",
+          postDate:"",
+          lastDate:"",
           description:""
         });
         setrequirements([]);
-        setscreeningquestions([]);
+        setscreeningQuestions([]);
         setclicked({});
       }
       setopenpopup(true);
@@ -119,13 +164,13 @@ function HomeProvider() {
     const addscreeningques=()=>{
       if(newscreeningques.trim())
       {
-        setscreeningquestions([...screeningquestions,newscreeningques.trim()])
+        setscreeningQuestions([...screeningQuestions,newscreeningques.trim()])
         setnewscreeningques("");
       }
     }
     
     const removescreeningques=(question)=>{
-      setscreeningquestions(screeningquestions.filter((scq)=>scq!==question))
+      setscreeningQuestions(screeningQuestions.filter((scq)=>scq!==question))
     }
     
     const removerequirements=(requirment)=>{
@@ -136,20 +181,20 @@ function HomeProvider() {
       setclicked({
         title:true,
         location:true,
-        postdate:true,
-        lastdate:true,
+        postDate:true,
+        lastDate:true,
         description:true,
         requirements: true,  
       })
-      if(data.title&&data.location&&data.postdate&&data.lastdate&&data.description&&requirements.length>=3)
+      if(data.title&&data.location&&data.postDate&&data.lastDate&&data.description&&requirements.length>=3)
       {
         if(editingjob){
-          setjobs(jobs.map((j)=>j.title===editingjob.title?{...data,requirements,screeningquestions}:j))
+          editJobInDb(editingjob);//edit and save job in db and also in the local object jobs
           setSnackbarMessage("Job Edited successfully!");
           setSnackbarSeverity("success");
           setSnackbarOpen(true);
         }else{
-          setjobs([...jobs,{...data,requirements,screeningquestions}]);
+          postJob(data);//save job in db and also in the local object jobs
           setSnackbarMessage("Job Added successfully!");
           setSnackbarSeverity("success");
           setSnackbarOpen(true);
@@ -159,12 +204,141 @@ function HomeProvider() {
       }
     }
 
-    const deletejob=(job)=>{
-      setjobs(jobs.filter((j)=>j.title!==job.title))
-      setSnackbarMessage("Job Deleted successfully!");
-        setSnackbarSeverity("error");
-        setSnackbarOpen(true);
+    //change the datetime store in db to proper date format
+    const formatDateForInput = (date) => {
+      if (!date) return "";
+      const d = new Date(date);
+      const month = (d.getMonth() + 1).toString().padStart(2, "0");
+      const day = d.getDate().toString().padStart(2, "0");
+      return `${d.getFullYear()}-${month}-${day}`;
+    };
+
+
+    const deletejob=async (job)=>{
+        try{
+          console.log(job);
+          const  jobToDelete=job.jobId;
+   
+          const token=localStorage.getItem("token");
+
+          axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+          
+          const response=await axios.delete(`http://localhost:4321/api/auth/deleteJob/${jobToDelete}`);
+
+          if(response.status===200)
+          {
+             console.log("job is deleted",response.data.Job);
+             setjobs(jobs.filter((j)=>j._id!==job._id))      
+             setSnackbarMessage("Job Deleted successfully!");
+             setSnackbarSeverity("error");
+             setSnackbarOpen(true);
+          }else{
+            console.log("error in deleting job");
+          }
+      }catch(err){
+         console.log(err);
+      }
     }
+
+    const fetchJobsFromDb=async(e)=>{  ///fetching the jobs of specific user and set jobs object
+      try{
+
+          const token=localStorage.getItem("token");
+
+          axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+
+          const response=await axios.get("http://localhost:4321/api/auth/JobsofSpecifProvider");
+
+          if(response.status===200)
+          {
+            //  console.log("job",response.data.jobsOfSpecificProvider)
+            setjobs(response.data.jobsOfSpecificProvider);
+          }else{
+            console.log("error",response.status);
+          }
+
+      }catch(err){
+        console.log(err);
+      }
+    }
+
+    const editJobInDb=async(editingjobData)=>{
+      try{
+          const token=localStorage.getItem("token");
+
+          axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+
+          const payload={jobId: editingjob.jobId ,...data,requirements,screeningQuestions}
+
+          console.log("editingjobbefore",editingjobData);
+
+          const response=await axios.put("http://localhost:4321/api/auth/editJob",payload);
+
+          if(response.status===200)
+          {
+             console.log("job edited succesfull",response.data.editedjob)
+              setjobs(jobs.map((j)=>j._id===editingjob._id?{...data,requirements,screeningQuestions}:j))
+          }else{
+            console.log("error",response.status);
+          }     
+      }catch(err){
+         console.log(err);
+      }
+    }
+
+    const postJob=async(jobData)=>{
+      try{
+          const  payload={...data,requirements,screeningQuestions};
+          
+          const response=await axios.post("http://localhost:4321/api/auth/postJob",payload);
+
+          if(response.status===200)
+          {
+             console.log("job is posted",response.data.postedjob);
+             setjobs([...jobs,{...data,requirements,screeningQuestions}]);
+             await fetchJobsFromDb();
+          }else{
+            console.log("error in posting job");
+          }
+      }catch(err){
+         console.log(err);
+      }
+    }
+
+    const fetchProviderDetailFromDb=async()=>{
+      try{
+          const token=localStorage.getItem("token");
+
+          axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+
+          const response=await axios.get("http://localhost:4321/api/auth/providerProfile");
+
+          if(response.status===200)
+          {
+            //  console.log("job",response.data.provider);
+            dispatch(setProviderDetail(response.data.provider));
+             dispatch(setRole(response.data.provider.user.role))
+          }else{
+            console.log("error",response.status);
+          }
+
+      }catch(err){
+        console.log(err);
+      }
+    }
+
+    useEffect(()=>{
+      fetchProviderDetailFromDb();
+      if(!stateProviderData){
+          return;
+      }
+      else{
+           fetchJobsFromDb();
+      }
+    },[]);
+
+
+
 
   return (
     <>
@@ -177,8 +351,10 @@ function HomeProvider() {
                 <CardActionArea>
                    <CardMedia component="img" image="/iconbridge.jpg" alt="profile" sx={{height:80}}/>
                     <CardContent>
-                      <Typography variant="h5" className="!font-sans text-gray-900 text-sm">Shams Ali</Typography>
-                      <Typography variant="body2" className="text-gray-600">2022-2025 <br /> HR Manager at Evergreen</Typography>
+                      <Typography variant="h5" className="!font-sans text-gray-900 text-sm">{stateUserdata.name||"Shams Ali"}</Typography>
+                      <Typography variant="body2" className="text-gray-600 !mt-2">{stateProviderData.tenureTimePeriod||`2022-2025`}</Typography>
+                      <Typography variant="body2" className="text-gray-600 !mt-2">{`${stateProviderData.positionInCompany} At ${stateProviderData.companyname}` || "HR-Manager"}</Typography>
+                      <Typography variant="body2" className="!mt-2 text-gray-600 text-justify">{stateProviderData.goalOfCompany||"to achive Big Things"}</Typography>
                     </CardContent>
                 </CardActionArea>
                 <CardActions>
@@ -190,10 +366,9 @@ function HomeProvider() {
             <Card className="mt-4 rounded-xl shadow-sm border border-gray-200">
                 <CardActionArea>
                     <CardContent>
-                      <Typography variant="h5" className="!mb-2 !font-sans text-gray-900 text-sm">Evergreen</Typography>
-                      <Typography variant="body2" className="!mb-2 text-gray-600">2022-Current</Typography>
-                      <Typography variant="body2" className="!mb-2 text-gray-600">HR Manager at Evergreen</Typography>
-                       <Typography variant="body2" className="!mb-2 text-gray-600">To achive what we are looking for</Typography>
+                      <Typography variant="h5" className="!mb-2 !font-sans text-gray-900 text-sm">{stateProviderData.companyname||"Evergreen"}</Typography>
+                      <Typography variant="body2" className="!mb-2 text-gray-600">{stateProviderData.contact||"+9237-1776531"}</Typography>
+                       <Typography variant="body2" className="!mb-2 text-gray-600 text-justify">{stateProviderData.aboutCompany||"To achive what we are looking for"}</Typography>
                     </CardContent>
                 </CardActionArea>
                 <CardActions>
@@ -220,16 +395,16 @@ function HomeProvider() {
                       </div>
                       </>
                     ):(
-                      jobs.map((job,index)=>(
-                        <>
-                        <Accordion key={index} expanded={expanded===index} onChange={handlesccordionshange(index)} sx={{borderRadius:"12px", boxShadow:"none",border: "1px solid #e5e7eb"}}>
+                      jobs.map((job)=>(
+                      
+                        <Accordion key={job._id} expanded={expanded===job._id} onChange={handlesAccordionshange(job._id)} sx={{borderRadius:"12px", boxShadow:"none",border: "1px solid #e5e7eb"}}>
                          <AccordionSummary expandIcon={<ExpandMoreIcon className="texxt-blue-600"/>}>
                             <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between">
                                 <Typography className="flex-1 text-sm  !font-sans text-gray-800">{job.title}</Typography>
                                 <div className="flex flex-col mr-2 sm:flex-row sm:space-x-4 text-xs text-gray-500">
-                                   <span className="hidden xl:block">{job.salary}</span>  
-                                   <span className="lg:block md:hidden xl:block">{job.location}-{job.jobtype}</span>
-                                   <span>Apply by: {job.lastdate}</span>
+                                   {/* <span className="hidden xl:block">{job.salary}</span>   */}
+                                   <span className="lg:block md:hidden xl:block">{job.location}-{job.jobType}</span>
+                                   <span>Apply by: {new Date(job.lastDate).toLocaleDateString("en-GB")}</span>
                                 </div>
                             </div>     
                         </AccordionSummary> 
@@ -241,7 +416,7 @@ function HomeProvider() {
                              </div>
                         </AccordionDetails>
                         </Accordion>
-                        </>
+                        
                       ))
                     )
                   }
@@ -268,7 +443,7 @@ function HomeProvider() {
            <Box className="absolute top-1/2 left-1/2 w-[90%] max-w-2xl -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-xl shadow-lg space-y-4 overflow-y-auto max-h-[90vh]">
              <Typography variant="h6" className="!mb-4 font-bold !font-sans text-gray-800 text-center">Post a New Job</Typography>
              <TextField name="title" label="Job title" size="small" onChange={handlechange} value={data.title} fullWidth className="!mb-4" error={clicked.title&&!data.title} helperText={clicked.title&&!data.title?"Title is required":""}/>
-             <TextField name="jobtype" label="Job Type" select size="small" onChange={handlechange} value={data.jobtype} fullWidth className="!mb-4" >
+             <TextField name="jobType" label="Job Type" select size="small" onChange={handlechange} value={data.jobType} fullWidth className="!mb-4" >
               <MenuItem value="Remote">Remote</MenuItem>
               <MenuItem value="On-site">On-site</MenuItem>
               <MenuItem value="Hybrid">Hybrid</MenuItem>
@@ -276,8 +451,8 @@ function HomeProvider() {
              <TextField name="location" label="Location" size="small" onChange={handlechange} value={data.location} fullWidth className="!mb-4" error={clicked.location&&!data.location} helperText={clicked.location&&!data.location?"Location is required":""}/>
              <TextField name="salary" label="Salary" size="small" onChange={handlechange} value={data.salary} fullWidth className="!mb-4"/>
              <TextField name="description" label="Description" multiline rows={3} size="small" onChange={handlechange} value={data.description} fullWidth className="!mb-4" error={clicked.description&&!data.description} helperText={clicked.description&&!data.description?"Description is required":""}/>
-             <TextField name="postdate" label="Post Date" type="date" size="small" InputLabelProps={{shrink:true}} onChange={handlechange} value={data.postdate} fullWidth className="!mb-5" error={clicked.postdate&&!data.postdate} helperText={clicked.postdate&&!data.postdate?"Post date is required":""}/>
-             <TextField name="lastdate" label="Last Date" type="date" size="small" InputLabelProps={{shrink:true}} onChange={handlechange} value={data.lastdate} fullWidth className="!mb-4" error={clicked.lastdate&&!data.lastdate} helperText={clicked.lastdate&&!data.lastdate?"Last date is required":""}/>
+             <TextField name="postDate" label="Post Date" type="date" size="small" InputLabelProps={{shrink:true}} onChange={handlechange} value={formatDateForInput(data.postDate)} fullWidth className="!mb-5" error={clicked.postDate&&!data.postDate} helperText={clicked.postDate&&!data.postDate?"Post date is required":""}/>
+             <TextField name="lastDate" label="Last Date" type="date" size="small" InputLabelProps={{shrink:true}} onChange={handlechange} value={formatDateForInput(data.lastDate)} fullWidth className="!mb-4" error={clicked.lastDate&&!data.lastDate} helperText={clicked.lastDate&&!data.lastDate?"Last date is required":""}/>
               
                <div>
                   <Typography className="text-sm font-medium !mb-3">Requirements (Min 3)</Typography>
@@ -289,7 +464,7 @@ function HomeProvider() {
                   </div>
                   {clicked.requirements && requirements.length < 3 && (
                      <p className="text-red-500 text-sm">
-                       Please add at least 5 requirements
+                       Please add at least 3 requirements
                      </p>
                    )}
                   <div className="flex flex-wrap gap-2">
@@ -311,7 +486,7 @@ function HomeProvider() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                      {
-                      screeningquestions.map((scq,index)=>(
+                      screeningQuestions.map((scq,index)=>(
                         <Chip key={index} label={scq} onDelete={()=>removescreeningques(scq)} deleteIcon={<DeleteIcon/>} color="secondary" variant="outlined"/>
                       ))
                      }
@@ -330,7 +505,7 @@ function HomeProvider() {
                <div className="p-6 border-b border-gray-200">
                      <Typography variant="h6">{editingjob.title}</Typography>
                    <div className="flex items-center gap-3 mb-3">
-                      <img src="/iconbridge.jpg"  alt="provider" className="w-12 h-12 rounded-full"/>
+                      <img src={`${backendUrl}${editingjob.provider.user.photo}`}  alt="provider" className="w-20 h-20 rounded-full"/>
                       <div>
                         <Typography className="text-gray-900 text-sm !font-sans">Prvider Name</Typography>
                         <Typography className="text-gray-500 text-xs !font-sans flex items-center gap-1">
@@ -342,7 +517,7 @@ function HomeProvider() {
                     <FaMapMarkerAlt className="text-blue-600"/>
                     <span>{editingjob.location}</span>
                     <FaClock className="!ml-2 text-green-600"/>
-                    <span>{editingjob.jobtype}</span>
+                    <span>{editingjob.jobType}</span>
                    </div>  
                 </div>
                 <div className="flex-1 overflow-y-auto p-6 space-y-4">
@@ -358,11 +533,11 @@ function HomeProvider() {
                     }
                        <div className="flex item-center gap-2">
                          <FaCalendarAlt className="!mt-1  text-orange-500"/>
-                         <span className="font-medium">Posted: {editingjob.postdate}</span>
+                         <span className="font-medium">Posted: {formatDateForInput(editingjob.postDate)}</span>
                       </div>
                       <div className="flex item-center gap-2">
                          <FaCalendarAlt className="!mt-1  text-red-500"/>
-                         <span className="font-medium">Last Date: {editingjob.lastdate}</span>
+                         <span className="font-medium">Last Date: {formatDateForInput(editingjob.lastDate)}</span>
                       </div>
                    </div>
                    <div>
@@ -379,12 +554,12 @@ function HomeProvider() {
                        </ul>
                    </div>
                   {
-                    editingjob.screeningquestions.length>0&&(
+                    editingjob.screeningQuestions.length>0&&(
                       <div>
                          <Typography className="!font-sans !font-bold text-gray-800 !mb-2">Screening Question:</Typography>
                          <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
                         {
-                          editingjob.screeningquestions.map((scq,index)=>(
+                          editingjob.screeningQuestions.map((scq,index)=>(
                             <li key={index}>{scq}</li>
                           ))
                         }
@@ -411,20 +586,15 @@ function HomeProvider() {
                <div className="flex-1 m-5 p-4 w-[310px] sm:w-[500px]  bg-[#faf4ff] flex flex-col shadow-lg">
                 <div className="flex flex-col items-center p-6 m-8 border-b border-gray-400">
                   
-                      <ProfileAvatar file={imgpath||userimg} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
+                         <ProfileAvatar file={imgpath||userimg.url} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
                     
                   <Typography variant="h6" className="!font-sans text-center">Edit Profile</Typography>
                 </div>
-                    <ProviderForm finishLabel="update" finishPath="/providerpage"  onFinish={handleupdate}/>
+                    <ProviderForm finishLabel="update" finishPath="/providerpage"  onFinish={updateProviderProfile}/>
                 </div>
             </Drawer>
          
-         <CustomizedSnackbars
-        open={snackbarOpen}
-        message={snackbarMessage}
-        severity={snackbarSeverity}
-        onClose={() => setSnackbarOpen(false)}
-      />
+      <CustomizedSnackbars open={snackbarOpen} message={snackbarMessage} severity={snackbarSeverity} onClose={() => setSnackbarOpen(false)}/>
        
  
     </>

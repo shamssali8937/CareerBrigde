@@ -1,23 +1,34 @@
 import { Button, Typography } from "@mui/material";
 import TextInput from "../../components/TextInput";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Layout from "../../Layouts/Layout";
 import { useDispatch,useSelector } from "react-redux";
-import { setEmail } from "../../Redux/Slice/signupSlice";
+import { setEmail, setRole } from "../../Redux/Slice/signupSlice";
 import { useState } from "react";
 import { FaGoogle } from "react-icons/fa";
+import axios from 'axios';
+import CustomizedSnackbars from "../../components/CustomizedSnackbars"; 
+import { setProviderDetail, setUser } from "../../Redux/Slice/userDetailSlice";
 
 function Login() {
 
   const [clicked,setclicked]=useState({});
   const statedata=useSelector((state)=>state.signup);
-   const dispatch=useDispatch();
-   const [data,setdata]=useState({
+  const dispatch=useDispatch();
+  const [opensnackbar,setopensackbar]=useState(false);
+  const [snackbarmessage,setsnackbarmessage]=useState("");
+  const [snackbarseverity,setsnackbarseverity]=useState("success");
+  const [redirectPath, setRedirectPath] = useState("#");
+  const [canGo,SetCanGo]=useState(false);
+  const navigate=useNavigate();
+  const stateProviderData=useSelector((state)=>state.userDetail.provider);
+  const [data,setdata]=useState({
     email:statedata.email,
     password:""
    });
    
-     const handlechange=(e)=>{
+   //handle and reflect change in the fields email and password
+     const handleFieldDataChange=(e)=>{
      const {name,value}=e.target;
      setdata((previous)=>({
        ...previous,
@@ -25,19 +36,68 @@ function Login() {
      }))
    };  
 
-   const handlesignin=(e)=>{
-    setclicked({
-      email:true,
-      password:true,
-    })
-    if(!data.password||!data.email)
-    {
-      e.preventDefault();
-      return;
+ // manage login for user and redirects to homage based on role  
+ const handlesignin = async (e) => {
+  e.preventDefault();
+
+  setclicked({
+    email: true,
+    password: true,
+  });
+
+  if (!data.email || !data.password) {
+    return;
+  }
+
+  try {
+    const response = await axios.post("http://localhost:4321/api/users/Login",data);
+    if (response.status === 200) {
+      const accessToken = response.data.accessToken;
+      const refreshToken = response.data.refreshToken;
+
+      localStorage.setItem("token", accessToken);
+      localStorage.setItem("refreshtoken", refreshToken);
+      dispatch(setRole(response.data.user.role));
+
+      axios.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
+
+      dispatch(setUser(response.data.user));
+      console.log(response.data.user);
+
+      if (response.data.user.role === "jobprovider") {
+        try {
+          const providerRes = await axios.get(
+            "http://localhost:4321/api/auth/providerProfile"
+          );
+
+          if (providerRes.status === 200) {
+            dispatch(setProviderDetail(providerRes.data.provider));
+            console.log("Provider",providerRes.data.provider);
+          }
+        } catch (err) {
+          console.log("Provider fetch error:", err);
+        }
+
+      navigate("/providerpage");
+      } else {
+        navigate("/Homepage");
+      }
+
+    } else {
+      setsnackbarmessage("Invalid Credentials");
+      setsnackbarseverity("error");
+      setopensackbar(true);
     }
-      dispatch(setEmail(data.email));
-      console.log(statedata);
-   }
+  } catch (error) {
+    console.log(error);
+    setsnackbarmessage("Invalid Credentials");
+    setsnackbarseverity("error");
+    setopensackbar(true);
+  }
+
+  dispatch(setEmail(data.email));
+};
+
    
   return (
     <Layout rightImage="/login.svg">
@@ -45,8 +105,8 @@ function Login() {
         Welcome Back!
       </h2>
 
-      <TextInput label="Email" type="email" name="email" value={data.email} onChange={handlechange} required error={clicked.email&&!data.email} helperText={clicked.email&&!data.email?"Please Eneter email":""} />
-      <TextInput label="Password" type="password" name="password" value={data.password} required onChange={handlechange} error={clicked.password&&!data.password} helperText={clicked.password&&!data.password?"Password is required":""}/>
+      <TextInput label="Email" type="email" name="email" value={data.email} onChange={handleFieldDataChange} required error={clicked.email&&!data.email} helperText={clicked.email&&!data.email?"Please Eneter email":""} />
+      <TextInput label="Password" type="password" name="password" value={data.password} required onChange={handleFieldDataChange} error={clicked.password&&!data.password} helperText={clicked.password&&!data.password?"Password is required":""}/>
        
         <div className="flex justify-right mt-5">
         <a href="#" className="text-[#956fe2] font-bold font-medium text-sm underline">
@@ -60,8 +120,8 @@ function Login() {
         color="primary"
         fullWidth
         onClick={handlesignin}
-        component={Link}
-        to="/Homepage"
+        // component={Link}
+        // to={canGo ? redirectPath : "#"}
         sx={{ background: "#956fe2", mt: 3, py: 1.5, fontSize: "16px", width: "70%" }}
       >
         Sign In
@@ -100,7 +160,14 @@ function Login() {
           signup
         </Link>
       </p>
+        <CustomizedSnackbars
+              open={opensnackbar}
+              message={snackbarmessage}
+              severity={snackbarseverity}
+              onClose={() => setopensackbar(false)}
+            />       
     </Layout>
+    
   );
 }
 

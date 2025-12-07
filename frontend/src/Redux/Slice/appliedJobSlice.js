@@ -8,15 +8,15 @@ const appliedJobSlice=createSlice({
     },
     reducers:{
         addAppliedJobs:(state,action)=>{
-          state.applications.push(action.payload);
+         state.applications = action.payload;
         },
         resetJobs:(state)=>{
           state.applications=[];
         },
         hideJob: (state, action) => {
-         const idx = state.applications.findIndex(app => app.appliedID === action.payload);
+         const idx = state.applications.findIndex(app => app.apId === action.payload);
          if (idx > -1) {
-           state.applications[idx].ishide = true;
+           state.applications[idx].isdelete = true;
          }
        }
     }

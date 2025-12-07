@@ -53,9 +53,18 @@ const getAllJobapplications=async(uId)=>{
        const jobApplications = await ApplyJob.find({ seeker: seeker._id ,isdelete:false})
        .populate({
          path: "seeker",
-         // populate: { path: "user", select: "name email photo role userId" },
+         populate: { path: "user", select: "name email photo role userId" },
        })
-       .populate("job");
+       .populate({
+      path: "job", 
+      populate: {
+        path: "provider", 
+        populate: { 
+            path: "user", 
+            select: "name email photo role userId" 
+        } 
+      }
+    });
        return jobApplications;
 }
 
@@ -166,4 +175,40 @@ const specificApplicationById=async(apId)=>{
   return application;
 }
 
-module.exports={jobApplication,getAllJobapplications,deleteJobApplication,changeApplicationStatus,applicationsForSpecificJob,searchApplicants,specificApplicationById};
+const applicationsForJobOfSpecificProvider=async(apId)=>{
+  const user=await User.findOne({userId:apId,role:"jobprovider"});
+      if(!user){
+        throw new Error("user is not register with id you logedin");
+      }
+
+    const provider = await Provider.findOne({ user:user._id,isdelete: false });
+  if (!provider) {
+    throw new Error("No company found");
+  }
+
+  // Find all jobs posted by this provider
+  const jobs = await Job.find({ provider: provider._id,isdelete: false}).populate({
+    path: "provider",
+    populate: { path: "user", select: "name email photo role userId" }
+  });
+
+  // Attach applications to each job
+  const jobsWithApplications = [];
+  for (const job of jobs) {
+    const applications = await ApplyJob.find({ job: job._id, isdelete: false })
+      .populate({
+        path: "seeker",
+        populate: { path: "user", select: "name email photo role userId" }
+      });
+   if (applications.length > 0) {
+      jobsWithApplications.push({
+        ...job.toObject(),
+        applications
+      });
+    }
+  }
+
+  return jobsWithApplications;
+}
+
+module.exports={jobApplication,getAllJobapplications,deleteJobApplication,changeApplicationStatus,applicationsForSpecificJob,searchApplicants,specificApplicationById,applicationsForJobOfSpecificProvider};

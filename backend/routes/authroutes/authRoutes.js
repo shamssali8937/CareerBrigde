@@ -7,6 +7,7 @@ const jobController=require("../../controllers/jobController");
 const jobApplicationController=require("../../controllers/jobApplicationController");
 const {auth}=require("../../middleware/auth");
 const upload=require("../../middleware/upload");
+const mailController = require("../../controllers/mailController");
 
 
 //protectedrout
@@ -37,7 +38,7 @@ router.delete("/deleteJobApplication/:id",auth,jobApplicationController.deleteJo
 
 //getalljobs
 router.get("/allJobs",auth,jobController.getAllJobs);
-
+router.get("/allJobsForSeeker",auth,jobController.allJobs);
 //getallcompanies
 router.get("/allCompanies",auth,jobController.getAllCompanies);
 //jobs of specific companies
@@ -69,6 +70,10 @@ router.get("/seekerProfile",auth,seekerController.getSeekerProfile);
 
 //getproviderProfile
 router.get("/providerProfile",auth,providerController.getProviderProfile);
+
+router.get("/jobsWithApplication",auth,jobApplicationController.applicationsForJobOfSpecificProvider);
+
+router.post("/sendMail",mailController.sendMailController)
 
 
 module.exports = router;
