@@ -1,5 +1,6 @@
 import Navbar from "../../../components/Navbar";
 import { Card, CardContent, Typography, Button, Drawer, Modal, Box, IconButton, Chip, Menu, MenuItem, TextField,InputAdornment, Select, FormControl, InputLabel, } from "@mui/material";
+import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import { useState, useEffect } from "react";
 import {  FaMapMarkerAlt, FaMoneyBillWave, FaUserTie, FaCalendarAlt, FaFileAlt, FaQuestionCircle, FaBriefcase, FaGraduationCap, FaTasks, FaTools, FaSearch } from "react-icons/fa";
 import CloseIcon from "@mui/icons-material/Close";
@@ -196,7 +197,7 @@ function JobApplicants() {
           <Typography variant="h5" className="!mb-5 font-bold text-center text-gray text-gray-800">Job Applicants</Typography>
       
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 mb-4 md:grid-cols-2 lg:grid-cols-3">
             {jobs && jobs.length > 0 ? (
               jobs.map((job) => (
                 <Card key={job._id} className="!rounded-2xl shadow-md border-gray-200 hover:shadow-lg transition flex flex-col" sx={{ minHeight: "250px" }}>
@@ -205,7 +206,7 @@ function JobApplicants() {
                       <FaBriefcase className="text-blue-600"/>
                       <Typography variant="h6" className="text-gray-900">{job.title}</Typography>
                     </div>
-                    <Typography className="text-sm text-gray-600 flex-1">{job.description}</Typography>
+                    <Typography className="text-sm text-gray-600 flex-1 text-justify !mb-3">{job.description}</Typography>
                     <Typography className="text-sm text-gray-800 flex items-center gap-2 mt-3">
                       <FaMapMarkerAlt className="text-blue-600"/>
                       {job.location} || {job.jobType}
@@ -232,7 +233,7 @@ function JobApplicants() {
      </div>
 
      <Modal open={openpopup} onClose={()=>setopenpopup(false)}> 
-        <Box className="p-4 absolute top-1/2 left-1/2 w-[90%] max-w-2xl bg-white rounded-lg shadow-lg transform -translate-x-1/2 -translate-y-1/2" sx={{
+        <Box className="p-4 absolute top-1/2 left-1/2 w-[90%] max-w-2xl bg-white rounded-lg shadow-lg transform -translate-x-1/2 -translate-y-1/2 h-[90vh] w-[95%] sm:h-[85vh] sm:max-w-2xl" sx={{
            height: "70vh",       
            display: "flex",
            flexDirection: "column",
@@ -243,7 +244,7 @@ function JobApplicants() {
                 <CloseIcon/>
               </IconButton>
            </div>
-           <div className="p-2 flex gap-3 mb-3 mr-2">
+           <div className="p-2 flex flex-col sm:flex-row gap-3 mb-3 mr-2 w-full">
              <TextField placeholder="Serach Applicants Name, Headline, etc" variant="outlined" size="small" fullWidth value={searchterm} onChange={(e)=>setsearchterm(e.target.value)}
               slotProps={{
                 input:{
@@ -317,18 +318,19 @@ function JobApplicants() {
         </Box>
      </Modal>
 
-     <Drawer anchor="right" open={opendrawer} onClose={()=>{setopendrawer(false);setopenpopup(true)}}>
+      <SwipeableDrawer anchor="right" open={opendrawer}  onClose={() => { setopendrawer(false); setopenpopup(true) }} disableBackdropTransition={false} disableDiscovery={false}>
+      {/* <Drawer anchor="right" open={opendrawer} onClose={()=>{setopendrawer(false);setopenpopup(true)}}> */}
         {
           selectedapplicant&&selectedjob&&(
             <>
-              <div className="w-[310px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
+              <div className="w-full sm:w-[420px] md:w-[500px] h-full bg-white flex flex-col shadow-lg" style={{maxWidth: "100vw"}}>
                    <div className="p-6 border-b border-gray-200">
                       <Typography variant="h6" className="text-gray-900">{selectedjob.title}</Typography>
                       <div className="flex items-center gap-3 mt-3">
-                         <img src={`${backendUrl}${selectedjob.provider.user.photo}`} alt="logo of comapny" className="w-12 h-12 rounded-full"/>
+                         <img src={`${backendUrl}${selectedjob.provider.user.photo}`} alt="logo of comapny" className="w-10 h-10 sm:w-12 sm:h-12 rounded-full"/>
                          <div>
                            <Typography className="font-medium">{selectedjob.provider.name}</Typography>
-                           <Typography className="text-sm text-gray-600 flex items-center gap-1">
+                           <Typography className="text-xs sm:text-sm text-gray-600 flex flex-wrap gap-1 leading-tight">
                             <FaUserTie/>
                             {selectedjob.provider.positionInCompany} at {selectedjob.provider.companyname}</Typography>
                          </div>
@@ -343,7 +345,7 @@ function JobApplicants() {
                          </div>
                       </div>
                    </div>
-                   <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                   <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
                       <div className="flex flex-col items-center text-center">
                          <img src={`${backendUrl}${selectedapplicant.seeker.user.photo}`||""} alt="picture" className="w-24 h-24 rounded-full mb-3"/>
                          <Typography variant="h6">{selectedapplicant.seeker.user.name}</Typography>
@@ -468,7 +470,8 @@ function JobApplicants() {
             </>
           )
         }
-     </Drawer>
+     {/* </Drawer> */}
+     </SwipeableDrawer>
 
        <Modal open={mailpopup} onClose={()=>setmailpopup(false)}>
           <Box className="absolute top-1/2 left-1/2 w-[90%] max-w-lg bg-white rounded-lg shadow-lg p-6 transform -translate-x-1/2 -translate-y-1/2">
