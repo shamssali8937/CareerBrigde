@@ -8,6 +8,7 @@ import Button from '@mui/material/Button';
 import CardActionArea from '@mui/material/CardActionArea';
 import CardActions from '@mui/material/CardActions';
 import { Accordion, AccordionSummary,AccordionDetails,} from "@mui/material";
+import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { FaMapMarkerAlt, FaClock, FaMoneyBillWave, FaCalendarAlt, FaListUl,  FaUserTie, FaBuilding, FaFileUpload } from "react-icons/fa"
 import SeekerForm from "../../../components/SeekerForm";
@@ -324,8 +325,8 @@ function HomePage() {
            <Navbar onProfileClick={()=>setopendrawerleft(true)}/>
             <div className="flex justify-center bg-gray-100 font-sans antialiased min-h-screen pt-14">
              <div className="flex flex-col md:flex-row w-full mt-6 md:w-[85%] lg:w-[90%] gap-4 md:gap-6 px-2 md:px-6 py-4">
-               <div className="w-full md:w-[25%] md:sticky md:top-20 self-start">
-               <Card className="rounded-xl shadow-sm border border-gray-200">
+               <div className="hidden md:block w-full md:w-[25%] md:sticky md:top-20 self-start">
+               <Card className="rounded-xl shadow-sm border border-gray-200 w-full">
                  <CardActionArea>
                    <CardMedia
                      component="img"
@@ -337,13 +338,13 @@ function HomePage() {
                     {
                       statedata?.details?.name?(
                         <>
-                        <Typography variant="h5" className="font-sans text-gray-900 text-sm font-semibold">
+                        <Typography variant="h5" className="text-gray-900 text-xs sm:text-sm font-semibold">
                        {statedata.details.name}
                         </Typography>
-                       <Typography variant="body1" className="!mt-2 !mb-2 text-gray-600 text-justify">
+                       <Typography variant="body1" className="text-gray-600 text-xs sm:text-sm text-justify">
                           {statedata.seekerInfo.experience[0].title} - {statedata.seekerInfo.experience[0].company}
                        </Typography>
-                        <Typography variant="body1" className=" text-gray-600 text-justify">
+                        <Typography variant="body1" className="text-gray-600 text-xs sm:text-sm text-justify">
                           {statedata.seekerInfo.experience[0].description}
                        </Typography>
                         </>
@@ -369,23 +370,20 @@ function HomePage() {
                    </Button>
                  </CardActions>
                  </Card>
-                    <Card className="mt-4 rounded-xl shadow-sm border border-gray-200">
+                    <Card className="mt-4 rounded-xl shadow-sm border border-gray-200 w-full">
                   <CardActionArea>
                     
                     <CardContent>
                       {
                         statedata?.details?.name?(
                           <>
-                        <Typography variant="h6" className="text-gray-900 text-sm font-semibold text-justify">
+                        <Typography variant="h6" className="text-gray-900 text-xs sm:text-sm font-semibold">
                         {statedata.seekerInfo.headline}
                       </Typography>
-                      <Typography variant="body1" className="text-gray-600 text-xs text-justify">
-                        {statedata.seekerInfo.education[0].degree}
+                      <Typography variant="body1" className="text-gray-600 text-xs sm:text-sm text-justify">
+                        {statedata.seekerInfo.education[0].degree} -  {statedata.seekerInfo.education[0].year}
                       </Typography>
-                      <Typography variant="body1" className="text-gray-600 text-xs text-justify">
-                        {statedata.seekerInfo.education[0].year}
-                      </Typography>
-                       <Typography variant="body1" className="text-gray-600 text-xs text-justify">
+                       <Typography variant="body1" className="text-gray-600 text-xs sm:text-sm text-justify">
                         {statedata.seekerInfo.education[0].description}
                       </Typography>
                           </>
@@ -412,9 +410,9 @@ function HomePage() {
                </div>
            
                <div className="flex-1">
-                <div className="flex justify-between bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4 sm:sticky">
-                 <Typography variant="h5" className="text-left text-gray-900 !font-sans text-base">Jobs Feed</Typography>
-                 <TextField placeholder="Search by job title,company,o ot location" variant="outlined" size="small" value={searchword} onChange={(e)=>setsearchword(e.target.value)} className="w-[60%]"
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-0 justify-between bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
+                 <Typography variant="h5" className="text-center text-gray-900 !font-sans text-base">Jobs Feed</Typography>
+                 <TextField placeholder="Search by job title,company,o ot location" variant="outlined" size="small" value={searchword} onChange={(e)=>setsearchword(e.target.value)} className="w-full sm:w-[60%]"
                   InputProps={{
                     startAdornment:(
                       <InputAdornment position="start">
@@ -458,7 +456,7 @@ function HomePage() {
                                      {job.title}
                                    </Typography>
                                    <div className="flex flex-col mr-2 sm:flex-row sm:space-x-4 text-xs text-gray-500" >
-                                    <span>{company?company.companyname:"Unkown Company"}</span>
+                                    
                                     <span>{job.location}</span>
                                     <span>Apply by:{formatDate(job.lastDate)}</span>
                                    </div>
@@ -530,15 +528,15 @@ function HomePage() {
                                    <Typography className="flex-1 text-sm font-semibold text-gray-800">
                                      {job.title}
                                    </Typography>
-                                   <div className="flex flex-col mr-2 sm:flex-row sm:space-x-4 text-xs text-gray-500" >
-                                    <span>{company?company.companyname:"Unkown Company"}</span>
+                                   <div className="flex flex-col mr-2 text-left sm:flex-row sm:space-x-4 text-xs text-gray-500" >
+                                    {/* <span>{company?company.companyname:"Unkown Company"}</span> */}
                                     <span>{job.location}</span>
                                     <span>Apply by:{formatDate(job.lastDate)}</span>
                                    </div>
                                   </div>
                                  </AccordionSummary>
                                  <AccordionDetails className="px-3 pb-3">
-                                   <Typography className="text-sm text-gray-700 mb-2">
+                                   <Typography className="text-sm text-gray-700 mb-2 text-justify">
                                      {job.description}
                                    </Typography>
                                    <Button
@@ -570,15 +568,16 @@ function HomePage() {
                  }
                </div>
            
-               <div className="hidden p-2 md:block w-[25%]  top-20 self-start">
+               <div className="hidden md:block w-[25%] mt-0 self-start">
                  <Card className="rounded-xl shadow-sm border border-gray-200 p-4">
-                   <Typography className="text-gray-600 text-sm text-center">
+                   <Typography className="text-gray-600 text-sm text-center mb-2">
                     Available company's
                    </Typography>
+                   <div className="flex flex-col gap-2">
                    {
                     companies.map((company)=>(
                       <>
-                      <div key={company._id} onClick={()=>handlecompany(company)} className="mt-2 p-2 w-full cursor-pointer shadow-lg rounded-lg hover:bg-blue-50 flex items-center gap-2">
+                      <div key={company._id} onClick={()=>handlecompany(company)} className="p-2 w-full cursor-pointer shadow-lg rounded-lg hover:bg-blue-50 flex items-center gap-2">
                        <img src={`${backendUrl}${company.user.photo}`} alt="pic" className="w-10 h-10 rounded-full object-cover"/>
                        <div>
                         <Typography className="text-gray-900 text-sm !ml-2 !font-sans">{company.companyname}</Typography>
@@ -589,15 +588,17 @@ function HomePage() {
                       </>
                     ))
                    }
+                   </div>
                  </Card>
                </div>
              </div>
            </div>
 
-            <Drawer anchor="right" open={opendrawer} onClose={()=>setopendrawer(false)}>
+          <SwipeableDrawer anchor="right" open={opendrawer}  onClose={() => { setopendrawer(false)}} disableBackdropTransition={false} disableDiscovery={false} >
+            {/* <Drawer anchor="right" open={opendrawer} onClose={()=>setopendrawer(false)}> */}
               {
                 selectedjob&&(
-                  <div className="w-[310px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
+                  <div className="w-full sm:w-[420px] md:w-[500px] h-full bg-white flex flex-col shadow-lg">
                     <div className="p-6 border-b border-gray-200">
                    <Typography variant="h6" className="!font-sans !mb-3">{selectedjob.title}</Typography>
                    {
@@ -712,7 +713,7 @@ function HomePage() {
                   </div>
                 )
               }
-            </Drawer>
+            </SwipeableDrawer>
             <Modal open={apply} onClose={()=>setapply(false)}>
                  <Box className="absolute top-1/2 left-1/2 w-[90%] max-w-md -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-xl shadow-lg space-y-4">
                      <Typography variant="h6" className="!mb-2 font-bold !font-sans text-gray-800 text-center">Apply for {selectedjob?.title}</Typography> 
@@ -755,7 +756,7 @@ function HomePage() {
             </Modal>
 
             <Modal open={!!selectedcompany} onClose={()=>setselectedcompany(null)}>
-              <Box className="absolute top-1/2 left-1/2 w-[90%] max-w-lg -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-xl shadow-lg">
+              <Box className="absolute top-1/2 left-1/2 w-[95%] sm:w-[400px] md:w-[500px] max-h-[90vh] overflow-y-auto -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-xl shadow-lg space-y-4">
                 {
                   selectedcompany&&(
                     <>
@@ -783,8 +784,9 @@ function HomePage() {
               </Box>
             </Modal>
 
-            <Drawer anchor="left" open={opendrawerleft} onClose={()=>setopendrawerleft(false)}>
-               <div className="flex-1 m-5 p-4 w-[310px] sm:w-[500px]  bg-[#faf4ff] flex flex-col shadow-lg">
+             <SwipeableDrawer anchor="left" open={opendrawerleft}  onClose={() => { setopendrawerleft(false)}} disableBackdropTransition={false} disableDiscovery={false} PaperProps={{sx: {width: { xs: '100vw', sm: 400, md: 500 },maxWidth: '100vw'}}}>
+            {/* <Drawer anchor="left" open={opendrawerleft} onClose={()=>setopendrawerleft(false)}> */}
+               <div className="flex-1 m-1 sm: p-3 w-full sm:w-auto max-w-full bg-[#faf4ff] flex flex-col shadow-lg">
                 <div className="flex flex-col items-center p-6 m-8 border-b border-gray-400">
                   
                     <ProfileAvatar file={`${backendUrl}${imgpath}`||img.url} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
@@ -794,7 +796,7 @@ function HomePage() {
                 </div>
                     <SeekerForm initialData={{s:statedata.seekerInfo,d:statedata.details}} onFinish={handleupdate} finishButtonPath={"/Homepage"} finishButtonLabel="Update"/>
                 </div>
-            </Drawer>
+            </SwipeableDrawer>
             <CustomizedSnackbars open={opensnackbar} message={snackbarmessage} severity={snackbarseverity} onClose={()=>setopensackbar(false)}/>
            </>
     );
