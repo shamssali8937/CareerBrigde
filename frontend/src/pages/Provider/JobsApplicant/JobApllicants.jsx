@@ -6,8 +6,11 @@ import {  FaMapMarkerAlt, FaMoneyBillWave, FaUserTie, FaCalendarAlt, FaFileAlt, 
 import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from '@mui/icons-material/Search';
 import axios from 'axios';
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setRole } from "../../../Redux/Slice/signupSlice";
+import Skeleton from '@mui/material/Skeleton';
+import Stack from '@mui/material/Stack';
+
 function JobApplicants() {
   
       const [openpopup,setopenpopup]=useState(false);
@@ -21,13 +24,16 @@ function JobApplicants() {
       const [searchterm,setsearchterm]=useState("");
       const [filterstatus,setfilterstatus]=useState("All");
       const [filterview,setfilterview]=useState("All");
+      const [loading, setLoading] = useState(true);
+
       // const  [mailMessage,setMailMessage]=useState("");
+      const stateJobs=useSelector((state)=>state.appliedJobs.jobs);
 
       const dispatch=useDispatch();
 
       const backendUrl = "http://localhost:4321/";
       
-     const [jobs,setJobs]=useState([]);
+     const [jobs,setJobs]=useState(stateJobs);
 
       const handleviewapplicants=(job)=>{
         setselectedjob(job);
@@ -144,26 +150,30 @@ function JobApplicants() {
 
         const fetchJobsFromDB=async()=>{
              try{
+                  setLoading(true);
                  const token=localStorage.getItem("token");
                  axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
                  const response=await axios.get("http://localhost:4321/api/auth/jobsWithApplication");
                  if(response.status===200){
-                    if(!response.data.jobsWithApplication){
-                      setJobs([]);
-                      const response=await axios.get("http://localhost:4321/api/auth/providerProfile");
-                       if(response.status===200)
-                       {
-                          dispatch(setRole(response.data.provider.user.role))
-                       }else{
-                         console.log("error",response.status);
-                       }
-                    }
+                    // if(!response.data.jobsWithApplication){
+                    //   setJobs([]);
+                    //   const response=await axios.get("http://localhost:4321/api/auth/providerProfile");
+                    //    if(response.status===200)
+                    //    {
+                    //       dispatch(setRole(response.data.provider.user.role))
+                    //    }else{
+                    //      console.log("error",response.status);
+                    //    }
+                    // }
                     // console.log(response.data.jobsWithApplication);
                     dispatch(setRole(response.data.jobsWithApplication[0].provider.user.role));
+                    dispatch(setJobs(response.data.jobsWithApplication))
                     setJobs(response.data.jobsWithApplication);
                  }
              }catch(err){
               console.log(err);
+             }finally{
+              setLoading(false);
              }
         }
 
@@ -185,8 +195,13 @@ function JobApplicants() {
         }
 
         useEffect(()=>{
-         fetchJobsFromDB();
-        },[])
+        if (!stateJobs || stateJobs.length === 0){
+          fetchJobsFromDB();
+        }else {
+         setJobs(stateJobs);
+         setLoading(false);
+        }
+        },[stateJobs])
   
   
   return (
@@ -196,7 +211,19 @@ function JobApplicants() {
       <div className="pt-20 px-6 bg-gray-100 min-h-screen">
           <Typography variant="h5" className="!mb-5 font-bold text-center text-gray text-gray-800">Job Applicants</Typography>
       
-
+      {loading ? (
+          <div className="grid gap-6 mb-4 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((i) => (
+              <Card key={i} className="!rounded-2xl shadow-md border-gray-200">
+                <CardContent>
+                  <Skeleton variant="text" sx={{ fontSize: "1.5rem", width: "60%" }} />
+                  <Skeleton variant="rectangular" height={80} className="!mt-4" />
+                  <Skeleton variant="rectangular" height={40} className="!mt-4" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ):(
       <div className="grid gap-6 mb-4 md:grid-cols-2 lg:grid-cols-3">
             {jobs && jobs.length > 0 ? (
               jobs.map((job) => (
@@ -229,9 +256,9 @@ function JobApplicants() {
               </Typography>
             )}
           </div>
-
+        )}
      </div>
-
+     
      <Modal open={openpopup} onClose={()=>setopenpopup(false)}> 
         <Box className="p-4 absolute top-1/2 left-1/2 w-[90%] max-w-2xl bg-white rounded-lg shadow-lg transform -translate-x-1/2 -translate-y-1/2 h-[90vh] w-[95%] sm:h-[85vh] sm:max-w-2xl" sx={{
            height: "70vh",       

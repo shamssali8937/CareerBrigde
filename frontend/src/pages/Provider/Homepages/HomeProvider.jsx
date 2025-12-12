@@ -14,6 +14,9 @@ import { setDetails, setProviderInfo, setRole } from "../../../Redux/Slice/signu
 import CustomizedSnackbars from "../../../components/CustomizedSnackbars"; 
 import axios from "axios";
 import { setProviderDetail } from "../../../Redux/Slice/userDetailSlice";
+import Skeleton from '@mui/material/Skeleton';
+import Stack from '@mui/material/Stack';
+
 function HomeProvider() {
 
   //for notification bar that appear on top right
@@ -42,6 +45,8 @@ function HomeProvider() {
     const [jobs,setjobs]=useState([]);
     const [editingjob,seteditigjob]=useState(null);
     const [clicked,setclicked]=useState({});
+    const [loading, setLoading] = useState(true);
+
 
     //fetching data from redux store
     const statedata=useSelector((state)=>state.signup);
@@ -244,6 +249,8 @@ function HomeProvider() {
     const fetchJobsFromDb=async(e)=>{  ///fetching the jobs of specific user and set jobs object
       try{
 
+          setLoading(true);
+ 
           const token=localStorage.getItem("token");
 
           axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
@@ -260,6 +267,8 @@ function HomeProvider() {
 
       }catch(err){
         console.log(err);
+      }finally{
+        setLoading(false);
       }
     }
 
@@ -388,7 +397,18 @@ function HomeProvider() {
                    </Button>
               </div>
               <div className="mt-4 space-y-3">
-                  {
+                  {loading ? (
+                     <Stack spacing={2}>
+                       {[1, 2, 3, 4].map((n) => (
+                         <Skeleton 
+                           key={n} 
+                           variant="rectangular" 
+                           height={60} 
+                           sx={{ borderRadius: "12px" }} 
+                         />
+                       ))}
+                     </Stack>
+                   ):(
                     jobs.length===0?(
                       <>
                       <div className="bg-white rounded-xl shadow-sm border-gray-200 p-6 text-center text-gray-500">
@@ -420,9 +440,9 @@ function HomeProvider() {
                         
                       ))
                     )
-                  }
+                  )}
               </div>
-
+             
           </div>
 
           <div className="hidden md:block w-[25%]  top-20 self-start">

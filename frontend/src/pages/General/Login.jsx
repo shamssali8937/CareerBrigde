@@ -9,6 +9,7 @@ import { FaGoogle } from "react-icons/fa";
 import axios from 'axios';
 import CustomizedSnackbars from "../../components/CustomizedSnackbars"; 
 import { setProviderDetail, setUser } from "../../Redux/Slice/userDetailSlice";
+import { setJobs } from "../../Redux/Slice/appliedJobSlice";
 
 function Login() {
 
@@ -79,6 +80,7 @@ function Login() {
         }
 
       navigate("/providerpage");
+        await fetchJobsFromDB();
       } else {
         navigate("/Homepage");
       }
@@ -97,6 +99,19 @@ function Login() {
 
   dispatch(setEmail(data.email));
 };
+            const fetchJobsFromDB=async()=>{
+                try{
+                    const token=localStorage.getItem("token");
+                    axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+                    const response=await axios.get("http://localhost:4321/api/auth/jobsWithApplication");
+                    if(response.status===200){
+                       dispatch(setRole(response.data.jobsWithApplication[0].provider.user.role));
+                       dispatch(setJobs(response.data.jobsWithApplication))
+                    }
+                }catch(err){
+                 console.log(err);
+                }
+           }
 
    
   return (
