@@ -57,12 +57,14 @@ function HomePage() {
      const [searchword,setsearchword]=useState("");
      const backendUrl = "http://localhost:4321/";
      const [img,setImg]=useState(null);
-     const imgpath=statedata.details.img||`${backendUrl}${stateUserdata.photo}`;
+     const imgpath=`${backendUrl}${stateUserdata.photo}`||`${backendUrl}${statedata.details.img}`;
+    //  console.log("stateimg",stateUserdata.photo);
+    //  console.log("stateimgdetails",statedata.details.img);
+    //  console.log("imag",imgpath);
 
-
-    const handledraweropen=()=>{
-      setopendrawerleft(true);
-    }
+    // const handledraweropen=()=>{
+    //   setopendrawerleft(true);
+    // }
 
     const handleImageChange = (file) => {
            setImg({
@@ -146,23 +148,6 @@ function HomePage() {
  
       const handleApplySubmit = () => {
           if (!selectedjob) return;
-        //   const company = companies.find(c => c._id === selectedjob.provider._id);
-        //   const application = {
-        //     job:{
-        //     ...selectedjob,
-        //     company:company,
-        //     },  
-        //     cv: {
-        //       name:statedata.seekerInfo?.cv|| "No CV uploaded",
-        //       // url:statedata.seekerInfo?.cv?.url||null,
-        //     },
-        //     appliedDate: new Date().toISOString(),
-        //     appliedID: crypto.randomUUID(),
-        //     ishide:false
-        //   };
-        
-        // //  dispatch(addAppliedJobs(application));
-        //   console.log(application)
           postApplicationForJob(selectedjob);
           setapply(false);
           setsnackbarmessage("Application Submitted Successfully");
@@ -175,13 +160,13 @@ function HomePage() {
            setExpanded(isExpanded ? panel : false);
         };
        
-        const handlefile = (e) => {
-          const file = e.target.files[0];
-          if (file) {
-            setfilename(file.name);
-            setfileurl(URL.createObjectURL(file))
-          }
-        };
+        // const handlefile = (e) => {
+        //   const file = e.target.files[0];
+        //   if (file) {
+        //     setfilename(file.name);
+        //     setfileurl(URL.createObjectURL(file))
+        //   }
+        // };
         
       const  handledetailbtn=(job)=>{
         setselectedjob(job);
@@ -789,7 +774,7 @@ function HomePage() {
                <div className="flex-1 m-1 sm: p-3 w-full sm:w-auto max-w-full bg-[#faf4ff] flex flex-col shadow-lg">
                 <div className="flex flex-col items-center p-6 m-8 border-b border-gray-400">
                   
-                    <ProfileAvatar file={`${backendUrl}${imgpath}`||img.url} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
+                    <ProfileAvatar file={img?.url||imgpath} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" />
                         {/* <ProfileAvatar file={statedata.details?.img||imgpath} onChange={handleImageChange} className="w-24 h-24  rounded-full object-cover mt-6 border-2 border-gray-300" /> */}
                     
                   <Typography variant="h6" className="!font-sans text-center">Edit Profile</Typography>

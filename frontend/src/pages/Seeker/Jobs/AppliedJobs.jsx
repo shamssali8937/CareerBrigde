@@ -142,7 +142,7 @@ function AppliedJobs() {
           }
        </div>
 
-        <SwipeableDrawer anchor="right" open={opendrawer}  onClose={() => { setopendrawer(false)}} disableBackdropTransition={false} disableDiscovery={false} PaperProps={{sx: {width: '100vw', maxWidth: '100vw'}}}>
+        <SwipeableDrawer anchor="right" open={opendrawer}  onClose={() => { setopendrawer(false)}} disableBackdropTransition={false} disableDiscovery={false} PaperProps={{sx: {width: {xs: "100vw",sm: "420px", md: "500px",},maxWidth: "500px",}}}>
        {/* <Drawer anchor="right" open={opendrawer} onClose={()=>setopendrawer(false)}> */}
            {
              selectedapplication&&(

@@ -21,7 +21,7 @@ function HomeProvider() {
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const [snackbarSeverity, setSnackbarSeverity] = useState("success");
 
-    const [userimg,setuserimg]=useState({})
+    const [userimg,setuserimg]=useState(null)
     const [data,setdata]=useState({
       title:"",
       jobType:"Remote",
@@ -87,7 +87,7 @@ function HomeProvider() {
              if (response.status === 200) {
                console.log("Profile updated", response.data);
                dispatch(setProviderInfo(data));
-                if(userimg){
+                if(userimg!==null){
                    const User = new FormData();
                 User.append("photo", userimg.file);
                 const userUpdateResponse=await axios.put("http://localhost:4321/api/auth/updateUser",User)
