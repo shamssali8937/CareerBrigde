@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Navbar from "../../../components/Navbar";
-import { Drawer, Typography ,Modal,Box, TextField,Skeleton, Stack} from "@mui/material";
+import { Drawer, Typography ,Modal,Box, TextField,Skeleton, Stack, MenuItem} from "@mui/material";
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardMedia from '@mui/material/CardMedia';
@@ -49,24 +49,17 @@ function HomePage() {
      const [selectedcompany,setselectedcompany]=useState(null);
      const [fileurl, setfileurl] = useState(null);
      const [screeningAnswers,setScreeningAnswers]=useState([]);
+     const [jobTypeFilter, setJobTypeFilter] = useState("all");
+
 
      const appliedJobs = useSelector((state) => state.appliedJobs.applications);
      const alreadyapplied=appliedJobs.some((application)=>application.job._id===selectedjob?._id)  
-    //  console.log("alreadyapplied",alreadyapplied);
-    //  console.log("statealreadyapplied",appliedJobs);
 
      const [searchword,setsearchword]=useState("");
      const backendUrl = "http://localhost:4321/";
      const [img,setImg]=useState(null);
      const imgpath=`${backendUrl}${stateUserdata.photo}`||`${backendUrl}${statedata.details.img}`;
-    //  console.log("stateimg",stateUserdata.photo);
-    //  console.log("stateimgdetails",statedata.details.img);
-    //  console.log("imag",imgpath);
-
-    // const handledraweropen=()=>{
-    //   setopendrawerleft(true);
-    // }
-
+   
     const handleImageChange = (file) => {
            setImg({
           file: file, //the real image file
@@ -161,13 +154,8 @@ function HomePage() {
            setExpanded(isExpanded ? panel : false);
         };
        
-        // const handlefile = (e) => {
-        //   const file = e.target.files[0];
-        //   if (file) {
-        //     setfilename(file.name);
-        //     setfileurl(URL.createObjectURL(file))
-        //   }
-        // };
+        const normalize=(value)=>value.toString().trim().toLowerCase().replace(/[\s-]/g, "");
+
         
       const  handledetailbtn=(job)=>{
         setselectedjob(job);
@@ -204,10 +192,14 @@ function HomePage() {
       };
 
         const searchedjobs=allJobs.filter((job)=>{
-          const company=companies.find((c)=>c._id===job.provider._id);
-          return(
-            job.title.toLowerCase().includes(searchword.toLowerCase())||job.location.toLowerCase().includes(searchword.toLowerCase())||(company&&company.companyname.toLowerCase().includes(searchword.toLowerCase()))
-          );
+          if (searchword.trim() === "" && jobTypeFilter === "all") {
+            return false;
+          }
+          const company = companies.find((c) => c._id === job.provider?._id);
+          const term = searchword.toLowerCase();
+          const matchesSearch=term === ""||job.title.toLowerCase().includes(term)||job.location.toLowerCase().includes(term)||company?.companyname?.toLowerCase().includes(term);
+          const matchesJobType=jobTypeFilter === "all" || normalize(job.jobType) === normalize(jobTypeFilter);
+          return matchesSearch && matchesJobType;
         })
 
 
@@ -410,15 +402,39 @@ function HomePage() {
                <div className="flex-1">
                 <div className="flex flex-col sm:flex-row gap-3 sm:gap-0 justify-between bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
                  <Typography variant="h5" className="text-center text-gray-900 !font-sans text-base">Jobs Feed</Typography>
-                 <TextField placeholder="Search by job title,company,o ot location" variant="outlined" size="small" value={searchword} onChange={(e)=>setsearchword(e.target.value)} className="w-full sm:w-[60%]"
-                  InputProps={{
-                    startAdornment:(
-                      <InputAdornment position="start">
-                      <SearchIcon/>
-                      </InputAdornment>
-                    )
-                  }}
-                 />
+                 <div className="flex gap-2 w-full sm:w-[70%]">
+                          <TextField
+                            placeholder="Search by job title, company or location"
+                            variant="outlined"
+                            size="small"
+                            value={searchword}
+                            onChange={(e) => setsearchword(e.target.value)}
+                            className="flex-1"
+                            InputProps={{
+                              startAdornment: (
+                                <InputAdornment position="start">
+                                  <SearchIcon />
+                                </InputAdornment>
+                              ),
+                            }}
+                          />
+                      
+                          {/* Job Type Filter */}
+                          <TextField
+                            select
+                            size="small"
+                            value={jobTypeFilter}
+                            onChange={(e) => setJobTypeFilter(e.target.value)}
+                            className="w-[150px]" >
+                            <MenuItem value="all">All</MenuItem>
+                            <MenuItem value="Full-Time">Full-Time</MenuItem>
+                            <MenuItem value="On-site">On-Site</MenuItem>
+                            <MenuItem value="Contract">Contract</MenuItem>
+                            <MenuItem value="Remote">Remote</MenuItem>
+                            <MenuItem value="Hybrid">Hybrid</MenuItem>
+                          </TextField>
+                      
+                        </div>
                 </div>
                 {
                   loading ? (
@@ -433,7 +449,7 @@ function HomePage() {
                       ))}
                     </Stack>
                   ):(
-                  searchword?(
+                  searchword||jobTypeFilter!=="all"?(
                     <>
                     <div className="mt-6 mb-6 bg-white rounded-xl shadow-sm border border-gray-200 p-4">
                       <Typography variant="h6" className="text-gray-800 !fontt-sans text-center !mb-3">Search Results</Typography>
