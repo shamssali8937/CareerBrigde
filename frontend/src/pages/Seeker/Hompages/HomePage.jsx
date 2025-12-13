@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Navbar from "../../../components/Navbar";
-import { Drawer, Typography ,Modal,Box, TextField} from "@mui/material";
+import { Drawer, Typography ,Modal,Box, TextField,Skeleton, Stack} from "@mui/material";
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardMedia from '@mui/material/CardMedia';
@@ -34,6 +34,7 @@ function HomePage() {
      const [snackbarmessage,setsnackbarmessage]=useState("");
      const [snackbarseverity,setsnackbarseverity]=useState("success");
 
+     const [loading, setLoading] = useState(true);
 
      const [expanded, setExpanded] = useState(false);
      const [opendrawer,setopendrawer]=useState(false);
@@ -298,12 +299,24 @@ function HomePage() {
         //    fetchSeekerDetails();
         // },[opendrawerleft]);
 
-           useEffect(()=>{
-           fetchSeekerDetails();
-           fetchJobsForSeeker();
-           fetchCompanies();
-           fetchAlreadyAppliedJobs();
-        },[]);
+           useEffect(() => {
+             const loadData=async()=>{
+               try{
+                 setLoading(true);
+                 await Promise.all([
+                   fetchSeekerDetails(),
+                   fetchJobsForSeeker(),
+                   fetchCompanies(),
+                   fetchAlreadyAppliedJobs()
+                 ]);
+               }catch(err){
+                 console.log(err);
+               }finally {
+                 setLoading(false);
+               }
+             };
+             loadData();
+           }, []);
 
     return(
            <>
@@ -408,6 +421,18 @@ function HomePage() {
                  />
                 </div>
                 {
+                  loading ? (
+                    <Stack spacing={2}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Skeleton 
+                          key={n} 
+                          variant="rectangular" 
+                          height={60} 
+                          sx={{ borderRadius: "12px" }} 
+                        />
+                      ))}
+                    </Stack>
+                  ):(
                   searchword?(
                     <>
                     <div className="mt-6 mb-6 bg-white rounded-xl shadow-sm border border-gray-200 p-4">
@@ -476,7 +501,7 @@ function HomePage() {
                                 ) 
                               })
                             }
-
+                            
                            </div>
                           </>
                         ):(
@@ -550,7 +575,7 @@ function HomePage() {
 
                  </div>
                   )
-                 }
+                 )}
                </div>
            
                <div className="hidden md:block w-[25%] mt-0 self-start">
@@ -559,7 +584,19 @@ function HomePage() {
                     Available company's
                    </Typography>
                    <div className="flex flex-col gap-2">
-                   {
+                   {loading ? (
+                       <Stack spacing={2}>
+                          {[1, 2, 3].map((n) => (
+                            <div key={n} className="flex items-center gap-2">
+                               <Skeleton variant="circular" width={40} height={40} />
+                               <div className="flex-1">
+                                  <Skeleton variant="text" width="80%" height={20} />
+                                  <Skeleton variant="text" width="60%" height={15} />
+                               </div>
+                            </div>
+                          ))}
+                       </Stack>
+                     ):(
                     companies.map((company)=>(
                       <>
                       <div key={company._id} onClick={()=>handlecompany(company)} className="p-2 w-full cursor-pointer shadow-lg rounded-lg hover:bg-blue-50 flex items-center gap-2">
@@ -572,7 +609,7 @@ function HomePage() {
                       </div>
                       </>
                     ))
-                   }
+                   )}
                    </div>
                  </Card>
                </div>
