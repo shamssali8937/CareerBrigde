@@ -87,7 +87,8 @@ function AppliedJobs() {
                     {
                       stateapplications.applications.filter(app => !app.isdelete).map((application)=>(
                         <Card key={application._id} className="!rounded-2xl shadow-md border border-gray-200 hover:shadow-lg transition">
-                         <CardContent>
+                         <CardContent className="flex flex-col h-full">
+                          <div className="flex-1">
                            <div className="mb-4 border-b text-gray-600">
                             <Typography variant="h6" className="!font-sans text-center !mb-2 text-gray-900">{application.job.title}</Typography>
                            </div>
@@ -123,6 +124,7 @@ function AppliedJobs() {
                                   )
                                 }
                              </div>
+                            </div>
                              <div className="flex flex-col sm:flex-row justify-center gap-2 mt-4">
                              <Button size="small" variant="outlined" onClick={()=>handleviewdetails(application)} className="text-blue-600 border-blue-600 hover:bg-blue-50">
                                View Details
