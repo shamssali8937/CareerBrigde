@@ -5,7 +5,8 @@ const userDetailSlice=createSlice({
     initialState:{
         user:{},
         provider:{},
-        seeker:{}
+        seeker:{},
+        otp:""
     },
     reducers:{
         setUser:(state,action)=>{
@@ -17,13 +18,17 @@ const userDetailSlice=createSlice({
         setSeekerDetail:(state,action)=>{
             state.seeker=action.payload
         },
+        setOtp:(state,action)=>{
+            state.otp=action.payload
+        },
         resetUserDetail: (state) => {
          state.user = {};
          state.provider = {};
          state.seeker = {};
+         state.otp="";
        }
     }
 });
 
-export const { setUser, setProviderDetail, setSeekerDetail, resetUserDetail} = userDetailSlice.actions;
+export const { setUser, setProviderDetail, setSeekerDetail, setOtp, resetUserDetail} = userDetailSlice.actions;
 export default userDetailSlice.reducer;
