@@ -67,6 +67,13 @@ function HomePage() {
         });
      };
 
+     function getFileName(cv) {
+        if (!cv) return ""; // handle null/undefined
+        const fullFileName = cv.split('/').pop(); // get last part of path
+        const nameOnly = fullFileName.replace(/-\d+(?=\.\w+$)/, ''); // remove numeric suffix
+        return nameOnly;
+      }
+
      const handleScreeningQuestionAnswerchange=(index, value)=>{
       setScreeningAnswers(prev => ({
         ...prev,
@@ -780,7 +787,7 @@ function HomePage() {
                          )}
                      <div className="flex items-center gap-2 border p-2 rounded-md cursor-pointer hover:bg-gray-50">
                       <FaFileUpload className="text-blue-600"/>
-                       <a href={statedata.seekerInfo?.cv||"#"} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{statedata.seekerInfo?.cv||"your profile has no cv"}</a>
+                       <a href={statedata.seekerInfo?.cv||"#"} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{getFileName(statedata.seekerInfo?.cv)||"your profile has no cv"}</a>
                      </div>
 
                      <Button

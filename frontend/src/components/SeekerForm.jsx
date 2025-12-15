@@ -44,6 +44,13 @@ function SeekerForm({
     }));
   };
 
+  function getFileName(cv) {
+        if (!cv) return ""; // handle null/undefined
+        const fullFileName = cv.split('/').pop(); // get last part of path
+        const nameOnly = fullFileName.replace(/-\d+(?=\.\w+$)/, ''); // remove numeric suffix
+        return nameOnly;
+      }
+
   const addskill = () => {
     const skill = skillinput.trim();
     if (!skill || skills.includes(skill) || skills.length >= 4) return;
@@ -588,7 +595,7 @@ const handleBackClick = () => {
             color="text.secondary"
             className="mt-2"
           >
-            Selected file: {fileName}
+            Selected file: {getFileName(fileName)}
           </Typography>
         )}
         {clicked.cv && !data.cv && (

@@ -35,6 +35,13 @@ function AppliedJobs() {
     setopendrawer(true);
    }
 
+    function getFileName(cv) {
+        if (!cv) return ""; // handle null/undefined
+        const fullFileName = cv.split('/').pop(); // get last part of path
+        const nameOnly = fullFileName.replace(/-\d+(?=\.\w+$)/, ''); // remove numeric suffix
+        return nameOnly;
+      }
+
     const fetchAlreadyAppliedJobs=async()=>{
              try{
                const token=localStorage.getItem("token");
@@ -113,7 +120,7 @@ function AppliedJobs() {
                                 {
                                   application.cv?(
                                     <>
-                                    <a href={`${backendUrl}${application.cv}`} target="_blank" className="text-blue-600 cursor-pointer hover:underline transition text-xs break-all">CV:{application.cv}</a>
+                                    <a href={`${backendUrl}${application.cv}`} target="_blank" className="text-blue-600 cursor-pointer hover:underline transition text-xs break-all">CV:{getFileName(application.cv)}</a>
                                     </>
                                   ):(
                                     <>
@@ -237,7 +244,7 @@ function AppliedJobs() {
                                 {
                                   selectedapplication.cv?(
                                     <>
-                                    <a href={`${backendUrl}${selectedapplication.cv}`} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{selectedapplication.cv}</a>
+                                    <a href={`${backendUrl}${selectedapplication.cv}`} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{getFileName(selectedapplication.cv)}</a>
                                     </>
                                   ):(
                                     <>

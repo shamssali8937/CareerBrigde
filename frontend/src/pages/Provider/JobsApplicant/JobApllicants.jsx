@@ -315,7 +315,7 @@ function JobApplicants() {
                   <div key={applicant._id} onClick={()=>handleopenapplicant(applicant)} className="p-3 border rounded-lg mb-3 hover:shadow cursor-pointer transition flex items-center gap-4">
                      
                     <div className="flex-1">
-                     <Typography className="!font-sans">{applicant.seeker.name}</Typography>
+                     <Typography className="!font-sans">{applicant.seeker.user.name}</Typography>
                      <Typography className="text-sm text-gray-600">{applicant.seeker.headline}</Typography>
                      <Typography className="text-xs text-gray-500 flex items-center gap-1 mt-1">
                       <FaCalendarAlt className="text-orange-600"/>
