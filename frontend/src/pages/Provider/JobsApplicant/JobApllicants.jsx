@@ -95,14 +95,38 @@ function JobApplicants() {
         setselectedjob(updatedCurrentJob);
         setanchorEl(null);
          let mail="";
+         const providerIntro = `**${selectedjob.provider.user.name}, ${selectedjob.provider.positionInCompany} at ${selectedjob.provider.companyname}**`;
         if (status === "Rejected") {
-          mail = `Dear ${selectedapplicant.seeker.user.name},\n\nThank you for applying for the position of ${selectedjob.title} at ${selectedjob.provider.companyname}. Unfortunately, we will not be moving forward with your application.\n\nWe wish you the best in your job search.\n\nRegards,\n${selectedjob.provider.user.name}`;
+           mail = `Subject: Update on Your Application for ${selectedjob.title}\n\n` +
+           `Dear ${selectedapplicant.seeker.user.name},\n\n` +
+           `From ${providerIntro}:\n\n` +
+           `Thank you for applying for the position of ${selectedjob.title} at ${selectedjob.provider.companyname}. ` +
+           `After careful consideration, we regret to inform you that we will not be moving forward with your application at this time.\n\n` +
+           `We appreciate your interest in ${selectedjob.provider.companyname} and encourage you to apply for future opportunities. ` +
+           `We wish you all the best in your career journey.\n\n` +`Sincerely,\n${selectedjob.provider.user.name}\n${selectedjob.provider.positionInCompany}\n${selectedjob.provider.companyname}`;
         } 
         else if (status === "Hired") {
-          mail = `Congratulations ${selectedapplicant.seeker.user.name}!\n\nWe are pleased to offer you the position of ${selectedjob.title} at ${selectedjob.provider.companyname}. Our HR team will contact you shortly with further details. You can also be reached directly from ${selectedjob.provider.user.email} for further procedure.\n\nWelcome to the team!\n\nRegards,\n${selectedjob.provider.user.name}`;
+           mail = `Subject: Job Offer for ${selectedjob.title} at ${selectedjob.provider.companyname}\n\n` +
+           `Dear ${selectedapplicant.seeker.user.name},\n\n` +
+           `From ${providerIntro}:\n\n` +
+           `Congratulations! We are delighted to offer you the position of ${selectedjob.title} at ${selectedjob.provider.companyname}. ` +
+           `Our HR team will reach out to you shortly with the onboarding process and further details.\n\n` +
+           `For further procedure, you are contacted by ${selectedjob.provider.user.name}, ${selectedjob.provider.positionInCompany}, from ${selectedjob.provider.user.email}.\n\n` +
+           `Welcome to ${selectedjob.provider.companyname}! We are excited to have you on board.\n\n` +
+           `Best regards,\n${selectedjob.provider.user.name}\n${selectedjob.provider.positionInCompany}\n${selectedjob.provider.companyname}`;
         } 
         else if (status === "Shortlisted") {
-          mail = `Dear ${selectedapplicant.seeker.user.name},\n\nWe are pleased to inform you that you have been shortlisted for the position of ${selectedjob.title} at ${selectedjob.provider.companyname}.\n\nInterview Details:\nDate: 2025-10-05\nTime: 11:00 AM\nVenue: Google Meet (link will be shared) OR Head Office, ${selectedjob.location}\n\nYou can also be contacted from ${selectedjob.provider.user.email} for further procedure.\n\nRegards,\n${selectedjob.provider.user.name}`;
+           mail = `Subject: Interview Invitation for ${selectedjob.title} at ${selectedjob.provider.companyname}\n\n` +
+         `Dear ${selectedapplicant.seeker.user.name},\n\n` +
+         `From ${providerIntro}:\n\n` +
+         `We are pleased to inform you that you have been shortlisted for the position of ${selectedjob.title} at ${selectedjob.provider.companyname}.\n\n` +
+         `Interview Details:\n` +
+         `Date: 2025-10-05\n` +
+         `Time: 11:00 AM\n` +
+         `Venue: Google Meet (link will be shared) OR Head Office, ${selectedjob.location}\n\n` +
+         `For further procedure, you are contacted by ${selectedjob.provider.user.name}, ${selectedjob.provider.positionInCompany}, from ${selectedjob.provider.user.email}.\n\n` +
+         `We look forward to speaking with you.\n\n` +
+         `Sincerely,\n${selectedjob.provider.user.name}\n${selectedjob.provider.positionInCompany}\n${selectedjob.provider.companyname}`;
         }else if(status==="Pending"){
           return;
         }
@@ -155,16 +179,6 @@ function JobApplicants() {
                  axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
                  const response=await axios.get("http://localhost:4321/api/auth/jobsWithApplication");
                  if(response.status===200){
-                    // if(!response.data.jobsWithApplication){
-                    //   setJobs([]);
-                    //   const response=await axios.get("http://localhost:4321/api/auth/providerProfile");
-                    //    if(response.status===200)
-                    //    {
-                    //       dispatch(setRole(response.data.provider.user.role))
-                    //    }else{
-                    //      console.log("error",response.status);
-                    //    }
-                    // }
                     // console.log(response.data.jobsWithApplication);
                     dispatch(setRole(response.data.jobsWithApplication[0].provider.user.role));
                     dispatch(setJobs(response.data.jobsWithApplication))
@@ -266,7 +280,7 @@ function JobApplicants() {
            flexDirection: "column",
          }}>
            <div className="flex justify-between items-center mb-4 border-b border-gray-300">
-              <Typography variant="h6">Applicants</Typography>
+              <Typography variant="h6">Applicants For {selectedjob?.title}</Typography>
               <IconButton onClick={()=>setopenpopup(false)}>
                 <CloseIcon/>
               </IconButton>
@@ -509,7 +523,9 @@ function JobApplicants() {
               </IconButton>
             </div>
             <Typography className="!mb-2 text-gray-600">To:{selectedapplicant?.seeker.user.email||""}</Typography>
-            <TextField multiline minRows={8} fullWidth value={mailmessage} onChange={(e)=>setmailmessage(e.target.value)}/>
+            <div className="border-none rounded p-2 max-h-72 overflow-y-auto mb-4 text-sm sm:text-base text-gray-700 whitespace-pre-wrap bg-gray-50">
+            <TextField multiline minRows={8} fullWidth value={mailmessage}  onChange={(e)=>setmailmessage(e.target.value)} InputProps={{className:"border-none"}}/>
+            </div>
             <Button className="!mt-4" variant="contained" color="primary" fullWidth onClick={handlemailsend}>Send Mail</Button>
           </Box>
        </Modal>
