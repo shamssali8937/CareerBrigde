@@ -63,7 +63,7 @@ router.get("/specificApplicationById/:id",auth,jobApplicationController.specific
 router.delete("/deleteJob/:id",auth,jobController.deleteJob);
 
 //search jobs
-router.post("/searchJobs",auth,jobController.searchJobs);
+router.post("/searchJobsWithJobType",auth,jobController.searchJobsWithJobType);
 
 //get seekerprofile
 router.get("/seekerProfile",auth,seekerController.getSeekerProfile);

@@ -181,31 +181,22 @@ const deleteJob=async(uId,jobId)=>{
      return deletedjob;
 }
 
-const searchJobs = async (searchword, jobType, salary, location) => {
-  const andConditions = [
-     { isdelete: false }  // Not deleted
-  ];
-
-  if (jobType) andConditions.push({ jobType: { $regex: jobType, $options: "i" } });
-  if (location) andConditions.push({ location: { $regex: location, $options: "i" } });
-  if (salary) andConditions.push({ salary: { $regex: salary, $options: "i" } });
-
-  if (searchword && searchword.trim() !== "") {
-    const keywordRegex = new RegExp(searchword, "i");
-    andConditions.push({ $or: [{ title: keywordRegex }, { description: keywordRegex }, { requirements: keywordRegex }] });
-    // console.log("Received searchword:", keywordRegex);
-  }
-   
-  const jobs = await Jobs.find({ $and: andConditions })
-    .populate({
-      path: "provider",
-      populate: { path: "user", select: "name email photo role" },
-    });
-// console.dir(andConditions, { depth: null });
-
-  return jobs;
+const searchJobsWithJobType = async (jobType) => {
+  return await Jobs.find({
+    jobType,
+    isdelete: false
+  })
+  .lean() //for read only api plain objects
+  .populate({
+    path: "provider",
+    populate: {
+      path: "user",
+      select: "name email photo role",
+    },
+  });
 };
 
 
 
-module.exports={postJob,editJob,allJobs,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob,searchJobs};
+
+module.exports={postJob,editJob,allJobs,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob,searchJobsWithJobType};
