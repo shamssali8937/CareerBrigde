@@ -43,6 +43,7 @@ function HomePage() {
      const [opendrawerleft,setopendrawerleft]=useState(false);
 
      const [jobs,setJobs]=useState([]);
+     const [filteredJobsWithType,setFilteredJobsWithType]=useState([]);
      const [companies,setcompanies]=useState([]);
      const [allJobs,setAllJobs]=useState([]);// so that when user search it search from all the jobs in db
      const [selectedjob,setselectedjob]=useState(null);
@@ -59,6 +60,20 @@ function HomePage() {
      const backendUrl = "http://localhost:4321/";
      const [img,setImg]=useState(null);
      const imgpath=`${backendUrl}${stateUserdata.photo}`||`${backendUrl}${statedata.details.img}`;
+
+     const searchedjobs=allJobs.filter((job)=>{
+          if (searchword.trim() === "") {
+            return false;
+          }
+          const company = companies.find((c) => c._id === job.provider?._id);
+          const term = searchword.toLowerCase();
+          const matchesSearch=term === ""||job.title.toLowerCase().includes(term)||job.location.toLowerCase().includes(term)||company?.companyname?.toLowerCase().includes(term);
+          return matchesSearch;
+        })
+
+      const jobsToDisplay = searchword ? searchedjobs : jobTypeFilter === "all" ? jobs : filteredJobsWithType;
+
+
    
     const handleImageChange = (file) => {
            setImg({
@@ -198,16 +213,34 @@ function HomePage() {
         return `${year}-${month}-${day}`;
       };
 
-        const searchedjobs=allJobs.filter((job)=>{
-          if (searchword.trim() === "" && jobTypeFilter === "all") {
-            return false;
+        // const searchedjobs=allJobs.filter((job)=>{
+        //   if (searchword.trim() === "" && jobTypeFilter === "all") {
+        //     return false;
+        //   }
+        //   const company = companies.find((c) => c._id === job.provider?._id);
+        //   const term = searchword.toLowerCase();
+        //   const matchesSearch=term === ""||job.title.toLowerCase().includes(term)||job.location.toLowerCase().includes(term)||company?.companyname?.toLowerCase().includes(term);
+        //   const matchesJobType=jobTypeFilter === "all" || normalize(job.jobType) === normalize(jobTypeFilter);
+        //   return matchesSearch && matchesJobType;
+        // })
+
+
+         
+
+        const serachJobsWithJobType=async(jobType)=>{
+          try{
+              if(jobType==="all"){
+                setFilteredJobsWithType(jobs);
+                return;
+              }
+              const response=await axios.post("http://localhost:4321/api/auth/searchJobsWithJobType",{jobType:jobType});
+              if(response.status===200){
+                 setFilteredJobsWithType(response.data.jobs);
+              }
+          }catch(error){
+            console.log(error);
           }
-          const company = companies.find((c) => c._id === job.provider?._id);
-          const term = searchword.toLowerCase();
-          const matchesSearch=term === ""||job.title.toLowerCase().includes(term)||job.location.toLowerCase().includes(term)||company?.companyname?.toLowerCase().includes(term);
-          const matchesJobType=jobTypeFilter === "all" || normalize(job.jobType) === normalize(jobTypeFilter);
-          return matchesSearch && matchesJobType;
-        })
+        }
 
 
         const fetchSeekerDetails=async()=>{
@@ -316,6 +349,10 @@ function HomePage() {
              };
              loadData();
            }, []);
+
+           useEffect(()=>{
+             serachJobsWithJobType(jobTypeFilter);
+           },[jobTypeFilter])
 
     return(
            <>
@@ -456,148 +493,134 @@ function HomePage() {
                       ))}
                     </Stack>
                   ):(
-                  searchword||jobTypeFilter!=="all"?(
                     <>
-                    <div className="mt-6 mb-6 bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-                      <Typography variant="h6" className="text-gray-800 !fontt-sans text-center !mb-3">Search Results</Typography>
-                       {
-                        searchedjobs.length>0?(
-                          <>
-                           <div className="space-y-3">
-                            {
-                              searchedjobs.map((job)=>{
-                                const company=companies.find((c)=>c._id===job.provider._id);
-                                return(
-                                  <>
+                    {searchword && (
+                     <div className="mt-6 mb-6 bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+                            <Typography variant="h6" className="text-gray-800 !font-sans text-center !mb-3">
+                               Search Results
+                            </Typography>
+                    
+                            {jobsToDisplay.length > 0 ? (
+                              <div className="space-y-3">
+                                {jobsToDisplay.map((job) => {
+                                  const company = companies.find((c) => c._id === job.provider._id);
+                                  return (
                                     <Accordion
-                                 key={job._id}
-                                 expanded={expanded === job._id}
-                                 onChange={handleChange(job._id)}
-                                 sx={{
-                                   borderRadius: "12px",
-                                   boxShadow: "none",
-                                   border: "1px solid #e5e7eb",
-                                   "&:before": { display: "none" },
-                                 }}
-                               >
-                                 <AccordionSummary
-                                   expandIcon={<ExpandMoreIcon className="text-blue-600" />}
-                                   className="hover:bg-gray-50 px-3"
-                                 >
-                                  <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between">
-                                   <Typography className="flex-1 text-sm font-semibold text-gray-800">
-                                     {job.title}
-                                   </Typography>
-                                   <div className="flex flex-col mr-2 sm:flex-row sm:space-x-4 text-xs text-gray-500" >
-                                    
-                                    <span>{job.location}</span>
-                                    <span>Apply by:{formatDate(job.lastDate)}</span>
-                                   </div>
-                                  </div>
-                                 </AccordionSummary>
-                                 <AccordionDetails className="px-3 pb-3">
-                                   <Typography className="text-sm text-gray-700 mb-2">
-                                     {job.description}
-                                   </Typography>
-                                   <Button
-                                     variant="contained"
-                                     startIcon={<FaInfoCircle/>}
-                                     onClick={()=>handledetailbtn(job)}
-                                     className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
-                                   >
-                                     Details
-                                   </Button>
-                                    {
-                                    appliedJobs.some((application)=>application.job._id===job._id)&&(
+                                      key={job._id}
+                                      expanded={expanded === job._id}
+                                      onChange={handleChange(job._id)}
+                                      sx={{
+                                        borderRadius: "12px",
+                                        boxShadow: "none",
+                                        border: "1px solid #e5e7eb",
+                                        "&:before": { display: "none" },
+                                      }}
+                                    >
+                                      <AccordionSummary
+                                        expandIcon={<ExpandMoreIcon className="text-blue-600" />}
+                                        className="hover:bg-gray-50 px-3"
+                                      >
+                                        <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between">
+                                          <Typography className="flex-1 text-sm font-semibold text-gray-800">
+                                            {job.title}
+                                          </Typography>
+                                          <div className="flex flex-col mr-2 sm:flex-row sm:space-x-4 text-xs text-gray-500">
+                                            <span>{job.location}</span>
+                                            <span>Apply by: {formatDate(job.lastDate)}</span>
+                                          </div>
+                                        </div>
+                                      </AccordionSummary>
+                    
+                                      <AccordionDetails className="px-3 pb-3">
+                                        <Typography className="text-sm text-gray-700 mb-2">{job.description}</Typography>
+                                        <Button
+                                          variant="contained"
+                                          startIcon={<FaInfoCircle />}
+                                          onClick={() => handledetailbtn(job)}
+                                          className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
+                                        >
+                                          Details
+                                        </Button>
+                                        {appliedJobs.some((application) => application.job._id === job._id) && (
+                                          <Button
+                                            variant="contained"
+                                            disabled
+                                            className="!ml-4 bg-gray-400 text-white text-xs rounded-md !mt-3"
+                                          >
+                                            Applied
+                                          </Button>
+                                        )}
+                                      </AccordionDetails>
+                                    </Accordion>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <Typography className="text-sm text-gray-500">No jobs or company found</Typography>
+                            )}
+                                         </div>
+                                       )}
+                                   
+                                       
+                                       {!searchword && (
+                          <div className="space-y-3">
+                            {jobsToDisplay.length > 0 ? (
+                              jobsToDisplay.map((job) => {
+                                const company = companies.find((c) => c._id === job.provider._id);
+                                return (
+                                  <Accordion
+                                    key={job._id}
+                                    expanded={expanded === job._id}
+                                    onChange={handleChange(job._id)}
+                                    sx={{
+                                      borderRadius: "12px",
+                                      boxShadow: "none",
+                                      border: "1px solid #e5e7eb",
+                                      "&:before": { display: "none" },
+                                    }}
+                                  >
+                                    <AccordionSummary
+                                      expandIcon={<ExpandMoreIcon className="text-blue-600" />}
+                                      className="hover:bg-gray-50 px-3"
+                                    >
+                                      <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between">
+                                        <Typography className="flex-1 text-sm font-semibold text-gray-800">{job.title}</Typography>
+                                        <div className="flex flex-col mr-2 sm:flex-row sm:space-x-4 text-xs text-gray-500">
+                                          <span>{job.location}</span>
+                                          <span>Apply by: {formatDate(job.lastDate)}</span>
+                                        </div>
+                                      </div>
+                                    </AccordionSummary>
+                    
+                                    <AccordionDetails className="px-3 pb-3">
+                                      <Typography className="text-sm text-gray-700 mb-2">{job.description}</Typography>
                                       <Button
                                         variant="contained"
-                                        disabled
-                                        className="!ml-4 bg-gray-400 text-white text-xs rounded-md !mt-3"
+                                        startIcon={<FaInfoCircle />}
+                                        onClick={() => handledetailbtn(job)}
+                                        className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
                                       >
-                                        Applied
+                                        Details
                                       </Button>
-                                    )
-                                   } 
-                                 </AccordionDetails>
-                               </Accordion>
-                                  </>
-                                ) 
+                                      {appliedJobs.some((application) => application.job._id === job._id) && (
+                                        <Button
+                                          variant="contained"
+                                          disabled
+                                          className="!ml-4 bg-gray-400 text-white text-xs rounded-md !mt-3"
+                                        >
+                                          Applied
+                                        </Button>
+                                      )}
+                                    </AccordionDetails>
+                                  </Accordion>
+                                );
                               })
-                            }
-                            
-                           </div>
-                          </>
-                        ):(
-                          <>
-                          <Typography className="text-sm text-gray-500">No jobs or company found</Typography>
-                          </>
-                        )
-                       }
-                    </div>
-                    </>
-                  ):(
-                 <div className="space-y-3">
-                        {jobs.map((job) => {
-
-                          const company=companies.find((c)=>c._id===job.provider._id)
-                          return(
-
-                               <Accordion
-                                 key={job._id}
-                                 expanded={expanded === job._id}
-                                 onChange={handleChange(job._id)}
-                                 sx={{
-                                   borderRadius: "12px",
-                                   boxShadow: "none",
-                                   border: "1px solid #e5e7eb",
-                                   "&:before": { display: "none" },
-                                 }}
-                               >
-                                 <AccordionSummary
-                                   expandIcon={<ExpandMoreIcon className="text-blue-600" />}
-                                   className="hover:bg-gray-50 px-3"
-                                 >
-                                  <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between">
-                                   <Typography className="flex-1 text-sm font-semibold text-gray-800">
-                                     {job.title}
-                                   </Typography>
-                                   <div className="flex flex-col mr-2 text-left sm:flex-row sm:space-x-4 text-xs text-gray-500" >
-                                    {/* <span>{company?company.companyname:"Unkown Company"}</span> */}
-                                    <span>{job.location}</span>
-                                    <span>Apply by:{formatDate(job.lastDate)}</span>
-                                   </div>
-                                  </div>
-                                 </AccordionSummary>
-                                 <AccordionDetails className="px-3 pb-3">
-                                   <Typography className="text-sm text-gray-700 mb-2 text-justify">
-                                     {job.description}
-                                   </Typography>
-                                   <Button
-                                     variant="contained"
-                                     startIcon={<FaInfoCircle/>}
-                                     onClick={()=>handledetailbtn(job)}
-                                     className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
-                                   >
-                                     Details
-                                   </Button>
-                                    {
-                                    appliedJobs.some((application)=>application.job._id===job._id)&&(
-                                      <Button
-                                        variant="contained"
-                                        disabled
-                                        className="!ml-4 bg-gray-400 text-white text-xs rounded-md !mt-3"
-                                      >
-                                        Applied
-                                      </Button>
-                                    )
-                                   } 
-                                 </AccordionDetails>
-                               </Accordion>
-                          )
-                             })}
-
-                 </div>
-                  )
+                            ) : (
+                              <Typography className="text-center text-sm text-gray-500">No jobs or company found</Typography>
+                            )}
+                          </div>
+                   )}
+                   </>
                  )}
                </div>
            
