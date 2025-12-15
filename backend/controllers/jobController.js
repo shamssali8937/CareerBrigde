@@ -104,4 +104,14 @@ const searchJobsWithJobType=async(req,res)=>{
     }
 }
 
-module.exports={postJob,editJob,allJobs,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob,searchJobsWithJobType};
+const searchJobs=async(req,res)=>{
+    try{
+        const { searchword, jobType, salary, location} = req.body;
+        const jobslist = await postJobServices.searchJobs(searchword, jobType, salary, location);
+         res.status(200).json({jobs:jobslist});
+    }catch(error){
+       res.status(404).json({message:error.message});   
+    }
+}
+
+module.exports={postJob,editJob,allJobs,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob,searchJobsWithJobType,searchJobs};

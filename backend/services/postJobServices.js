@@ -196,7 +196,32 @@ const searchJobsWithJobType = async (jobType) => {
   });
 };
 
+const searchJobs = async (searchword, jobType, salary, location) => {
+  const andConditions = [
+     { isdelete: false }  // Not deleted
+  ];
+
+  if (jobType) andConditions.push({ jobType: { $regex: jobType, $options: "i" } });
+  if (location) andConditions.push({ location: { $regex: location, $options: "i" } });
+  if (salary) andConditions.push({ salary: { $regex: salary, $options: "i" } });
+
+  if (searchword && searchword.trim() !== "") {
+    const keywordRegex = new RegExp(searchword, "i");
+    andConditions.push({ $or: [{ title: keywordRegex }, { description: keywordRegex }, { requirements: keywordRegex }] });
+    // console.log("Received searchword:", keywordRegex);
+  }
+   
+  const jobs = await Jobs.find({ $and: andConditions })
+    .populate({
+      path: "provider",
+      populate: { path: "user", select: "name email photo role" },
+    });
+// console.dir(andConditions, { depth: null });
+
+  return jobs;
+};
 
 
 
-module.exports={postJob,editJob,allJobs,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob,searchJobsWithJobType};
+
+module.exports={postJob,editJob,allJobs,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob,searchJobsWithJobType,searchJobs};
