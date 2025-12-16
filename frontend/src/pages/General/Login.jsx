@@ -123,6 +123,7 @@ function Login() {
                   return;
                 }
             
+                dispatch(setEmail(email));
                 // 1️⃣ Call backend to generate OTP + token
                 const response = await axios.post("http://localhost:4321/api/users/forget-password", { email });
             
