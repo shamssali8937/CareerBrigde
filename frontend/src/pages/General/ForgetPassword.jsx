@@ -5,6 +5,7 @@ import { Typography } from '@mui/material'
 import NewPasswordBox from '../../components/NewPasswordBox'
 import { useSelector } from 'react-redux'
 import CustomizedSnackbars from '../../components/CustomizedSnackbars'
+import axios from 'axios'
 
 export default function Otp() {
 
@@ -19,20 +20,31 @@ export default function Otp() {
     setOtp(newValue)
   }
 
-  const verifyOtp = () => {
-    // TEMP verification (replace with API later)
-    if (otp.length === 4) {
-        console.log("genratedotp",genratedOtp)
-        if(otp===genratedOtp)
-        {
-            setIsVerified(true)
-        }else{
-             setsnackbarmessage("OTP Doesn't Matched");
-             setsnackbarseverity("error");
-             setopensackbar(true);
+     const verifyOtp = async () => {
+        if (otp.length !== 4) return;
+        const forgetToken=localStorage.getItem("forgetToken")
+        axios.defaults.headers.common["Authorization"] = `Bearer ${forgetToken}`;
+        try {
+          const response = await axios.post(
+            "http://localhost:4321/api/users/verify-otp",
+            { otp:otp }
+          );
+          if(response.status!==200){
+            setIsVerified(true);
+            setsnackbarmessage("OTP verification Failed");
+            setsnackbarseverity("error");
+            setopensackbar(true);
+          }
+          setIsVerified(true);
+          setsnackbarmessage("OTP verified successfully");
+          setsnackbarseverity("success");
+          setopensackbar(true);
+        } catch (err) {
+          setsnackbarmessage(err.response?.data?.message || "Verification failed");
+          setsnackbarseverity("error");
+          setopensackbar(true);
         }
-    }
-  }
+      };
 
   return (
     <Layout rightImage="/landpagephoto.svg">

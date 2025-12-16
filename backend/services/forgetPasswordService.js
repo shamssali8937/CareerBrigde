@@ -10,7 +10,7 @@ const storeForgetOtpAndToken = async (email, otp, token) => {
   }
 
   user.Otp = otp;
-  user.fogetToken = token;
+  user.forgetToken = token;
 
   await user.save();
   return true;
@@ -39,7 +39,7 @@ const resetPassword = async (email, newPassword) => {
 
   user.password=newPassword;
   user.Otp = "";
-  user.fogetToken = "";
+  user.forgetToken = "";
 
   await user.save();
   return true;

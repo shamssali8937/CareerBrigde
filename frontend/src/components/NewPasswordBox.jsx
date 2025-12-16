@@ -1,13 +1,16 @@
 import React, { useState } from 'react'
 import { Typography } from '@mui/material'
 import TextInput from "../components/TextInput"
+import axios from 'axios'
+import { useNavigate } from 'react-router-dom'
 
 export default function NewPasswordBox() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
+  const navigate=useNavigate();
 
-  const handleSubmit = () => {
+  const handleSubmit =async () => {
     if (password.length < 6) {
       setError('Password must be at least 6 characters')
       return
@@ -19,8 +22,34 @@ export default function NewPasswordBox() {
     }
 
     setError('')
-    // 🔐 Call API here
-    console.log('Password Updated:', password)
+   try {
+      const forgetToken = localStorage.getItem("forgetToken");
+      if (!forgetToken) {
+        // setsnackbarmessage("Token missing. Please try OTP verification again.");
+        // setsnackbarseverity("error");
+        // setopensnackbar(true);
+        return;
+      }
+     axios.defaults.headers.common["Authorization"] = `Bearer ${forgetToken}`;
+      const response = await axios.post(
+        "http://localhost:4321/api/users/reset-password",
+        { password:password },
+      );
+
+      // setsnackbarmessage(response.data.message || "Password reset successfully");
+      // setsnackbarseverity("success");
+      // setopensnackbar(true);
+
+      localStorage.removeItem("forgetToken");
+
+      navigate("/signin")
+
+    } catch (err) {
+      // setsnackbarmessage(err.response?.data?.message || "Password reset failed");
+      // setsnackbarseverity("error");
+      // setopensnackbar(true);
+      console.log(err)
+    }
   }
 
   return (

@@ -113,39 +113,55 @@ function Login() {
                 }
            }
 
-          const sendOtpToEmail = async () => {
-             try {
-               const email = data.email;
-               if (!email) {
-                 setsnackbarmessage("Please enter your email first");
-                 setsnackbarseverity("error");
-                 setopensackbar(true);
-                 return;
-               }
-               // Generate 4-digit OTP
-               const otp = Math.floor(1000 + Math.random() * 9000).toString();
-               const mailMessage = {
-                  to: email,
-                  subject: "Password Reset OTP – Action Required",
-                  message: `Dear User,\n\nWe received a request to reset the password for your account.\n\nPlease use the following One-Time Password (OTP) to proceed with resetting your password:\n\nOTP: ${otp}\n\nThis OTP is valid for the next 5 minutes.\nDo not share this code with anyone for security reasons.\n\nIf you did not request a password reset, please ignore this email.\n\nBest regards,\nSupport Team`
-                };
-               const response = await axios.post("http://localhost:4321/api/auth/sendMail",mailMessage);
-               if (response.status === 200) {
-                //  setsnackbarmessage("OTP sent to your email");
-                //  setsnackbarseverity("success");
-                //  setopensackbar(true);
-                 dispatch(setOtp(otp));
-                 navigate("/forgetPassword")
-               } else {
-                 throw new Error("Mail sending failed");
-               }
-             } catch (err) {
-               console.log("OTP mail error:", err);
-               setsnackbarmessage("Failed to send OTP. Try again.");
-               setsnackbarseverity("error");
-               setopensackbar(true);
-             }
-           };
+            const sendOtpToEmail = async () => {
+              try {
+                const email = data.email;
+                if (!email) {
+                  setsnackbarmessage("Please enter your email first");
+                  setsnackbarseverity("error");
+                  setopensackbar(true);
+                  return;
+                }
+            
+                // 1️⃣ Call backend to generate OTP + token
+                const response = await axios.post("http://localhost:4321/api/users/forget-password", { email });
+            
+                if (response.status === 200) {
+                  const { token, message } = response.data; // message contains OTP
+                  const otp = message;
+            
+                  // Store token for later verification
+                  localStorage.setItem("forgetToken", token);
+            
+                  // 2️⃣ Send OTP email via sendMail endpoint
+                    const mailMessage = {
+                              to: email,
+                              subject: "Password Reset OTP – Action Required",
+                              message: `Dear User,\n\nWe received a request to reset the password for your account.\n\nPlease use the following One-Time Password (OTP) to proceed with resetting your password:\n\nOTP: ${otp}\n\nThis OTP is valid for the next 5 minutes.\nDo not share this code with anyone for security reasons.\n\nIf you did not request a password reset, please ignore this email.\n\nBest regards,\nSupport Team`
+                            };
+            
+                  const mailResponse = await axios.post("http://localhost:4321/api/auth/sendMail", mailMessage);
+            
+                  if (mailResponse.status === 200) {
+                    setsnackbarmessage("OTP sent to your email");
+                    setsnackbarseverity("success");
+                    setopensackbar(true);
+                    navigate("/forgetPassword"); // go to OTP page
+                  } else {
+                    throw new Error("Mail sending failed");
+                  }
+                } else {
+                  throw new Error("Failed to generate OTP");
+                }
+              } catch (err) {
+                console.log("OTP mail error:", err);
+                setsnackbarmessage(err.response?.data?.message || "Failed to send OTP. Try again.");
+                setsnackbarseverity("error");
+                setopensackbar(true);
+              }
+            };
+
+
 
 
    

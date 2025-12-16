@@ -34,7 +34,7 @@ const users=new Schema({
         type:Boolean,
         default:false
     },
-    fogetToken:{
+    forgetToken:{
         type:String,
         default:""
     },

@@ -24,7 +24,7 @@ const generateForgetPasswordOtp = async (req, res) => {
     // TODO: Send OTP via email
 
     res.status(200).json({
-      message: "OTP sent successfully",
+      message: otp,
       token
     });
 
@@ -42,7 +42,7 @@ const verifyForgetOtp = async (req, res) => {
     await forgetService.verifyOtpService(req.user.email, otp);
 
     res.status(200).json({
-      message: "OTP verified successfully",
+      message: "Succesfully verified",
       email: req.user.email
     });
 
