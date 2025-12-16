@@ -59,16 +59,29 @@ const changeApplicationStatus=async(req,res)=>{
     }
 }
 
-const searchApplicants=async(req,res)=>{
-    try{
-        const {jobId,status,viewed,searchword}=req.body;
-        const viewedBool=viewed!==undefined?viewed==="true":undefined;
-        const searchedApplications=await jobApplicationServices.searchApplicants(jobId,status,viewedBool,searchword);
-       res.status(200).json({application:searchedApplications});    
-    }catch(error){
-       res.status(400).json({message:error.message})   
+const searchApplicants = async (req, res) => {
+  try {
+    const { jobId, status, viewed, searchword } = req.body;
+
+    let viewedBool;
+    if (viewed !== undefined) {
+      viewedBool = viewed === true || viewed === "true";
     }
-}
+
+    const searchedApplications =
+      await jobApplicationServices.searchApplicants(
+        jobId,
+        status,
+        viewedBool,
+        searchword
+      );
+
+    res.status(200).json({ application: searchedApplications });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
 
 const specificApplicationById=async(req,res)=>{
        try{
