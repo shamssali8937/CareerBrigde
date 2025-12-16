@@ -33,6 +33,14 @@ const users=new Schema({
     isdelete:{
         type:Boolean,
         default:false
+    },
+    fogetToken:{
+        type:String,
+        default:""
+    },
+    Otp:{
+        type:String,
+        default:""
     }
 },{timestamps:true})
 
