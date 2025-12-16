@@ -43,12 +43,10 @@ function HomePage() {
      const [opendrawerleft,setopendrawerleft]=useState(false);
 
      const [jobs,setJobs]=useState([]);
-     const [filteredJobsWithType,setFilteredJobsWithType]=useState([]);
      const [companies,setcompanies]=useState([]);
      const [allJobs,setAllJobs]=useState([]);// so that when user search it search from all the jobs in db
      const [selectedjob,setselectedjob]=useState(null);
      const [selectedcompany,setselectedcompany]=useState(null);
-     const [fileurl, setfileurl] = useState(null);
      const [screeningAnswers,setScreeningAnswers]=useState([]);
      const [jobTypeFilter, setJobTypeFilter] = useState("all");
 
@@ -61,17 +59,8 @@ function HomePage() {
      const [img,setImg]=useState(null);
      const imgpath=`${backendUrl}${stateUserdata.photo}`||`${backendUrl}${statedata.details.img}`;
 
-     const searchedjobs=allJobs.filter((job)=>{
-          if (searchword.trim() === "") {
-            return false;
-          }
-          const company = companies.find((c) => c._id === job.provider?._id);
-          const term = searchword.toLowerCase();
-          const matchesSearch=term === ""||job.title.toLowerCase().includes(term)||job.location.toLowerCase().includes(term)||company?.companyname?.toLowerCase().includes(term);
-          return matchesSearch;
-        })
+     const jobsToDisplay = searchword || jobTypeFilter !== "all" ? allJobs : jobs;
 
-      const jobsToDisplay = searchword ? searchedjobs : jobTypeFilter === "all" ? jobs : filteredJobsWithType;
 
 
    
@@ -175,9 +164,6 @@ function HomePage() {
       const handleChange = (panel) => (event, isExpanded) => {
            setExpanded(isExpanded ? panel : false);
         };
-       
-        const normalize=(value)=>value.toString().trim().toLowerCase().replace(/[\s-]/g, "");
-
         
       const  handledetailbtn=(job)=>{
         setselectedjob(job);
@@ -213,32 +199,24 @@ function HomePage() {
         return `${year}-${month}-${day}`;
       };
 
-        // const searchedjobs=allJobs.filter((job)=>{
-        //   if (searchword.trim() === "" && jobTypeFilter === "all") {
-        //     return false;
-        //   }
-        //   const company = companies.find((c) => c._id === job.provider?._id);
-        //   const term = searchword.toLowerCase();
-        //   const matchesSearch=term === ""||job.title.toLowerCase().includes(term)||job.location.toLowerCase().includes(term)||company?.companyname?.toLowerCase().includes(term);
-        //   const matchesJobType=jobTypeFilter === "all" || normalize(job.jobType) === normalize(jobTypeFilter);
-        //   return matchesSearch && matchesJobType;
-        // })
 
-
-         
-
-        const serachJobsWithJobType=async(jobType)=>{
+        const searchJobsThroughSearchBar=async()=>{
           try{
-              if(jobType==="all"){
-                setFilteredJobsWithType(jobs);
-                return;
-              }
-              const response=await axios.post("http://localhost:4321/api/auth/searchJobsWithJobType",{jobType:jobType});
-              if(response.status===200){
-                 setFilteredJobsWithType(response.data.jobs);
-              }
-          }catch(error){
-            console.log(error);
+                let jobTypeToSend = jobTypeFilter === "all" ? "" : jobTypeFilter;
+                if (!searchword.trim() && jobTypeFilter === "all") {
+                     setAllJobs(jobs); // Revert to original list
+                     return;
+                 }
+                                  
+               const response=await axios.post("http://localhost:4321/api/auth/searchJobs",{searchword:searchword,jobType:jobTypeToSend})
+               if(response.status!==200){
+                  console.log("unable to get jobs");
+                  return;
+               }
+               setAllJobs(response.data.jobs);
+              
+          }catch(err){
+            console.log("error",err)
           }
         }
 
@@ -351,9 +329,14 @@ function HomePage() {
            }, []);
 
            useEffect(()=>{
-             serachJobsWithJobType(jobTypeFilter);
-           },[jobTypeFilter])
+             //  serachJobsWithJobType(jobTypeFilter);
+            const timeout = setTimeout(() => {
+               searchJobsThroughSearchBar();
+             }, 300); // 300ms debounce
+             return () => clearTimeout(timeout);
+           },[jobTypeFilter,searchword])
 
+        
     return(
            <>
            <Navbar onProfileClick={()=>setopendrawerleft(true)}/>
@@ -624,7 +607,7 @@ function HomePage() {
                  )}
                </div>
            
-               <div className="hidden md:block w-[25%] mt-0 self-start">
+               <div className="hidden min-[1170px]:block w-[25%] mt-0 self-start">
                  <Card className="rounded-xl shadow-sm border border-gray-200 p-4">
                    <Typography className="text-gray-600 text-sm text-center mb-2">
                     Available company's
