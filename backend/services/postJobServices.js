@@ -75,7 +75,8 @@ const getAllJobs=async(uId)=>{
 }
 
 const allJobs=async()=>{
-  const alljobs=await Jobs.find({isdelete:false}).populate({
+  const alljobs=await Jobs.find({isdelete:false}).lean()
+  .populate({
       path: "provider",
       populate: { path: "user", select: "name email photo role userId" }
     });
@@ -87,7 +88,7 @@ const allJobs=async()=>{
 }
 
 const getAllCompanies = async () => {
-  const providers = await Provider.find()
+  const providers = await Provider.find().lean()
     .populate({
       path: "user",
       select: "name photo email"
@@ -107,14 +108,16 @@ const getAllCompanies = async () => {
     }).populate({
       path: "provider",
       populate: { path: "user", select: "name email photo role userId" }
-    });
+    }).lean();
 
 
     // Push formatted company object
-    companies.push({
-     ...provider.toObject(), 
-      jobs  
-    });
+    if (jobs.length > 0) {
+      companies.push({
+        ...provider,
+        jobs,
+      });
+    }
   }
 
   return companies;
