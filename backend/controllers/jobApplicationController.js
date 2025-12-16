@@ -61,7 +61,7 @@ const changeApplicationStatus=async(req,res)=>{
 
 const searchApplicants = async (req, res) => {
   try {
-    const { jobId, status, viewed, searchword } = req.body;
+    const { jobId, status, viewed, searchword } = req.query;
 
     let viewedBool;
     if (viewed !== undefined) {

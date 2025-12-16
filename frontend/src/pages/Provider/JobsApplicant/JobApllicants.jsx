@@ -8,6 +8,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import axios from 'axios';
 import { useDispatch, useSelector } from "react-redux";
 import { setRole } from "../../../Redux/Slice/signupSlice";
+import { setJobs } from "../../../Redux/Slice/appliedJobSlice";
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 
@@ -24,6 +25,7 @@ function JobApplicants() {
       const [searchterm,setsearchterm]=useState("");
       const [filterstatus,setfilterstatus]=useState("All");
       const [filterview,setfilterview]=useState("All");
+      const [filterdapplicants,setFilterApplicants]=useState(null);
       const [loading, setLoading] = useState(true);
 
       // const  [mailMessage,setMailMessage]=useState("");
@@ -33,12 +35,13 @@ function JobApplicants() {
 
       const backendUrl = "http://localhost:4321/";
       
-     const [jobs,setJobs]=useState(stateJobs);
+     const [jobs,setjobs]=useState(stateJobs);
 
       const handleviewapplicants=(job)=>{
         setselectedjob(job);
         setfilterstatus("All");
         setfilterview("All");
+         setsearchterm("");
         setopenpopup(true);
       }
 
@@ -164,13 +167,35 @@ function JobApplicants() {
           
         }
 
-        const filterdapplicants=selectedjob?.applications?.filter((applicant)=>{
-          const term=searchterm.toLowerCase();
-          const matchsearch=applicant.seeker.user.name.toLowerCase().includes(term)||applicant.seeker.headline.toLowerCase().includes(term)||applicant.skills?.some((skill)=>skill.toLowerCase().includes(term));
-          const matchstatus=filterstatus==="All"||applicant.status===filterstatus;
-          const matchview=filterview==="All"?true:filterview==="Viewed"?applicant.isViewed:!applicant.isViewed;
-          return matchsearch&&matchstatus&&matchview;
-        })||[];
+        // const filterdapplicants=selectedjob?.applications?.filter((applicant)=>{
+        //   const term=searchterm.toLowerCase();
+        //   const matchsearch=applicant.seeker.user.name.toLowerCase().includes(term)||applicant.seeker.headline.toLowerCase().includes(term)||applicant.skills?.some((skill)=>skill.toLowerCase().includes(term));
+        //   const matchstatus=filterstatus==="All"||applicant.status===filterstatus;
+        //   const matchview=filterview==="All"?true:filterview==="Viewed"?applicant.isViewed:!applicant.isViewed;
+        //   return matchsearch&&matchstatus&&matchview;
+        // })||[];
+
+        const serachApplicantsForJob=async()=>{
+           try{
+               if (!selectedjob) return;
+               const filter={
+                 jobId:selectedjob.jobId,
+                 status: filterstatus === "All" ? "" : filterstatus,
+                 searchword:searchterm.toLowerCase()
+               }
+               if (filterview !== "All") {
+                  filter.viewed = filterview;
+                }
+               console.log(filter);
+               const response=await axios.get("http://localhost:4321/api/auth/searchApplicants",{params: filter});
+               if(response.status!==200){
+                 console.log("error in filtering applicants");
+               } 
+               setFilterApplicants(response.data.application);
+           }catch(err){
+            console.log(err);
+           }
+        }
 
         const fetchJobsFromDB=async()=>{
              try{
@@ -181,8 +206,9 @@ function JobApplicants() {
                  if(response.status===200){
                     // console.log(response.data.jobsWithApplication);
                     dispatch(setRole(response.data.jobsWithApplication[0].provider.user.role));
+                  //  dispatch(setJobs(response.data.jobsWithApplication))
                     dispatch(setJobs(response.data.jobsWithApplication))
-                    setJobs(response.data.jobsWithApplication);
+                    setjobs(response.data.jobsWithApplication);
                  }
              }catch(err){
               console.log(err);
@@ -217,6 +243,12 @@ function JobApplicants() {
         }
         },[stateJobs])
   
+        useEffect(()=>{
+         const timeout = setTimeout(() => {
+            serachApplicantsForJob()
+          }, 300); // 300ms debounce
+          return () => clearTimeout(timeout);
+        },[filterstatus,searchterm,filterview,selectedjob])
   
   return (
     <>
@@ -273,7 +305,7 @@ function JobApplicants() {
         )}
      </div>
      
-     <Modal open={openpopup} onClose={()=>setopenpopup(false)}> 
+     <Modal open={openpopup} onClose={()=>{setopenpopup(false);setsearchterm("")}}> 
         <Box className="p-4 absolute top-1/2 left-1/2 w-[90%] max-w-2xl bg-white rounded-lg shadow-lg transform -translate-x-1/2 -translate-y-1/2 h-[90vh] w-[95%] sm:h-[85vh] sm:max-w-2xl" sx={{
            height: "70vh",       
            display: "flex",
@@ -317,14 +349,14 @@ function JobApplicants() {
                 onChange={(e) => setfilterview(e.target.value)}
               >
                 <MenuItem value="All">All</MenuItem>
-                <MenuItem value="Viewed">Viewed</MenuItem>
-                <MenuItem value="Not Viewed">Not Viewed</MenuItem>
+                <MenuItem value={true}>Viewed</MenuItem>
+                <MenuItem value={false}>Not Viewed</MenuItem>
               </Select>
             </FormControl>
            </div>
            <div className="p-2 overflow-y-auto flex-1">
              {
-              filterdapplicants.length>0?(
+              filterdapplicants?.length>0?(
                 filterdapplicants.map((applicant)=>(
                   <div key={applicant._id} onClick={()=>handleopenapplicant(applicant)} className="p-3 border rounded-lg mb-3 hover:shadow cursor-pointer transition flex items-center gap-4">
                      
