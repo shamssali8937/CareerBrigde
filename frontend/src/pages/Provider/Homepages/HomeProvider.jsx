@@ -13,7 +13,7 @@ import ProfileAvatar from "../../../components/ProfileAvatar";
 import { setDetails, setProviderInfo, setRole } from "../../../Redux/Slice/signupSlice";
 import CustomizedSnackbars from "../../../components/CustomizedSnackbars"; 
 import axios from "axios";
-import { setProviderDetail } from "../../../Redux/Slice/userDetailSlice";
+import { setProviderDetail, setUser } from "../../../Redux/Slice/userDetailSlice";
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 
@@ -96,7 +96,7 @@ function HomeProvider() {
                    const User = new FormData();
                 User.append("photo", userimg.file);
                 const userUpdateResponse=await axios.put("http://localhost:4321/api/auth/updateUser",User)
-                  if(userUpdateResponse===200){
+                  if(userUpdateResponse.status===200){
                      console.log("photo is also updated");
                   }
                 }
@@ -117,6 +117,8 @@ function HomeProvider() {
              }
            } catch (err) {
              console.log("Axios error:", err);
+           }finally{
+            setopendrawerleft(false)
            }
       };
 
@@ -296,7 +298,7 @@ function HomeProvider() {
       }
     }
 
-    const postJob=async(jobData)=>{
+    const postJob=async()=>{
       try{
           const  payload={...data,requirements,screeningQuestions};
           
@@ -328,6 +330,7 @@ function HomeProvider() {
             //  console.log("job",response.data.provider);
             dispatch(setProviderDetail(response.data.provider));
              dispatch(setRole(response.data.provider.user.role))
+             dispatch(setUser(response.data.provider.user))
           }else{
             console.log("error",response.status);
           }
@@ -346,6 +349,10 @@ function HomeProvider() {
            fetchJobsFromDb();
       }
     },[]);
+
+    useEffect(()=>{
+       fetchProviderDetailFromDb();
+    },[opendrawerleft])
 
 
 

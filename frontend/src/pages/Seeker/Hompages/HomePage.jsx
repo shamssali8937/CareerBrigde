@@ -116,6 +116,7 @@ function HomePage() {
                data.append("about", formdata.about);
                data.append("city", formdata.city);
                data.append("phone", formdata.phone);
+               data.append("address", formdata.address);
                data.append("country", formdata.country);
                data.append("skills", JSON.stringify(formdata.skills));
                data.append("education", JSON.stringify(formdata.education));
