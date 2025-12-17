@@ -19,7 +19,7 @@ function AppliedJobs() {
 
     const getStatusColor = (status) => {
     switch (status) {
-      case "Accepted":
+      case "Hired":
         return "!bg-green-600"; 
       case "Rejected":
         return "!bg-red-600";   

@@ -575,9 +575,9 @@ function HomeProvider() {
                    <div className="flex items-center gap-3 mb-3">
                       <img src={`${backendUrl}${editingjob.provider.user.photo}`}  alt="provider" className="w-20 h-20 rounded-full"/>
                       <div>
-                        <Typography className="text-gray-900 text-sm !font-sans">Prvider Name</Typography>
-                        <Typography className="text-gray-500 text-xs !font-sans flex items-center gap-1">
-                          <FaUserTie className="mr-2"/> Evergreen PvtLtd.
+                        <Typography className="text-gray-900 text-sm !font-sans">{editingjob.provider.companyname}</Typography>
+                        <Typography className="text-gray-900 text-xs !font-sans flex items-center gap-1">
+                          <FaUserTie className="mr-2"/> {editingjob.provider.user.name}
                         </Typography>
                       </div>     
                    </div>

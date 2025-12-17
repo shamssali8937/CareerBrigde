@@ -247,6 +247,21 @@ function HomePage() {
         return `${year}-${month}-${day}`;
       };
 
+     const isJobClosed = (lastDate) => {
+  if (!lastDate) return false;
+  
+  const today = new Date();
+  const jobLastDate = new Date(lastDate);
+
+  // Set both to midnight to ignore time differences
+  today.setHours(0, 0, 0, 0);
+  jobLastDate.setHours(0, 0, 0, 0);
+
+  // If today is after the last date, the job is closed
+  return today > jobLastDate;
+};
+
+
 
         const searchJobsThroughSearchBar=async()=>{
           try{
@@ -564,14 +579,24 @@ function HomePage() {
                     
                                       <AccordionDetails className="px-3 pb-3">
                                         <Typography className="text-sm text-gray-700 mb-2">{job.description}</Typography>
-                                        <Button
-                                          variant="contained"
-                                          startIcon={<FaInfoCircle />}
-                                          onClick={() => handledetailbtn(job)}
-                                          className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
-                                        >
-                                          Details
-                                        </Button>
+                                        {isJobClosed(job.lastDate) ? (
+                                              <Button
+                                                variant="contained"
+                                                disabled
+                                                className="!bg-red-600 !mt-3 !hover:bg-red-700 !text-white text-xs rounded-md"
+                                              >
+                                                Closed
+                                              </Button>
+                                            ) : (
+                                              <Button
+                                                variant="contained"
+                                                startIcon={<FaInfoCircle />}
+                                                onClick={() => handledetailbtn(job)}
+                                                className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
+                                              >
+                                                Details
+                                              </Button>
+                                            )}
                                         {appliedJobs.some((application) => application.job._id === job._id) && (
                                           <Button
                                             variant="contained"
@@ -625,14 +650,24 @@ function HomePage() {
                     
                                     <AccordionDetails className="px-3 pb-3">
                                       <Typography className="text-sm text-gray-700 mb-2">{job.description}</Typography>
-                                      <Button
-                                        variant="contained"
-                                        startIcon={<FaInfoCircle />}
-                                        onClick={() => handledetailbtn(job)}
-                                        className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
-                                      >
-                                        Details
-                                      </Button>
+                                       {isJobClosed(job.lastDate) ? (
+                                              <Button
+                                                variant="contained"
+                                                disabled
+                                                className="!bg-red-600 !mt-3 !hover:bg-red-700 !text-white text-xs rounded-md"
+                                              >
+                                                Closed
+                                              </Button>
+                                            ) : (
+                                              <Button
+                                                variant="contained"
+                                                startIcon={<FaInfoCircle />}
+                                                onClick={() => handledetailbtn(job)}
+                                                className="bg-blue-600 !mt-3 hover:bg-blue-700 text-white text-xs rounded-md"
+                                              >
+                                                Details
+                                              </Button>
+                                            )}
                                       {appliedJobs.some((application) => application.job._id === job._id) && (
                                         <Button
                                           variant="contained"
@@ -710,8 +745,8 @@ function HomePage() {
                            <img src={`${backendUrl}${company.user.photo}`} alt="pic" className="w-12 h-12 rounded-full" /> 
                              <div>
                              <Typography className="text-gray-900 text-sm !font-sans">{company.companyname}</Typography>
-                             <Typography className="text-gray-500 text-xs !font-sans flex items-center gap-1">
-                             <FaUserTie className="mr-2"/> {company.positionInCompany}</Typography>
+                             <Typography className="text-gray-900 text-xs !font-sans flex items-center gap-1">
+                             <FaUserTie className="mr-2"/>{company.user.name}</Typography>
                             </div>  
                         </div>
                         </>
