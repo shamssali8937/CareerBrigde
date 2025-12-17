@@ -20,6 +20,9 @@ import { FaEdit, FaInfoCircle } from "react-icons/fa";
 import SearchIcon from '@mui/icons-material/Search';
 import InputAdornment from "@mui/material/InputAdornment";
 import CustomizedSnackbars from "../../../components/CustomizedSnackbars";
+import Switch from "@mui/material/Switch";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import UpdateUserInfoForm from "../../../components/UpdateUserInfoForm";
 import axios from "axios";
 import { useEffect } from "react";
 import { setUser } from "../../../Redux/Slice/userDetailSlice";
@@ -39,6 +42,7 @@ function HomePage() {
      const [expanded, setExpanded] = useState(false);
      const [opendrawer,setopendrawer]=useState(false);
      const [apply,setapply]=useState(false);
+     const [showUserUpdateFields, setShowUserUpdateFields] = useState(false);
      const [filename,setfilename]=useState("");
      const [opendrawerleft,setopendrawerleft]=useState(false);
 
@@ -57,7 +61,7 @@ function HomePage() {
      const [searchword,setsearchword]=useState("");
      const backendUrl = "http://localhost:4321/";
      const [img,setImg]=useState(null);
-     const imgpath=`${backendUrl}${stateUserdata.photo}`||`${backendUrl}${statedata.details.img}`;
+     const imgpath=`${backendUrl}${stateUserdata?.photo}`||`${backendUrl}${statedata.details.img}`;
 
      const jobsToDisplay = searchword || jobTypeFilter !== "all" ? allJobs : jobs;
 
@@ -144,7 +148,7 @@ function HomePage() {
                    const User = new FormData();
                    User.append("photo", img.file);
                   const userUpdateResponse=await axios.put("http://localhost:4321/api/auth/updateUser",User)
-                  if(userUpdateResponse===200){
+                  if(userUpdateResponse.status===200){
                      console.log("photo is also updated");
                      dispatch(setUser(response.data.seeker.user))
                   }
@@ -158,6 +162,41 @@ function HomePage() {
         console.log("err in updating",err)
       }
      }
+
+     const handleUserInfoUpdate = async (formData) => {
+          try {
+
+            const dataToSend={};
+
+            if (formData.name) dataToSend.name = formData.name;
+            if (formData.email) dataToSend.email = formData.email
+        
+            const token = localStorage.getItem("token");
+            axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+            console.log(formData);
+            const response = await axios.put("http://localhost:4321/api/auth/updateUser",dataToSend);
+            if (response.status === 200) {
+              dispatch(setUser(response.data.user));
+              if(formData.password && formData.password.trim() !== ""){
+                const response = await axios.post("http://localhost:4321/api/users/reset-password",{ password:formData.password });
+                if(response.status===200){
+                  console.log("profile updated");
+                }
+              }
+              setsnackbarmessage("User info updated successfully");
+              setsnackbarseverity("success");
+              setopensackbar(true);
+              setShowUserUpdateFields(false);
+              setopendrawerleft(false); 
+            }
+          } catch (err) {
+            console.log(err);
+            setsnackbarmessage("Failed to update user info");
+            setsnackbarseverity("error");
+            setopensackbar(true);
+          }
+        };
+
       
  
       const handleApplySubmit = () => {
@@ -854,8 +893,30 @@ function HomePage() {
                     
                   <Typography variant="h6" className="!font-sans text-center">Edit Profile</Typography>
                 </div>
-                    <SeekerForm initialData={{s:statedata.seekerInfo,d:statedata.details}} onFinish={handleupdate} finishButtonPath={"/Homepage"} finishButtonLabel="Update"/>
-                </div>
+               <div className="px-2 mb-4 flex items-center justify-between bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                       <Typography variant="body1" className="!font-sans text-gray-700 !font-bold">Change Account Info?</Typography>
+                       <FormControlLabel
+                          control={
+                            <Switch
+                              checked={showUserUpdateFields}
+                              onChange={(e) => setShowUserUpdateFields(e.target.checked)}
+                              color="secondary"
+                            />
+                          }
+                          className="!m-0"
+                        />
+                    </div>
+                
+                    {/* Render Forms */}
+                    {showUserUpdateFields ? (
+                      <UpdateUserInfoForm userData={stateUserdata} onSubmit={handleUserInfoUpdate}/>
+                    ) : (
+                      <SeekerForm initialData={{s:statedata.seekerInfo, d:statedata.details}} onFinish={handleupdate} finishButtonLabel="Update Profile"/>
+                    )}
+                    
+                  </div>
+                    {/* <SeekerForm initialData={{s:statedata.seekerInfo,d:statedata.details}} onFinish={handleupdate} finishButtonPath={"/Homepage"} finishButtonLabel="Update"/>
+                </div> */}
             </SwipeableDrawer>
             <CustomizedSnackbars open={opensnackbar} message={snackbarmessage} severity={snackbarseverity} onClose={()=>setopensackbar(false)}/>
            </>

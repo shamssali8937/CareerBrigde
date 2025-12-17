@@ -12,6 +12,9 @@ import ProviderForm from "../../../components/ProviderForm";
 import ProfileAvatar from "../../../components/ProfileAvatar";
 import { setDetails, setProviderInfo, setRole } from "../../../Redux/Slice/signupSlice";
 import CustomizedSnackbars from "../../../components/CustomizedSnackbars"; 
+import Switch from "@mui/material/Switch";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import UpdateUserInfoForm from "../../../components/UpdateUserInfoForm";
 import axios from "axios";
 import { setProviderDetail, setUser } from "../../../Redux/Slice/userDetailSlice";
 import Skeleton from '@mui/material/Skeleton';
@@ -38,6 +41,7 @@ function HomeProvider() {
     const [openpopup,setopenpopup]=useState(false);
     const [opendrawer,setopendrawer]=useState(false);
     const [opendrawerleft,setopendrawerleft]=useState(false);
+    const [showUserUpdateFields, setShowUserUpdateFields] = useState(false);
     const [requirements,setrequirements]=useState([]);
     const [screeningQuestions,setscreeningQuestions]=useState([]);
     const [newrequirement,setnewrequirement]=useState("");
@@ -56,7 +60,7 @@ function HomeProvider() {
     const backendUrl = "http://localhost:4321/";
 
     const dispatch=useDispatch();
-    const imgpath=statedata.details.img||`${backendUrl}${stateUserdata.photo}`;
+    const imgpath=statedata.details.img||`${backendUrl}${stateUserdata?.photo}`;
 
     //handles expansion of job 
     const handlesAccordionshange = (panel) => (event,isExpanded) => {
@@ -121,6 +125,42 @@ function HomeProvider() {
             setopendrawerleft(false)
            }
       };
+
+
+        const handleUserInfoUpdate = async (formData) => {
+                try {
+      
+                  const dataToSend={};
+      
+                  if (formData.name) dataToSend.name = formData.name;
+                  if (formData.email) dataToSend.email = formData.email
+              
+                  const token = localStorage.getItem("token");
+                  axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+                  console.log(formData);
+                  const response = await axios.put("http://localhost:4321/api/auth/updateUser",dataToSend);
+                  if (response.status === 200) {
+                    dispatch(setUser(response.data.user));
+                    if(formData.password && formData.password.trim() !== ""){
+                      const response = await axios.post("http://localhost:4321/api/users/reset-password",{ password:formData.password });
+                      if(response.status===200){
+                        console.log("profile updated");
+                      }
+                    }
+                    setSnackbarMessage("User info updated successfully");
+                    setSnackbarSeverity("success");
+                    setSnackbarOpen(true);
+                    setShowUserUpdateFields(false);
+                    setopendrawerleft(false); 
+                  }
+                } catch (err) {
+                  console.log(err);
+                  setSnackbarMessage("Failed to update user info");
+                  setSnackbarSeverity("error");
+                  setSnackbarOpen(true);
+                }
+              };
+      
 
       const handleeditbtn=()=>{
         setopendrawerleft(true);
@@ -368,10 +408,10 @@ function HomeProvider() {
                 <CardActionArea>
                    <CardMedia component="img" image="/iconbridge.jpg" alt="profile" sx={{height:80}}/>
                     <CardContent>
-                      <Typography variant="h5" className="!font-sans text-gray-900 text-sm">{stateUserdata.name||"Shams Ali"}</Typography>
-                      <Typography variant="body2" className="text-gray-600 !mt-2">{stateProviderData.tenureTimePeriod||`2022-2025`}</Typography>
-                      <Typography variant="body2" className="text-gray-600 !mt-2">{`${stateProviderData.positionInCompany} At ${stateProviderData.companyname}` || "HR-Manager"}</Typography>
-                      <Typography variant="body2" className="!mt-2 text-gray-600 text-justify">{stateProviderData.goalOfCompany||"to achive Big Things"}</Typography>
+                      <Typography variant="h5" className="!font-sans text-gray-900 text-sm">{stateUserdata?.name||"Shams Ali"}</Typography>
+                      <Typography variant="body2" className="text-gray-600 !mt-2">{stateProviderData?.tenureTimePeriod||`2022-2025`}</Typography>
+                      <Typography variant="body2" className="text-gray-600 !mt-2">{`${stateProviderData?.positionInCompany} At ${stateProviderData.companyname}` || "HR-Manager"}</Typography>
+                      <Typography variant="body2" className="!mt-2 text-gray-600 text-justify">{stateProviderData?.goalOfCompany||"to achive Big Things"}</Typography>
                     </CardContent>
                 </CardActionArea>
                 <CardActions>
@@ -383,9 +423,9 @@ function HomeProvider() {
             <Card className="mt-4 rounded-xl shadow-sm border border-gray-200">
                 <CardActionArea>
                     <CardContent>
-                      <Typography variant="h5" className="!mb-2 !font-sans text-gray-900 text-sm">{stateProviderData.companyname||"Evergreen"}</Typography>
-                      <Typography variant="body2" className="!mb-2 text-gray-600">{stateProviderData.contact||"+9237-1776531"}</Typography>
-                       <Typography variant="body2" className="!mb-2 text-gray-600 text-justify">{stateProviderData.aboutCompany||"To achive what we are looking for"}</Typography>
+                      <Typography variant="h5" className="!mb-2 !font-sans text-gray-900 text-sm">{stateProviderData?.companyname||"Evergreen"}</Typography>
+                      <Typography variant="body2" className="!mb-2 text-gray-600">{stateProviderData?.contact||"+9237-1776531"}</Typography>
+                       <Typography variant="body2" className="!mb-2 text-gray-600 text-justify">{stateProviderData?.aboutCompany||"To achive what we are looking for"}</Typography>
                     </CardContent>
                 </CardActionArea>
                 <CardActions>
@@ -618,7 +658,31 @@ function HomeProvider() {
                     
                   <Typography variant="h6" className="!font-sans text-center">Edit Profile</Typography>
                 </div>
-                    <ProviderForm finishLabel="update" finishPath="/providerpage"  onFinish={updateProviderProfile}/>
+               <div className="px-2 mb-4 flex items-center justify-between bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                       <Typography variant="body1" className="!font-sans text-gray-700 !font-bold">Change Account Info?</Typography>
+                       <FormControlLabel
+                          control={
+                            <Switch
+                              checked={showUserUpdateFields}
+                              onChange={(e) => setShowUserUpdateFields(e.target.checked)}
+                              color="secondary"
+                            />
+                          }
+                          className="!m-0"
+                        />
+                    </div>
+                
+                    {/* Render Forms */}
+                    {showUserUpdateFields ? (
+                      <UpdateUserInfoForm
+                        userData={stateUserdata}
+                        onSubmit={handleUserInfoUpdate}
+                      />
+                    ) : (
+                     <ProviderForm finishLabel="Update Profile" finishPath="/providerpage"  onFinish={updateProviderProfile}/>
+                    )}
+                    
+                    {/* <ProviderForm finishLabel="update" finishPath="/providerpage"  onFinish={updateProviderProfile}/> */}
                 </div>
             </SwipeableDrawer>
          
