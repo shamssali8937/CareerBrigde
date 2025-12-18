@@ -144,10 +144,11 @@ function Login() {
                   const mailResponse = await axios.post("http://localhost:4321/api/auth/sendMail", mailMessage);
             
                   if (mailResponse.status === 200) {
+                    const token=localStorage.getItem("forgetToken");
                     setsnackbarmessage("OTP sent to your email");
                     setsnackbarseverity("success");
                     setopensackbar(true);
-                    navigate("/forgetPassword"); // go to OTP page
+                    navigate(`/forgetPassword?${token}`); // go to OTP page
                   } else {
                     throw new Error("Mail sending failed");
                   }

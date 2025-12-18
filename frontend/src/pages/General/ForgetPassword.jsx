@@ -51,6 +51,12 @@ export default function Otp() {
           setsnackbarseverity("success");
           setopensackbar(true);
         } catch (err) {
+          if(err.response?.status===401){
+            setsnackbarmessage("OTP Expired");
+          setsnackbarseverity("error");
+          setopensackbar(true);
+          return;
+          }
           setsnackbarmessage(err.response?.data?.message || "Verification failed");
           setsnackbarseverity("error");
           setopensackbar(true);
