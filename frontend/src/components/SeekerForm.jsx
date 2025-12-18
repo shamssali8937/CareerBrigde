@@ -601,7 +601,7 @@ const handleBackClick = () => {
           <Typography
             variant="body2"
             color="text.secondary"
-            className="mt-2"
+            className="mt-2 break-words"
           >
             Selected file: {getFileName(fileName)}
           </Typography>
