@@ -158,7 +158,7 @@ function ProviderForm({
         </div>
       </div>
 
-      <div className="mt-8 mb-8 flex flex-col sm:flex-row justify-end gap-2">
+      <div className="mt-8 mb-8 flex flex-col sm:flex-row justify-center gap-2">
         {backPath && (
           <Button
            
@@ -166,7 +166,7 @@ function ProviderForm({
             component={Link}
             to={backPath}
             onClick={handleBack}
-            className="!mr-6 !bg-[#956fe2] !rounded-xl normal-case text-white"
+            className="!mr-6 !bg-[#956fe2] !rounded-xl normal-case text-white w-80"
           >
             {backLabel}
           </Button>
@@ -179,7 +179,7 @@ function ProviderForm({
             to={finishPath}
             variant="contained"
             onClick={handleFinish}
-            className="!bg-[#956fe2] !rounded-xl normal-case text-white"
+            className="!bg-[#956fe2] !rounded-xl normal-case text-white !w-80"
           >
             {finishLabel}
           </Button>
