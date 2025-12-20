@@ -50,7 +50,7 @@ const getAllJobapplications=async(uId)=>{
         throw new Error("user is not found");
       }
       
-       const jobApplications = await ApplyJob.find({ seeker: seeker._id ,isdelete:false})
+       const jobApplications = await ApplyJob.find({ seeker: seeker._id })
        .populate({
          path: "seeker",
          populate: { path: "user", select: "name email photo role userId" },
