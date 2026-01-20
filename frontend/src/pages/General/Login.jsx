@@ -164,7 +164,9 @@ function Login() {
             };
 
 
-
+     const handlegooglelogin = () => {
+       window.location.href = `http://localhost:4321/auth/google/login`;
+     };
 
    
   return (
@@ -205,9 +207,7 @@ function Login() {
               alt="Google Logo"
               style={{ width: 20, height: 20 }}
             />}
-          // onClick={handlesignin}
-          component={Link}
-          to="/Homepage"  
+          onClick={handlegooglelogin} 
           sx={{
             textTransform: "none",
             borderColor: "#ccc",

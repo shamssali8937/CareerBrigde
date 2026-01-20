@@ -43,13 +43,12 @@ function Signup() {
    }
    
    const handlegooglesignup=(e)=>{
-    //  e.preventDefault();
-      setclicked({role: true });
-      if (!data.role) {
-          e.preventDefault();
-           return;
-         }
-          dispatch(setRole(data.role));
+      e.preventDefault();
+      if (!data.role) return alert("Please select a role");
+  // redirect to backend Google OAuth route
+  window.location.href = `http://localhost:4321/auth/google/signup?role=${data.role}`;
+  console.log("loc",window.location.href);
+  dispatch(setRole(data.role));
    }
 
   return (
@@ -96,8 +95,6 @@ function Signup() {
               style={{ width: 20, height: 20 }}
             />}
           onClick={handlegooglesignup}
-          component={Link}
-          to={data.role==="jobprovider"?"/signupprovider":"/signupseeker"}  
           sx={{
             textTransform: "none",
             borderColor: "#ccc",
