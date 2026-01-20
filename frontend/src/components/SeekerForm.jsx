@@ -44,9 +44,24 @@ function SeekerForm({
     }));
   };
 
+    function getFileName(cv) {
+     if (!cv) return "";
+   
+     // If cv is a string (from backend)
+     if (typeof cv === "string") {
+       return cv.split("/").pop();
+     }
+   
+     // If cv is an object (new upload)
+     if (cv?.name) return cv.name;
+     if (cv?.file?.name) return cv.file.name;
+   
+     return "";
+   }
+
   const addskill = () => {
     const skill = skillinput.trim();
-    if (!skill || skills.includes(skill) || skills.length >= 4) return;
+    if (!skill || skills.includes(skill) || skills.length >= 7) return;
     setskills((s) => [...s, skill]);
     setskillinput("");
   };
@@ -311,7 +326,7 @@ const handleBackClick = () => {
             <IconButton
               onClick={addskill}
               aria-label="add skill"
-              disabled={!skillinput.trim() || skills.length >= 4}
+              disabled={!skillinput.trim() || skills.length >= 7}
             >
               <AddIcon />
             </IconButton>
@@ -586,9 +601,9 @@ const handleBackClick = () => {
           <Typography
             variant="body2"
             color="text.secondary"
-            className="mt-2"
+            className="mt-2 break-words"
           >
-            Selected file: {fileName}
+            Selected file: {getFileName(fileName)}
           </Typography>
         )}
         {clicked.cv && !data.cv && (

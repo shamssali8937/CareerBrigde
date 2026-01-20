@@ -50,7 +50,7 @@ const getAllJobapplications=async(uId)=>{
         throw new Error("user is not found");
       }
       
-       const jobApplications = await ApplyJob.find({ seeker: seeker._id ,isdelete:false})
+       const jobApplications = await ApplyJob.find({ seeker: seeker._id })
        .populate({
          path: "seeker",
          populate: { path: "user", select: "name email photo role userId" },
@@ -126,41 +126,49 @@ const changeApplicationStatus=async(uId,apId,data)=>{
 }
 
 
-const searchApplicants=async(jobId,status,viewed,searchword)=>{
-    const filter={ isdelete: false};
-    const job=await Job.findOne({jobId:jobId});
-     if(!job){
-      throw new Error("Can not find the job");
-     }else if(job.isdelete==true){
-       throw new Error("job is deleted");
-     }
-      else{
-      filter.job=job._id;
-     }
-    if(status){
-      filter.status=status;
-    }
-    if(viewed!== undefined){
-      filter.isViewed=viewed;
-    }
-   let applications=await ApplyJob.find(filter).populate({path:"seeker",populate:{path:"user",select:"name email photo role"}});
-   if(searchword){
-     const keyword=searchword.toLowerCase();
-     applications=applications.filter((app)=>{
-      const seeker=app.seeker||{};
-      const user=seeker.user||{};
-      const nameMatch=user.name?.toLowerCase().includes(keyword);
-      const skillMatch=seeker.skills?.some((s)=>
-        s.toLowerCase().includes(keyword)
+const searchApplicants = async (jobId, status, viewed, searchword) => {
+  const filter = { isdelete: false };
+
+  const job = await Job.findOne({jobId:jobId});
+  if (!job) throw new Error("Cannot find the job");
+  if (job.isdelete) throw new Error("Job is deleted");
+
+  filter.job = job._id;
+
+  if (status) filter.status = status;
+  if (viewed !== undefined) filter.isViewed = viewed;
+
+  let applications = await ApplyJob.find(filter)
+    .populate({
+      path: "seeker",
+      populate: {
+        path: "user",
+        select: "name email photo role"
+      }
+    });
+
+  if (searchword) {
+    const keyword = searchword.toLowerCase();
+
+    applications = applications.filter(app => {
+      const seeker = app.seeker || {};
+      const user = seeker.user || {};
+
+      const nameMatch = user.name?.toLowerCase().includes(keyword);
+      const skillMatch = seeker.skills?.some(s =>
+        s?.toLowerCase().includes(keyword)
       );
-      const expMatch = seeker.experience?.some((e) =>
-        e.title.toLowerCase().includes(keyword)
+      const expMatch = seeker.experience?.some(e =>
+        e?.title?.toLowerCase().includes(keyword)
       );
-      return nameMatch||skillMatch||expMatch;
-     });
-   }
-   return applications;
-}
+
+      return nameMatch || skillMatch || expMatch;
+    });
+  }
+
+  return applications;
+};
+
 
 const specificApplicationById=async(apId)=>{
   const application = await ApplyJob.findOne({ apId: apId })

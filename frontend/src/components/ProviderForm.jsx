@@ -82,7 +82,7 @@ function ProviderForm({
           type="text"
           value={data.comapnyname}
           onChange={handleChange}
-          className="!w-[80%]"
+          className="!w-full md:!w-[80%]"
           error={clicked.comapnyname && !data.comapnyname}
           helperText={clicked.comapnyname && !data.comapnyname ? "Please Enter Company Name" : ""}
         />
@@ -93,7 +93,7 @@ function ProviderForm({
           type="text"
           value={data.companycontact}
           onChange={handleChange}
-          className="!w-[80%]"
+          className="!w-full md:!w-[80%]"
           error={clicked.companycontact && !data.companycontact}
           helperText={clicked.companycontact && !data.companycontact ? "Please Enter Contact" : ""}
         />
@@ -104,7 +104,7 @@ function ProviderForm({
           type="text"
           value={data.goalofcompany}
           onChange={handleChange}
-          className="!w-[80%]"
+          className="!w-full md:!w-[80%]"
           error={clicked.goalofcompany && !data.goalofcompany}
           helperText={clicked.goalofcompany && !data.goalofcompany ? "Please Enter Goal" : ""}
         />
@@ -115,7 +115,7 @@ function ProviderForm({
           type="text"
           value={data.addressofcompany}
           onChange={handleChange}
-          className="!w-[80%]"
+          className="!w-full md:!w-[80%]"
           error={clicked.addressofcompany && !data.addressofcompany}
           helperText={clicked.addressofcompany && !data.addressofcompany ? "Please Enter Address" : ""}
         />
@@ -126,7 +126,7 @@ function ProviderForm({
           type="text"
           value={data.position}
           onChange={handleChange}
-          className="!w-[80%]"
+          className="!w-full md:!w-[80%]"
           error={clicked.position && !data.position}
           helperText={clicked.position && !data.position ? "Please Enter Position" : ""}
         />
@@ -137,7 +137,7 @@ function ProviderForm({
           type="text"
           value={data.tenuretimeperiod}
           onChange={handleChange}
-          className="!w-[80%]"
+          className="!w-full md:!w-[80%]"
           error={clicked.tenuretimeperiod && !data.tenuretimeperiod}
           helperText={clicked.tenuretimeperiod && !data.tenuretimeperiod ? "Please Enter Position" : ""}
         />
@@ -158,7 +158,7 @@ function ProviderForm({
         </div>
       </div>
 
-      <div className="mt-8 mb-8 flex justify-end">
+      <div className="mt-8 mb-8 flex flex-col sm:flex-row justify-center gap-2">
         {backPath && (
           <Button
            
@@ -166,7 +166,7 @@ function ProviderForm({
             component={Link}
             to={backPath}
             onClick={handleBack}
-            className="!mr-6 !bg-[#956fe2] !rounded-xl normal-case text-white"
+            className="!mr-6 !bg-[#956fe2] !rounded-xl normal-case text-white w-80"
           >
             {backLabel}
           </Button>
@@ -179,7 +179,7 @@ function ProviderForm({
             to={finishPath}
             variant="contained"
             onClick={handleFinish}
-            className="!bg-[#956fe2] !rounded-xl normal-case text-white"
+            className="!bg-[#956fe2] !rounded-xl normal-case text-white !w-80"
           >
             {finishLabel}
           </Button>

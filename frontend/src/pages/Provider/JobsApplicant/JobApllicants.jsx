@@ -1,12 +1,17 @@
 import Navbar from "../../../components/Navbar";
 import { Card, CardContent, Typography, Button, Drawer, Modal, Box, IconButton, Chip, Menu, MenuItem, TextField,InputAdornment, Select, FormControl, InputLabel, } from "@mui/material";
+import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import { useState, useEffect } from "react";
 import {  FaMapMarkerAlt, FaMoneyBillWave, FaUserTie, FaCalendarAlt, FaFileAlt, FaQuestionCircle, FaBriefcase, FaGraduationCap, FaTasks, FaTools, FaSearch } from "react-icons/fa";
 import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from '@mui/icons-material/Search';
 import axios from 'axios';
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setRole } from "../../../Redux/Slice/signupSlice";
+import { setJobs } from "../../../Redux/Slice/appliedJobSlice";
+import Skeleton from '@mui/material/Skeleton';
+import Stack from '@mui/material/Stack';
+
 function JobApplicants() {
   
       const [openpopup,setopenpopup]=useState(false);
@@ -20,18 +25,23 @@ function JobApplicants() {
       const [searchterm,setsearchterm]=useState("");
       const [filterstatus,setfilterstatus]=useState("All");
       const [filterview,setfilterview]=useState("All");
+      const [filterdapplicants,setFilterApplicants]=useState(null);
+      const [loading, setLoading] = useState(true);
+
       // const  [mailMessage,setMailMessage]=useState("");
+      const stateJobs=useSelector((state)=>state.appliedJobs.jobs);
 
       const dispatch=useDispatch();
 
       const backendUrl = "http://localhost:4321/";
       
-     const [jobs,setJobs]=useState([]);
+     const [jobs,setjobs]=useState(stateJobs);
 
       const handleviewapplicants=(job)=>{
         setselectedjob(job);
         setfilterstatus("All");
         setfilterview("All");
+         setsearchterm("");
         setopenpopup(true);
       }
 
@@ -88,14 +98,38 @@ function JobApplicants() {
         setselectedjob(updatedCurrentJob);
         setanchorEl(null);
          let mail="";
+         const providerIntro = `**${selectedjob.provider.user.name}, ${selectedjob.provider.positionInCompany} at ${selectedjob.provider.companyname}**`;
         if (status === "Rejected") {
-          mail = `Dear ${selectedapplicant.seeker.user.name},\n\nThank you for applying for the position of ${selectedjob.title} at ${selectedjob.provider.companyname}. Unfortunately, we will not be moving forward with your application.\n\nWe wish you the best in your job search.\n\nRegards,\n${selectedjob.provider.user.name}`;
+           mail = `Subject: Update on Your Application for ${selectedjob.title}\n\n` +
+           `Dear ${selectedapplicant.seeker.user.name},\n\n` +
+           `From ${providerIntro}:\n\n` +
+           `Thank you for applying for the position of ${selectedjob.title} at ${selectedjob.provider.companyname}. ` +
+           `After careful consideration, we regret to inform you that we will not be moving forward with your application at this time.\n\n` +
+           `We appreciate your interest in ${selectedjob.provider.companyname} and encourage you to apply for future opportunities. ` +
+           `We wish you all the best in your career journey.\n\n` +`Sincerely,\n${selectedjob.provider.user.name}\n${selectedjob.provider.positionInCompany}\n${selectedjob.provider.companyname}`;
         } 
         else if (status === "Hired") {
-          mail = `Congratulations ${selectedapplicant.seeker.user.name}!\n\nWe are pleased to offer you the position of ${selectedjob.title} at ${selectedjob.provider.companyname}. Our HR team will contact you shortly with further details. You can also be reached directly from ${selectedjob.provider.user.email} for further procedure.\n\nWelcome to the team!\n\nRegards,\n${selectedjob.provider.user.name}`;
+           mail = `Subject: Job Offer for ${selectedjob.title} at ${selectedjob.provider.companyname}\n\n` +
+           `Dear ${selectedapplicant.seeker.user.name},\n\n` +
+           `From ${providerIntro}:\n\n` +
+           `Congratulations! We are delighted to offer you the position of ${selectedjob.title} at ${selectedjob.provider.companyname}. ` +
+           `Our HR team will reach out to you shortly with the onboarding process and further details.\n\n` +
+           `For further procedure, you are contacted by ${selectedjob.provider.user.name}, ${selectedjob.provider.positionInCompany}, from ${selectedjob.provider.user.email}.\n\n` +
+           `Welcome to ${selectedjob.provider.companyname}! We are excited to have you on board.\n\n` +
+           `Best regards,\n${selectedjob.provider.user.name}\n${selectedjob.provider.positionInCompany}\n${selectedjob.provider.companyname}`;
         } 
         else if (status === "Shortlisted") {
-          mail = `Dear ${selectedapplicant.seeker.user.name},\n\nWe are pleased to inform you that you have been shortlisted for the position of ${selectedjob.title} at ${selectedjob.provider.companyname}.\n\nInterview Details:\nDate: 2025-10-05\nTime: 11:00 AM\nVenue: Google Meet (link will be shared) OR Head Office, ${selectedjob.location}\n\nYou can also be contacted from ${selectedjob.provider.user.email} for further procedure.\n\nRegards,\n${selectedjob.provider.user.name}`;
+           mail = `Subject: Interview Invitation for ${selectedjob.title} at ${selectedjob.provider.companyname}\n\n` +
+         `Dear ${selectedapplicant.seeker.user.name},\n\n` +
+         `From ${providerIntro}:\n\n` +
+         `We are pleased to inform you that you have been shortlisted for the position of ${selectedjob.title} at ${selectedjob.provider.companyname}.\n\n` +
+         `Interview Details:\n` +
+         `Date: 2025-10-05\n` +
+         `Time: 11:00 AM\n` +
+         `Venue: Google Meet (link will be shared) OR Head Office, ${selectedjob.location}\n\n` +
+         `For further procedure, you are contacted by ${selectedjob.provider.user.name}, ${selectedjob.provider.positionInCompany}, from ${selectedjob.provider.user.email}.\n\n` +
+         `We look forward to speaking with you.\n\n` +
+         `Sincerely,\n${selectedjob.provider.user.name}\n${selectedjob.provider.positionInCompany}\n${selectedjob.provider.companyname}`;
         }else if(status==="Pending"){
           return;
         }
@@ -133,36 +167,53 @@ function JobApplicants() {
           
         }
 
-        const filterdapplicants=selectedjob?.applications?.filter((applicant)=>{
-          const term=searchterm.toLowerCase();
-          const matchsearch=applicant.seeker.user.name.toLowerCase().includes(term)||applicant.seeker.headline.toLowerCase().includes(term)||applicant.skills?.some((skill)=>skill.toLowerCase().includes(term));
-          const matchstatus=filterstatus==="All"||applicant.status===filterstatus;
-          const matchview=filterview==="All"?true:filterview==="Viewed"?applicant.isViewed:!applicant.isViewed;
-          return matchsearch&&matchstatus&&matchview;
-        })||[];
+        // const filterdapplicants=selectedjob?.applications?.filter((applicant)=>{
+        //   const term=searchterm.toLowerCase();
+        //   const matchsearch=applicant.seeker.user.name.toLowerCase().includes(term)||applicant.seeker.headline.toLowerCase().includes(term)||applicant.skills?.some((skill)=>skill.toLowerCase().includes(term));
+        //   const matchstatus=filterstatus==="All"||applicant.status===filterstatus;
+        //   const matchview=filterview==="All"?true:filterview==="Viewed"?applicant.isViewed:!applicant.isViewed;
+        //   return matchsearch&&matchstatus&&matchview;
+        // })||[];
+
+        const serachApplicantsForJob=async()=>{
+           try{
+               if (!selectedjob) return;
+               const filter={
+                 jobId:selectedjob.jobId,
+                 status: filterstatus === "All" ? "" : filterstatus,
+                 searchword:searchterm.toLowerCase()
+               }
+               if (filterview !== "All") {
+                  filter.viewed = filterview;
+                }
+               console.log(filter);
+               const response=await axios.get("http://localhost:4321/api/auth/searchApplicants",{params: filter});
+               if(response.status!==200){
+                 console.log("error in filtering applicants");
+               } 
+               setFilterApplicants(response.data.application);
+           }catch(err){
+            console.log(err);
+           }
+        }
 
         const fetchJobsFromDB=async()=>{
              try{
+                  setLoading(true);
                  const token=localStorage.getItem("token");
                  axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
                  const response=await axios.get("http://localhost:4321/api/auth/jobsWithApplication");
                  if(response.status===200){
-                    if(!response.data.jobsWithApplication){
-                      setJobs([]);
-                      const response=await axios.get("http://localhost:4321/api/auth/providerProfile");
-                       if(response.status===200)
-                       {
-                          dispatch(setRole(response.data.provider.user.role))
-                       }else{
-                         console.log("error",response.status);
-                       }
-                    }
                     // console.log(response.data.jobsWithApplication);
                     dispatch(setRole(response.data.jobsWithApplication[0].provider.user.role));
-                    setJobs(response.data.jobsWithApplication);
+                  //  dispatch(setJobs(response.data.jobsWithApplication))
+                    dispatch(setJobs(response.data.jobsWithApplication))
+                    setjobs(response.data.jobsWithApplication);
                  }
              }catch(err){
               console.log(err);
+             }finally{
+              setLoading(false);
              }
         }
 
@@ -184,9 +235,20 @@ function JobApplicants() {
         }
 
         useEffect(()=>{
-         fetchJobsFromDB();
-        },[])
+        if (!stateJobs || stateJobs.length === 0){
+          fetchJobsFromDB();
+        }else {
+         setJobs(stateJobs);
+         setLoading(false);
+        }
+        },[stateJobs])
   
+        useEffect(()=>{
+         const timeout = setTimeout(() => {
+            serachApplicantsForJob()
+          }, 300); // 300ms debounce
+          return () => clearTimeout(timeout);
+        },[filterstatus,searchterm,filterview,selectedjob])
   
   return (
     <>
@@ -195,8 +257,20 @@ function JobApplicants() {
       <div className="pt-20 px-6 bg-gray-100 min-h-screen">
           <Typography variant="h5" className="!mb-5 font-bold text-center text-gray text-gray-800">Job Applicants</Typography>
       
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {loading ? (
+          <div className="grid gap-6 mb-4 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((i) => (
+              <Card key={i} className="!rounded-2xl shadow-md border-gray-200">
+                <CardContent>
+                  <Skeleton variant="text" sx={{ fontSize: "1.5rem", width: "60%" }} />
+                  <Skeleton variant="rectangular" height={80} className="!mt-4" />
+                  <Skeleton variant="rectangular" height={40} className="!mt-4" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ):(
+      <div className="grid gap-6 mb-4 md:grid-cols-2 lg:grid-cols-3">
             {jobs && jobs.length > 0 ? (
               jobs.map((job) => (
                 <Card key={job._id} className="!rounded-2xl shadow-md border-gray-200 hover:shadow-lg transition flex flex-col" sx={{ minHeight: "250px" }}>
@@ -205,7 +279,7 @@ function JobApplicants() {
                       <FaBriefcase className="text-blue-600"/>
                       <Typography variant="h6" className="text-gray-900">{job.title}</Typography>
                     </div>
-                    <Typography className="text-sm text-gray-600 flex-1">{job.description}</Typography>
+                    <Typography className="text-sm text-gray-600 flex-1 text-justify !mb-3">{job.description}</Typography>
                     <Typography className="text-sm text-gray-800 flex items-center gap-2 mt-3">
                       <FaMapMarkerAlt className="text-blue-600"/>
                       {job.location} || {job.jobType}
@@ -228,22 +302,22 @@ function JobApplicants() {
               </Typography>
             )}
           </div>
-
+        )}
      </div>
-
-     <Modal open={openpopup} onClose={()=>setopenpopup(false)}> 
-        <Box className="p-4 absolute top-1/2 left-1/2 w-[90%] max-w-2xl bg-white rounded-lg shadow-lg transform -translate-x-1/2 -translate-y-1/2" sx={{
+     
+     <Modal open={openpopup} onClose={()=>{setopenpopup(false);setsearchterm("")}}> 
+        <Box className="p-4 absolute top-1/2 left-1/2 w-[90%] max-w-2xl bg-white rounded-lg shadow-lg transform -translate-x-1/2 -translate-y-1/2 h-[90vh] w-[95%] sm:h-[85vh] sm:max-w-2xl" sx={{
            height: "70vh",       
            display: "flex",
            flexDirection: "column",
          }}>
            <div className="flex justify-between items-center mb-4 border-b border-gray-300">
-              <Typography variant="h6">Applicants</Typography>
+              <Typography variant="h6">Applicants For {selectedjob?.title}</Typography>
               <IconButton onClick={()=>setopenpopup(false)}>
                 <CloseIcon/>
               </IconButton>
            </div>
-           <div className="p-2 flex gap-3 mb-3 mr-2">
+           <div className="p-2 flex flex-col sm:flex-row gap-3 mb-3 mr-2 w-full">
              <TextField placeholder="Serach Applicants Name, Headline, etc" variant="outlined" size="small" fullWidth value={searchterm} onChange={(e)=>setsearchterm(e.target.value)}
               slotProps={{
                 input:{
@@ -275,19 +349,19 @@ function JobApplicants() {
                 onChange={(e) => setfilterview(e.target.value)}
               >
                 <MenuItem value="All">All</MenuItem>
-                <MenuItem value="Viewed">Viewed</MenuItem>
-                <MenuItem value="Not Viewed">Not Viewed</MenuItem>
+                <MenuItem value={true}>Viewed</MenuItem>
+                <MenuItem value={false}>Not Viewed</MenuItem>
               </Select>
             </FormControl>
            </div>
            <div className="p-2 overflow-y-auto flex-1">
              {
-              filterdapplicants.length>0?(
+              filterdapplicants?.length>0?(
                 filterdapplicants.map((applicant)=>(
                   <div key={applicant._id} onClick={()=>handleopenapplicant(applicant)} className="p-3 border rounded-lg mb-3 hover:shadow cursor-pointer transition flex items-center gap-4">
                      
                     <div className="flex-1">
-                     <Typography className="!font-sans">{applicant.seeker.name}</Typography>
+                     <Typography className="!font-sans">{applicant.seeker.user.name}</Typography>
                      <Typography className="text-sm text-gray-600">{applicant.seeker.headline}</Typography>
                      <Typography className="text-xs text-gray-500 flex items-center gap-1 mt-1">
                       <FaCalendarAlt className="text-orange-600"/>
@@ -317,18 +391,19 @@ function JobApplicants() {
         </Box>
      </Modal>
 
-     <Drawer anchor="right" open={opendrawer} onClose={()=>{setopendrawer(false);setopenpopup(true)}}>
+      <SwipeableDrawer anchor="right" open={opendrawer}  onClose={() => { setopendrawer(false); setopenpopup(true) }} disableBackdropTransition={false} disableDiscovery={false}>
+      {/* <Drawer anchor="right" open={opendrawer} onClose={()=>{setopendrawer(false);setopenpopup(true)}}> */}
         {
           selectedapplicant&&selectedjob&&(
             <>
-              <div className="w-[310px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
+              <div className="w-full sm:w-[420px] md:w-[500px] h-full bg-white flex flex-col shadow-lg" style={{maxWidth: "100vw"}}>
                    <div className="p-6 border-b border-gray-200">
                       <Typography variant="h6" className="text-gray-900">{selectedjob.title}</Typography>
                       <div className="flex items-center gap-3 mt-3">
-                         <img src={`${backendUrl}${selectedjob.provider.user.photo}`} alt="logo of comapny" className="w-12 h-12 rounded-full"/>
+                         <img src={`${backendUrl}${selectedjob.provider.user.photo}`} alt="logo of comapny" className="w-10 h-10 sm:w-12 sm:h-12 rounded-full"/>
                          <div>
                            <Typography className="font-medium">{selectedjob.provider.name}</Typography>
-                           <Typography className="text-sm text-gray-600 flex items-center gap-1">
+                           <Typography className="text-xs sm:text-sm text-gray-600 flex flex-wrap gap-1 leading-tight">
                             <FaUserTie/>
                             {selectedjob.provider.positionInCompany} at {selectedjob.provider.companyname}</Typography>
                          </div>
@@ -343,7 +418,7 @@ function JobApplicants() {
                          </div>
                       </div>
                    </div>
-                   <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                   <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
                       <div className="flex flex-col items-center text-center">
                          <img src={`${backendUrl}${selectedapplicant.seeker.user.photo}`||""} alt="picture" className="w-24 h-24 rounded-full mb-3"/>
                          <Typography variant="h6">{selectedapplicant.seeker.user.name}</Typography>
@@ -468,7 +543,8 @@ function JobApplicants() {
             </>
           )
         }
-     </Drawer>
+     {/* </Drawer> */}
+     </SwipeableDrawer>
 
        <Modal open={mailpopup} onClose={()=>setmailpopup(false)}>
           <Box className="absolute top-1/2 left-1/2 w-[90%] max-w-lg bg-white rounded-lg shadow-lg p-6 transform -translate-x-1/2 -translate-y-1/2">
@@ -479,7 +555,9 @@ function JobApplicants() {
               </IconButton>
             </div>
             <Typography className="!mb-2 text-gray-600">To:{selectedapplicant?.seeker.user.email||""}</Typography>
-            <TextField multiline minRows={8} fullWidth value={mailmessage} onChange={(e)=>setmailmessage(e.target.value)}/>
+            <div className="border-none rounded p-2 max-h-72 overflow-y-auto mb-4 text-sm sm:text-base text-gray-700 whitespace-pre-wrap bg-gray-50">
+            <TextField multiline minRows={8} fullWidth value={mailmessage}  onChange={(e)=>setmailmessage(e.target.value)} InputProps={{className:"border-none"}}/>
+            </div>
             <Button className="!mt-4" variant="contained" color="primary" fullWidth onClick={handlemailsend}>Send Mail</Button>
           </Box>
        </Modal>

@@ -1,5 +1,6 @@
 import Navbar from "../../../components/Navbar";
 import { Card, CardContent, Typography, Button, Drawer, Chip, colors} from "@mui/material";
+import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import { useEffect, useState } from "react";
 import { FaCalendarAlt, FaFileAlt, FaMapMarkerAlt, FaClock, FaMoneyBillWave, FaListUl, FaUserTie} from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
@@ -18,7 +19,7 @@ function AppliedJobs() {
 
     const getStatusColor = (status) => {
     switch (status) {
-      case "Accepted":
+      case "Hired":
         return "!bg-green-600"; 
       case "Rejected":
         return "!bg-red-600";   
@@ -33,6 +34,13 @@ function AppliedJobs() {
     setseleectedapplication(application);
     setopendrawer(true);
    }
+
+    function getFileName(cv) {
+        if (!cv) return ""; // handle null/undefined
+        const fullFileName = cv.split('/').pop(); // get last part of path
+        const nameOnly = fullFileName.replace(/-\d+(?=\.\w+$)/, ''); // remove numeric suffix
+        return nameOnly;
+      }
 
     const fetchAlreadyAppliedJobs=async()=>{
              try{
@@ -73,8 +81,8 @@ function AppliedJobs() {
   return (
     <>
        <Navbar/>
-       <div className="pt-20 px-6 bg-gray-100 min-h-screen border-2">
-          <Typography variant="h5" className="!mb-5 !font-sans text-center font-bld text-gray-800">Applied Jobs</Typography>
+       <div className="pt-20 px-4 sm:px-6 bg-gray-100 min-h-screen">
+          <Typography variant="h5" className="!mb-2 !font-sans text-center font-bld text-gray-800">Applied Jobs</Typography>
           {
             stateapplications.applications.length===0?(
                  <>
@@ -82,11 +90,12 @@ function AppliedJobs() {
                  </>
             ):(
               <>
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <div className="pb-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {
                       stateapplications.applications.filter(app => !app.isdelete).map((application)=>(
                         <Card key={application._id} className="!rounded-2xl shadow-md border border-gray-200 hover:shadow-lg transition">
-                         <CardContent>
+                         <CardContent className="flex flex-col h-full">
+                          <div className="flex-1">
                            <div className="mb-4 border-b text-gray-600">
                             <Typography variant="h6" className="!font-sans text-center !mb-2 text-gray-900">{application.job.title}</Typography>
                            </div>
@@ -111,7 +120,7 @@ function AppliedJobs() {
                                 {
                                   application.cv?(
                                     <>
-                                    <a href={`${backendUrl}${application.cv}`} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{application.cv}</a>
+                                    <a href={`${backendUrl}${application.cv}`} target="_blank" className="text-blue-600 cursor-pointer hover:underline transition text-xs break-all">CV:{getFileName(application.cv)}</a>
                                     </>
                                   ):(
                                     <>
@@ -122,20 +131,12 @@ function AppliedJobs() {
                                   )
                                 }
                              </div>
-                             <div className="flex justify-center">
-                             <Button size="small" variant="outlined" onClick={()=>handleviewdetails(application)} className="!mt-4 text-blue-600 border-blue-600 hover:bg-blue-50">
+                            </div>
+                             <div className="flex flex-col sm:flex-row justify-center gap-2 mt-4">
+                             <Button size="small" variant="outlined" onClick={()=>handleviewdetails(application)} className="text-blue-600 border-blue-600 hover:bg-blue-50">
                                View Details
                              </Button>
-                             {/* <Button size="small" variant="outlined" color="error" className="!mt-4 !ml-4 text-red-600 border-red-600 hover:bg-red-50"
-                               onClick={()=>{
-                                dispatch(hideJob(application._id)); 
-                                setseleectedapplication(null);
-                                setopendrawer(false);
-                                
-                               }}>
-                               Hide
-                             </Button> */}
-                             <Button size="small" variant="outlined" color="error" className="!mt-4 !ml-4 text-red-600 border-red-600 hover:bg-red-50"
+                             <Button size="small" variant="outlined" color="error" className="text-red-600 border-red-600 hover:bg-red-50"
                                onClick={()=>setIsdeleteToHideJobApplication(application.apId)}>
                                Hide
                              </Button>
@@ -150,11 +151,12 @@ function AppliedJobs() {
           }
        </div>
 
-       <Drawer anchor="right" open={opendrawer} onClose={()=>setopendrawer(false)}>
+        <SwipeableDrawer anchor="right" open={opendrawer}  onClose={() => { setopendrawer(false)}} disableBackdropTransition={false} disableDiscovery={false} PaperProps={{sx: {width: {xs: "100vw",sm: "420px", md: "500px",},maxWidth: "500px",}}}>
+       {/* <Drawer anchor="right" open={opendrawer} onClose={()=>setopendrawer(false)}> */}
            {
              selectedapplication&&(
               <>
-                <div className="w-[320px] sm:w-[500px] h-full bg-white flex flex-col shadow-lg">
+                <div className="w-full sm:w-[420px] md:w-[500px] h-full bg-white flex flex-col shadow-lg">
                    <div className="p-6 border-b border-gray-200">
                        <Typography variant="h6" className="!font-sans !mb-3 text-gray-900">{selectedapplication.job.title}</Typography>
                        {
@@ -242,7 +244,7 @@ function AppliedJobs() {
                                 {
                                   selectedapplication.cv?(
                                     <>
-                                    <a href={`${backendUrl}${selectedapplication.cv}`} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{selectedapplication.cv}</a>
+                                    <a href={`${backendUrl}${selectedapplication.cv}`} target="_blank" className="text-xs text-blue-600 hover:underline cursor-pointer transition">CV:{getFileName(selectedapplication.cv)}</a>
                                     </>
                                   ):(
                                     <>
@@ -260,7 +262,7 @@ function AppliedJobs() {
               </>
              )
            }
-       </Drawer>
+       </SwipeableDrawer>
 
     </>
   );

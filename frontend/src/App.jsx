@@ -10,6 +10,7 @@ import HomePage from "./pages/Seeker/Hompages/HomePage";
 import AppliedJobs from "./pages/Seeker/Jobs/AppliedJobs";
 import HomeProvider from "./pages/Provider/Homepages/HomeProvider";
 import JobApplicants from "./pages/Provider/JobsApplicant/JobApllicants";
+import ForgetPassword from "./pages/General/ForgetPassword"
 function App() {
 
   return (
@@ -28,6 +29,7 @@ function App() {
       <Route path='/appliedjobs' element={<AppliedJobs />}/>
       <Route path='/providerpage' element={<HomeProvider />}/>
       <Route path='/jobapplicants' element={<JobApplicants />}/>
+      <Route path='/forgetPassword' element={<ForgetPassword />}/>
     </Routes>
     </>
   )

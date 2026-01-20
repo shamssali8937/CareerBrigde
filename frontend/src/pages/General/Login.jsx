@@ -8,7 +8,8 @@ import { useState } from "react";
 import { FaGoogle } from "react-icons/fa";
 import axios from 'axios';
 import CustomizedSnackbars from "../../components/CustomizedSnackbars"; 
-import { setProviderDetail, setUser } from "../../Redux/Slice/userDetailSlice";
+import { setOtp, setProviderDetail, setUser } from "../../Redux/Slice/userDetailSlice";
+import { setJobs } from "../../Redux/Slice/appliedJobSlice";
 
 function Login() {
 
@@ -36,67 +37,134 @@ function Login() {
      }))
    };  
 
- // manage login for user and redirects to homage based on role  
- const handlesignin = async (e) => {
-  e.preventDefault();
-
-  setclicked({
-    email: true,
-    password: true,
-  });
-
-  if (!data.email || !data.password) {
-    return;
-  }
-
-  try {
-    const response = await axios.post("http://localhost:4321/api/users/Login",data);
-    if (response.status === 200) {
-      const accessToken = response.data.accessToken;
-      const refreshToken = response.data.refreshToken;
-
-      localStorage.setItem("token", accessToken);
-      localStorage.setItem("refreshtoken", refreshToken);
-      dispatch(setRole(response.data.user.role));
-
-      axios.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
-
-      dispatch(setUser(response.data.user));
-      console.log(response.data.user);
-
-      if (response.data.user.role === "jobprovider") {
-        try {
-          const providerRes = await axios.get(
-            "http://localhost:4321/api/auth/providerProfile"
-          );
-
-          if (providerRes.status === 200) {
-            dispatch(setProviderDetail(providerRes.data.provider));
-            console.log("Provider",providerRes.data.provider);
-          }
-        } catch (err) {
-          console.log("Provider fetch error:", err);
+       // manage login for user and redirects to homage based on role  
+       const handlesignin = async (e) => {
+        e.preventDefault();
+      
+        setclicked({
+          email: true,
+          password: true,
+        });
+      
+        if (!data.email || !data.password) {
+          return;
         }
+      
+        try {
+          const response = await axios.post("http://localhost:4321/api/users/Login",data);
+          if (response.status === 200) {
+            const accessToken = response.data.accessToken;
+            const refreshToken = response.data.refreshToken;
+      
+            localStorage.setItem("token", accessToken);
+            localStorage.setItem("refreshtoken", refreshToken);
+            dispatch(setRole(response.data.user.role));
+      
+            axios.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
+      
+            dispatch(setUser(response.data.user));
+            console.log(response.data.user);
+      
+            if (response.data.user.role === "jobprovider") {
+              try {
+                const providerRes = await axios.get(
+                  "http://localhost:4321/api/auth/providerProfile"
+                );
+      
+                if (providerRes.status === 200) {
+                  dispatch(setProviderDetail(providerRes.data.provider));
+                  console.log("Provider",providerRes.data.provider);
+                }
+              } catch (err) {
+                console.log("Provider fetch error:", err);
+              }
+      
+            navigate("/providerpage");
+              await fetchJobsFromDB();
+            } else {
+              navigate("/Homepage");
+            }
+      
+          } else {
+            setsnackbarmessage("Invalid Credentials");
+            setsnackbarseverity("error");
+            setopensackbar(true);
+          }
+        } catch (error) {
+          console.log(error);
+          setsnackbarmessage("Invalid Credentials");
+          setsnackbarseverity("error");
+          setopensackbar(true);
+        }
+      
+        dispatch(setEmail(data.email));
+      };
+            const fetchJobsFromDB=async()=>{
+                try{
+                    const token=localStorage.getItem("token");
+                    axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+                    const response=await axios.get("http://localhost:4321/api/auth/jobsWithApplication");
+                    if(response.status===200){
+                       dispatch(setRole(response.data.jobsWithApplication[0].provider.user.role));
+                       dispatch(setJobs(response.data.jobsWithApplication))
+                    }
+                }catch(err){
+                 console.log(err);
+                }
+           }
 
-      navigate("/providerpage");
-      } else {
-        navigate("/Homepage");
-      }
+            const sendOtpToEmail = async () => {
+              try {
+                const email = data.email;
+                if (!email) {
+                  setsnackbarmessage("Please enter your email first");
+                  setsnackbarseverity("error");
+                  setopensackbar(true);
+                  return;
+                }
+            
+                dispatch(setEmail(email));
+                // 1️⃣ Call backend to generate OTP + token
+                const response = await axios.post("http://localhost:4321/api/users/forget-password", { email });
+            
+                if (response.status === 200) {
+                  const { token, message } = response.data; // message contains OTP
+                  const otp = message;
+            
+                  // Store token for later verification
+                  localStorage.setItem("forgetToken", token);
+            
+                  // 2️⃣ Send OTP email via sendMail endpoint
+                    const mailMessage = {
+                              to: email,
+                              subject: "Password Reset OTP – Action Required",
+                              message: `Dear User,\n\nWe received a request to reset the password for your account.\n\nPlease use the following One-Time Password (OTP) to proceed with resetting your password:\n\nOTP: ${otp}\n\nThis OTP is valid for the next 5 minutes.\nDo not share this code with anyone for security reasons.\n\nIf you did not request a password reset, please ignore this email.\n\nBest regards,\nSupport Team`
+                            };
+            
+                  const mailResponse = await axios.post("http://localhost:4321/api/auth/sendMail", mailMessage);
+            
+                  if (mailResponse.status === 200) {
+                    const token=localStorage.getItem("forgetToken");
+                    setsnackbarmessage("OTP sent to your email");
+                    setsnackbarseverity("success");
+                    setopensackbar(true);
+                    navigate(`/forgetPassword?${token}`); // go to OTP page
+                  } else {
+                    throw new Error("Mail sending failed");
+                  }
+                } else {
+                  throw new Error("Failed to generate OTP");
+                }
+              } catch (err) {
+                console.log("OTP mail error:", err);
+                setsnackbarmessage(err.response?.data?.message || "Failed to send OTP. Try again.");
+                setsnackbarseverity("error");
+                setopensackbar(true);
+              }
+            };
 
-    } else {
-      setsnackbarmessage("Invalid Credentials");
-      setsnackbarseverity("error");
-      setopensackbar(true);
-    }
-  } catch (error) {
-    console.log(error);
-    setsnackbarmessage("Invalid Credentials");
-    setsnackbarseverity("error");
-    setopensackbar(true);
-  }
 
-  dispatch(setEmail(data.email));
-};
+
 
    
   return (
@@ -109,8 +177,8 @@ function Login() {
       <TextInput label="Password" type="password" name="password" value={data.password} required onChange={handleFieldDataChange} error={clicked.password&&!data.password} helperText={clicked.password&&!data.password?"Password is required":""}/>
        
         <div className="flex justify-right mt-5">
-        <a href="#" className="text-[#956fe2] font-bold font-medium text-sm underline">
-          Forgot password
+        <a onClick={sendOtpToEmail} className="text-[#956fe2] font-bold font-medium text-sm underline cursor-pointer">
+          Forgot password ?
         </a>
       </div>
 

@@ -75,7 +75,8 @@ const getAllJobs=async(uId)=>{
 }
 
 const allJobs=async()=>{
-  const alljobs=await Jobs.find({isdelete:false}).populate({
+  const alljobs=await Jobs.find({isdelete:false}).lean()
+  .populate({
       path: "provider",
       populate: { path: "user", select: "name email photo role userId" }
     });
@@ -87,7 +88,7 @@ const allJobs=async()=>{
 }
 
 const getAllCompanies = async () => {
-  const providers = await Provider.find()
+  const providers = await Provider.find().lean()
     .populate({
       path: "user",
       select: "name photo email"
@@ -107,14 +108,16 @@ const getAllCompanies = async () => {
     }).populate({
       path: "provider",
       populate: { path: "user", select: "name email photo role userId" }
-    });
+    }).lean();
 
 
     // Push formatted company object
-    companies.push({
-     ...provider.toObject(), 
-      jobs  
-    });
+    if (jobs.length > 0) {
+      companies.push({
+        ...provider,
+        jobs,
+      });
+    }
   }
 
   return companies;
@@ -181,31 +184,76 @@ const deleteJob=async(uId,jobId)=>{
      return deletedjob;
 }
 
+const searchJobsWithJobType = async (jobType) => {
+  return await Jobs.find({
+    jobType,
+    isdelete: false
+  })
+  .lean() //for read only api plain objects
+  .populate({
+    path: "provider",
+    populate: {
+      path: "user",
+      select: "name email photo role",
+    },
+  });
+};
+
+// const searchJobs = async (searchword, jobType, salary, location) => {
+//   const andConditions = [
+//      { isdelete: false }  // Not deleted
+//   ];
+
+//   if (jobType) andConditions.push({ jobType: { $regex: jobType, $options: "i" } });
+//   if (location) andConditions.push({ location: { $regex: location, $options: "i" } });
+//   if (salary) andConditions.push({ salary: { $regex: salary, $options: "i" } });
+
+//   if (searchword && searchword.trim() !== "") {
+//     const keywordRegex = new RegExp(searchword, "i");
+//     andConditions.push({ $or: [{ title: keywordRegex }, { description: keywordRegex }, { requirements: keywordRegex }] });
+//     // console.log("Received searchword:", keywordRegex);
+//   }
+   
+//   const jobs = await Jobs.find({ $and: andConditions }).lean()
+//     .populate({
+//       path: "provider",
+//       populate: { path: "user", select: "name email photo role" },
+//     });
+// // console.dir(andConditions, { depth: null });
+
+//   return jobs;
+// };
+
 const searchJobs = async (searchword, jobType, salary, location) => {
-  const andConditions = [
-     { isdelete: false }  // Not deleted
-  ];
+  const andConditions = [{ isdelete: false }];
 
   if (jobType) andConditions.push({ jobType: { $regex: jobType, $options: "i" } });
   if (location) andConditions.push({ location: { $regex: location, $options: "i" } });
   if (salary) andConditions.push({ salary: { $regex: salary, $options: "i" } });
 
-  if (searchword && searchword.trim() !== "") {
-    const keywordRegex = new RegExp(searchword, "i");
-    andConditions.push({ $or: [{ title: keywordRegex }, { description: keywordRegex }, { requirements: keywordRegex }] });
-    // console.log("Received searchword:", keywordRegex);
-  }
-   
-  const jobs = await Jobs.find({ $and: andConditions })
+  // Query MongoDB without companyName
+  let jobs = await Jobs.find({ $and: andConditions })
     .populate({
       path: "provider",
       populate: { path: "user", select: "name email photo role" },
-    });
-// console.dir(andConditions, { depth: null });
+    })
+    .lean();
+
+  // Filter jobs in JS for companyName
+  if (searchword && searchword.trim() !== "") {
+    const keywordRegex = new RegExp(searchword, "i");
+    jobs = jobs.filter(job =>
+      keywordRegex.test(job.title) ||
+      keywordRegex.test(job.description) ||
+      keywordRegex.test(job.location)||
+      keywordRegex.test(job.requirements.join(" ")) ||
+      (job.provider.companyname && keywordRegex.test(job.provider.companyname))
+    );
+  }
 
   return jobs;
 };
 
 
 
-module.exports={postJob,editJob,allJobs,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob,searchJobs};
+module.exports={postJob,editJob,allJobs,getAllJobs,getAllCompanies,getJobsOfSpecificCompany,getJobOfSepecifProvider,deleteJob,searchJobsWithJobType,searchJobs};

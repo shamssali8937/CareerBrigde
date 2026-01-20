@@ -4,11 +4,11 @@ const jwt=require("jsonwebtoken");
 const refreshTokens = [];
 
 const createAccessToken=(user)=>{
-     return jwt.sign({id:user.userId,role:user.role},process.env.SECRET,{expiresIn:"1h"});
+     return jwt.sign({id:user.userId,email:user.email,role:user.role},process.env.SECRET,{expiresIn:"7h"});
 }
 
 const createRefreshToken=(user)=>{
-     return jwt.sign({id:user.userId,role:user.role},process.env.REFRESH_SECRET,{expiresIn:"7d"});
+     return jwt.sign({id:user.userId,email:user.email,role:user.role},process.env.REFRESH_SECRET,{expiresIn:"7d"});
 }
 
 

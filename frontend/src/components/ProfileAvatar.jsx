@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Avatar, IconButton } from "@mui/material";
 import PhotoCamera from "@mui/icons-material/PhotoCamera";
 
@@ -13,6 +13,10 @@ function ProfileAvatar({ file,onChange }) {
       if (onChange) onChange(file); 
     }
   };
+
+  useEffect(() => {
+    setProfilePic(file);
+  }, [file]);
 
   return (
     <>

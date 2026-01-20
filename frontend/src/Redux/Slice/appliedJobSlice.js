@@ -5,13 +5,18 @@ const appliedJobSlice=createSlice({
     name:"appliedJobs",
     initialState:{
         applications:[],
+        jobs:[]
     },
     reducers:{
         addAppliedJobs:(state,action)=>{
          state.applications = action.payload;
         },
+        setJobs:(state,action)=>{
+          state.jobs=action.payload;
+        },
         resetJobs:(state)=>{
           state.applications=[];
+          state.jobs=[];
         },
         hideJob: (state, action) => {
          const idx = state.applications.findIndex(app => app.apId === action.payload);
@@ -22,6 +27,6 @@ const appliedJobSlice=createSlice({
     }
 });
 
-export const {addAppliedJobs,resetJobs,hideJob} =appliedJobSlice.actions;
+export const {addAppliedJobs,setJobs,resetJobs,hideJob} =appliedJobSlice.actions;
 
 export default appliedJobSlice.reducer;

@@ -29,7 +29,7 @@ function Layout({ children, rightImage }) {
         </Container>
       </div>
 
-      <div className="w-full md:w-1/2 h-full">
+      <div className="hidden md:block md:w-1/2 h-full">
         {rightImage && (
           <img
             src={rightImage}
