@@ -18,7 +18,7 @@ function GoogleSuccess() {
 
     if (!token) {
       setMessage("Failed to sign in. Redirecting to login...");
-      setTimeout(() => navigate("/signin"), 3000);
+      setTimeout(() => navigate("/signin"), 300);
       return;
     }
 

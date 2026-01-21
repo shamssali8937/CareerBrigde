@@ -41,7 +41,7 @@ function HomeProvider() {
     const [openpopup,setopenpopup]=useState(false);
     const [opendrawer,setopendrawer]=useState(false);
     const [opendrawerleft,setopendrawerleft]=useState(false);
-    const [showUserUpdateFields, setShowUserUpdateFields] = useState(false);
+    const [showUserUpdateFields, setShowUserUpdateFields] = useState(true);
     const [requirements,setrequirements]=useState([]);
     const [screeningQuestions,setscreeningQuestions]=useState([]);
     const [newrequirement,setnewrequirement]=useState("");
