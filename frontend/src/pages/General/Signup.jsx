@@ -6,6 +6,7 @@ import Layout from "../../Layouts/Layout";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setEmail, setRole } from "../../Redux/Slice/signupSlice";
+import CustomizedSnackbars from "../../components/CustomizedSnackbars";
 
 function Signup() {
 
@@ -13,6 +14,12 @@ function Signup() {
   const [isValid, setIsValid] = useState(false);
    const statedata=useSelector((state)=>state.signup);
    const dispatch=useDispatch();
+
+
+  const [opensnackbar,setopensackbar]=useState(false);
+  const [snackbarmessage,setsnackbarmessage]=useState("");
+  const [snackbarseverity,setsnackbarseverity]=useState("success");
+
    const [data,setdata]=useState({
           email:statedata.email,
           role:statedata.role
@@ -43,13 +50,17 @@ function Signup() {
    }
    
    const handlegooglesignup=(e)=>{
-    //  e.preventDefault();
-      setclicked({role: true });
+      e.preventDefault();
       if (!data.role) {
-          e.preventDefault();
-           return;
-         }
-          dispatch(setRole(data.role));
+         setsnackbarmessage("Please enter your Role");
+         setsnackbarseverity("error");
+         setopensackbar(true);
+         return;
+      }
+  // redirect to backend Google OAuth route
+  window.location.href = `http://localhost:4321/auth/google/signup?role=${data.role}`;
+  console.log("loc",window.location.href);
+  dispatch(setRole(data.role));
    }
 
   return (
@@ -96,8 +107,6 @@ function Signup() {
               style={{ width: 20, height: 20 }}
             />}
           onClick={handlegooglesignup}
-          component={Link}
-          to={data.role==="jobprovider"?"/signupprovider":"/signupseeker"}  
           sx={{
             textTransform: "none",
             borderColor: "#ccc",
@@ -119,6 +128,12 @@ function Signup() {
           signin
         </Link>
       </p>
+      <CustomizedSnackbars
+                    open={opensnackbar}
+                    message={snackbarmessage}
+                    severity={snackbarseverity}
+                    onClose={() => setopensackbar(false)}
+                  />
     </Layout>
   );
 }
